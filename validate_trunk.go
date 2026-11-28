@@ -1,6 +1,9 @@
 package rcs
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // ValidateTrunk verifies that a trunk-only archive contains a unique, complete,
 // reachable revision chain and that every delta can be applied. It does not
@@ -20,8 +23,8 @@ func (file *File) ValidateTrunk() error {
 			return fmt.Errorf("nil revision header")
 		}
 		id := h.Revision.String()
-		if id == "" || headers[id] != nil {
-			return fmt.Errorf("empty or duplicate revision header %q", id)
+		if !validTrunkRevision(id) || headers[id] != nil {
+			return fmt.Errorf("invalid or duplicate revision header %q", id)
 		}
 		if len(h.Branches) != 0 {
 			return fmt.Errorf("branch revision is unsupported by trunk validation")
@@ -64,6 +67,9 @@ func (file *File) ValidateTrunk() error {
 		if next == "" {
 			break
 		}
+		if !validTrunkRevision(next) || compareTrunkRevisions(next, rev) >= 0 {
+			return fmt.Errorf("invalid reverse revision link %q → %q", rev, next)
+		}
 		delta, ok := texts[next]
 		if !ok {
 			return fmt.Errorf("missing delta %q", next)
@@ -79,4 +85,38 @@ func (file *File) ValidateTrunk() error {
 		return fmt.Errorf("unreachable revisions")
 	}
 	return nil
+}
+
+func validRevisionComponent(s string) bool {
+	if s == "" || s[0] == '0' {
+		return false
+	}
+	for i := range len(s) {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func validTrunkRevision(s string) bool {
+	major, minor, ok := strings.Cut(s, ".")
+	return ok && validRevisionComponent(major) && validRevisionComponent(minor)
+}
+
+// Compare canonical decimal components without machine integer limits.
+func compareTrunkRevisions(a, b string) int {
+	x, y := strings.Split(a, "."), strings.Split(b, ".")
+	for i := range x {
+		if len(x[i]) < len(y[i]) {
+			return -1
+		}
+		if len(x[i]) > len(y[i]) {
+			return 1
+		}
+		if c := strings.Compare(x[i], y[i]); c != 0 {
+			return c
+		}
+	}
+	return 0
 }

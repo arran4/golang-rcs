@@ -31,3 +31,26 @@ func TestCheckinRejectsMalformedTrunkBeforeMutation(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckinRejectsNonIncreasingOrInvalidRevision(t *testing.T) {
+	f := NewFile()
+	if _, err := f.Checkin("alice", "initial", "old\n", WithRevision("2.1"), WithSetLock); err != nil {
+		t.Fatal(err)
+	}
+	for _, revision := range []string{"1.999", "2.0", "2.x", "2.01"} {
+		before := f.String()
+		if _, err := f.Checkin("alice", "invalid", "new\n", WithRevision(revision)); err == nil {
+			t.Fatalf("accepted invalid revision %q", revision)
+		}
+		if f.String() != before {
+			t.Fatalf("invalid revision %q mutated archive", revision)
+		}
+	}
+}
+
+func TestIncrementLargeRevision(t *testing.T) {
+	got, err := incrementNum(Num("1.999999999999999999999999999999"))
+	if err != nil || got != "1.1000000000000000000000000000000" {
+		t.Fatalf("large revision: %q %v", got, err)
+	}
+}

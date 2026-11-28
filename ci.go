@@ -2,7 +2,7 @@ package rcs
 
 import (
 	"fmt"
-	"strconv"
+	"math/big"
 	"strings"
 	"time"
 )
@@ -86,6 +86,9 @@ func (file *File) Checkin(user, logMsg, text string, ops ...any) (*CIVerdict, er
 		return nil, fmt.Errorf("branch revision %q not supported: only trunk checkins (N.M) are implemented", targetRev)
 	}
 
+	if targetRev != "" && !validTrunkRevision(targetRev) {
+		return nil, fmt.Errorf("invalid trunk revision %q", targetRev)
+	}
 	if err := file.ValidateTrunk(); err != nil {
 		return nil, fmt.Errorf("cannot check in to invalid or unsupported archive: %w", err)
 	}
@@ -196,6 +199,10 @@ func (file *File) checkinNormal(user, logMsg, text, targetRev string, date DateT
 		}
 	}
 
+	if !validTrunkRevision(newRev) || compareTrunkRevisions(newRev, file.Head) <= 0 {
+		return nil, fmt.Errorf("new trunk revision %q must be newer than head %q", newRev, file.Head)
+	}
+
 	// Reverse delta: transforms new text → old (head) text.
 	deltaStr := generateRawDelta(text, headText)
 	recovered, err := applyDelta(text, deltaStr)
@@ -252,11 +259,16 @@ func incrementNum(n Num) (string, error) {
 	if len(parts) < 2 {
 		return "", fmt.Errorf("invalid revision number %q", s)
 	}
-	last, err := strconv.Atoi(parts[len(parts)-1])
-	if err != nil {
-		return "", fmt.Errorf("non-numeric revision component in %q: %w", s, err)
+	for _, part := range parts {
+		if !validRevisionComponent(part) {
+			return "", fmt.Errorf("invalid numeric revision component in %q", s)
+		}
 	}
-	parts[len(parts)-1] = strconv.Itoa(last + 1)
+	last, ok := new(big.Int).SetString(parts[len(parts)-1], 10)
+	if !ok {
+		return "", fmt.Errorf("invalid numeric revision component in %q", s)
+	}
+	parts[len(parts)-1] = last.Add(last, big.NewInt(1)).String()
 	return strings.Join(parts, "."), nil
 }
 
