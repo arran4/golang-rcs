@@ -51,7 +51,15 @@ func TestGNUOracleGoCheckin(t *testing.T) {
 	log := oracleCommand(t, dir, "rlog", "sample,v")
 	for i, want := range revisions {
 		rev := fmt.Sprintf("1.%d", i+1)
-		if !strings.Contains(log, "revision "+rev+"\n") {
+		found := false
+		for _, line := range strings.Split(log, "\n") {
+			fields := strings.Fields(line)
+			if len(fields) >= 2 && fields[0] == "revision" && fields[1] == rev {
+				found = true
+				break
+			}
+		}
+		if !found {
 			t.Fatalf("rlog missing %s: %s", rev, log)
 		}
 		if got := oracleCommand(t, dir, "co", "-q", "-p"+rev, "-ko", "sample,v"); got != want {
