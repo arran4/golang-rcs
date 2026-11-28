@@ -86,6 +86,9 @@ func (file *File) Checkin(user, logMsg, text string, ops ...any) (*CIVerdict, er
 		return nil, fmt.Errorf("branch revision %q not supported: only trunk checkins (N.M) are implemented", targetRev)
 	}
 
+	if err := file.ValidateTrunk(); err != nil {
+		return nil, fmt.Errorf("cannot check in to invalid or unsupported archive: %w", err)
+	}
 	if initial || file.Head == "" {
 		if initial && file.Head != "" {
 			return nil, fmt.Errorf("WithInitial cannot be used on a file with existing revisions (head %s)", file.Head)
