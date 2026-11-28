@@ -126,9 +126,8 @@ Options: `WithRevision("1.5")`, `WithDate(t)`, `WithState("Rel")`,
 
 Scope: checkin currently targets the **trunk** only — branch revisions (e.g.
 `1.1.1.1`) are rejected. When a strict-locking archive is used, the caller must
-hold the lock on the head revision. Stored text is normalized to end with a
-trailing newline. See the `gorcs ci` command section for the full list of
-limitations.
+hold the lock on the head revision. Stored working-file text retains its
+original line endings. See the `gorcs ci` command section for limitations.
 
 ## Data Structures
 
@@ -438,9 +437,7 @@ Without `-l` or `-u`, the working file is removed after checkin (traditional RCS
 
 **Limitations:**
 
-- Text is normalized to end with a trailing newline. Checking in a file that
-  lacks a final newline appends one and prints a warning; byte-exact
-  preservation of files without a trailing newline is not currently supported.
+- Working-file text is preserved without adding a trailing newline.
 - Only trunk revisions (`N.M`) are supported. Explicit branch checkins
   (e.g. `-r1.1.1.1`) are rejected.
 
