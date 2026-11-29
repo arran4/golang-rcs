@@ -1,0 +1,60 @@
+name: GNU RCS interoperability
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main, master]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  native-rcs:
+    name: GNU RCS exact checkout
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - name: Install GNU RCS oracle
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rcs
+          ci --version
+          co --version
+          rlog --version
+          ci --version | grep -F '5.10.1'
+      - name: Verify independent archive recovery
+        env:
+          RCS_ORACLE_REQUIRED: '1'
+        run: go test . -run '^TestGNUOracle' -count=1 -v
+      - name: Verify all Go tests
+        run: go test ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with:
+          version: latest
+
+  stacked-cross-platform:
+    name: Stacked Go tests (${{ matrix.os }})
+    if: github.event_name == 'pull_request' && github.base_ref != 'main' && github.base_ref != 'master'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - run: go test ./...

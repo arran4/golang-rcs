@@ -2,7 +2,7 @@ package rcs
 
 import (
 	"fmt"
-	"strconv"
+	"math/big"
 	"strings"
 	"time"
 )
@@ -14,8 +14,8 @@ type CIVerdict struct {
 	LockSet      bool
 	LockCleared  bool
 	Created      bool // true if this was the initial checkin (no prior revisions)
-	// AppendedNewline is true when the input text lacked a trailing newline and
-	// one was appended during normalization, altering the stored content.
+	// AppendedNewline is retained for API compatibility. Checkin no longer
+	// appends a newline to working-file content.
 	AppendedNewline bool
 }
 
@@ -38,10 +38,7 @@ type WithInitial struct{}
 //   - WithSetLock / WithClearLock — lock mutation after checkin
 //   - WithInitial{} — initial checkin into an empty file
 //
-// The stored text is normalized to end with a trailing newline. When the input
-// lacks one it is appended and CIVerdict.AppendedNewline is set, so callers can
-// warn. RCS itself can store text without a trailing newline, so this is a
-// deliberate simplification rather than exact byte preservation.
+// Working-file text is stored verbatim, including an absent final newline.
 func (file *File) Checkin(user, logMsg, text string, ops ...any) (*CIVerdict, error) {
 	if file == nil {
 		return nil, fmt.Errorf("nil file")
@@ -89,6 +86,12 @@ func (file *File) Checkin(user, logMsg, text string, ops ...any) (*CIVerdict, er
 		return nil, fmt.Errorf("branch revision %q not supported: only trunk checkins (N.M) are implemented", targetRev)
 	}
 
+	if targetRev != "" && !validTrunkRevision(targetRev) {
+		return nil, fmt.Errorf("invalid trunk revision %q", targetRev)
+	}
+	if err := file.ValidateTrunk(); err != nil {
+		return nil, fmt.Errorf("cannot check in to invalid or unsupported archive: %w", err)
+	}
 	if initial || file.Head == "" {
 		if initial && file.Head != "" {
 			return nil, fmt.Errorf("WithInitial cannot be used on a file with existing revisions (head %s)", file.Head)
@@ -109,13 +112,6 @@ func (file *File) checkinInitial(user, logMsg, text, targetRev string, date Date
 		logMsg = "*** empty log message ***\n"
 	} else if !strings.HasSuffix(logMsg, "\n") {
 		logMsg += "\n"
-	}
-
-	// RCS text is normalized to end with a newline. This can alter a working
-	// file that lacks a final newline; the verdict records it so the CLI warns.
-	appendedNewline := text != "" && !strings.HasSuffix(text, "\n")
-	if appendedNewline {
-		text += "\n"
 	}
 
 	rh := &RevisionHead{
@@ -139,7 +135,7 @@ func (file *File) checkinInitial(user, logMsg, text, targetRev string, date Date
 	file.RevisionHeads = append(file.RevisionHeads, rh)
 	file.RevisionContents = append(file.RevisionContents, rc)
 
-	v := &CIVerdict{Revision: targetRev, FileModified: true, Created: true, AppendedNewline: appendedNewline}
+	v := &CIVerdict{Revision: targetRev, FileModified: true, Created: true}
 
 	switch lockMode {
 	case WithSetLock:
@@ -180,13 +176,6 @@ func (file *File) checkinNormal(user, logMsg, text, targetRev string, date DateT
 		logMsg += "\n"
 	}
 
-	// RCS text is normalized to end with a newline. This can alter a working
-	// file that lacks a final newline; the verdict records it so the CLI warns.
-	appendedNewline := text != "" && !strings.HasSuffix(text, "\n")
-	if appendedNewline {
-		text += "\n"
-	}
-
 	headText, err := file.resolveRevisionContent(file.Head)
 	if err != nil {
 		return nil, fmt.Errorf("resolve head %s: %w", file.Head, err)
@@ -210,10 +199,16 @@ func (file *File) checkinNormal(user, logMsg, text, targetRev string, date DateT
 		}
 	}
 
+	if !validTrunkRevision(newRev) || compareTrunkRevisions(newRev, file.Head) <= 0 {
+		return nil, fmt.Errorf("new trunk revision %q must be newer than head %q", newRev, file.Head)
+	}
+
 	// Reverse delta: transforms new text → old (head) text.
-	newLines := splitLines(text)
-	oldLines := splitLines(headText)
-	deltaStr := generateDelta(newLines, oldLines)
+	deltaStr := generateRawDelta(text, headText)
+	recovered, err := applyDelta(text, deltaStr)
+	if err != nil || recovered != headText {
+		return nil, fmt.Errorf("generated reverse delta does not recover %s", file.Head)
+	}
 
 	for _, rc := range file.RevisionContents {
 		if rc.Revision == file.Head {
@@ -242,7 +237,7 @@ func (file *File) checkinNormal(user, logMsg, text, targetRev string, date DateT
 	file.RevisionContents = append([]*RevisionContent{newContent}, file.RevisionContents...)
 	file.Head = newRev
 
-	v := &CIVerdict{Revision: newRev, FileModified: true, AppendedNewline: appendedNewline}
+	v := &CIVerdict{Revision: newRev, FileModified: true}
 
 	switch lockMode {
 	case WithSetLock:
@@ -264,11 +259,16 @@ func incrementNum(n Num) (string, error) {
 	if len(parts) < 2 {
 		return "", fmt.Errorf("invalid revision number %q", s)
 	}
-	last, err := strconv.Atoi(parts[len(parts)-1])
-	if err != nil {
-		return "", fmt.Errorf("non-numeric revision component in %q: %w", s, err)
+	for _, part := range parts {
+		if !validRevisionComponent(part) {
+			return "", fmt.Errorf("invalid numeric revision component in %q", s)
+		}
 	}
-	parts[len(parts)-1] = strconv.Itoa(last + 1)
+	last, ok := new(big.Int).SetString(parts[len(parts)-1], 10)
+	if !ok {
+		return "", fmt.Errorf("invalid numeric revision component in %q", s)
+	}
+	parts[len(parts)-1] = last.Add(last, big.NewInt(1)).String()
 	return strings.Join(parts, "."), nil
 }
 
