@@ -35,6 +35,12 @@ jobs:
         run: go test . -run '^TestGNUOracle' -count=1 -v
       - name: Verify all Go tests
         run: go test ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with:
+          version: latest
 
   stacked-cross-platform:
     name: Stacked Go tests (${{ matrix.os }})
