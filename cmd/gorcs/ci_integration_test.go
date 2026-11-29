@@ -6,6 +6,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	rcs "github.com/arran4/golang-rcs"
@@ -191,16 +192,22 @@ func TestCiIntegration_PreservesExecutableMode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("stat archive: %v", err)
 	}
-	if got := archInfo.Mode().Perm(); got != 0555 {
-		t.Errorf("archive mode = %o, want 0555 (execute preserved, read-only)", got)
+	want := os.FileMode(0555)
+	// Windows exposes only the read-only attribute through os.Chmod/Stat.
+	// Keep checking that both files are read-only without requiring Unix execute bits.
+	if runtime.GOOS == "windows" {
+		want = 0444
+	}
+	if got := archInfo.Mode().Perm(); got != want {
+		t.Errorf("archive mode = %o, want %04o", got, want)
 	}
 	// The -u working file must likewise stay executable but read-only.
 	wfInfo, err := os.Stat(wf)
 	if err != nil {
 		t.Fatalf("stat working file: %v", err)
 	}
-	if got := wfInfo.Mode().Perm(); got != 0555 {
-		t.Errorf("working file mode = %o, want 0555", got)
+	if got := wfInfo.Mode().Perm(); got != want {
+		t.Errorf("working file mode = %o, want %04o", got, want)
 	}
 }
 
