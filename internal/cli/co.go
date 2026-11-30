@@ -206,19 +206,22 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		if !valueOnly && (isLockedBy(parsed, opts.user, verdict.Revision) || (opts.native && !parsed.Strict)) {
 			mode |= 0200
 		}
-		staged, err := stageContents(working, mode, verdict.Content)
-		if err != nil {
-			return COVerdict{}, fmt.Errorf("stage %s: %w", working, err)
-		}
-		defer func() { _ = removeStagedFile(staged) }()
-		install = func() error {
-			if workingInfo == nil {
-				return os.Link(staged, working)
+		if workingInfo == nil {
+			install = func() error {
+				return installNewWorkingFile(working, verdict.Content, mode)
 			}
-			if err := checkUnchanged(working, workingInfo); err != nil {
-				return err
+		} else {
+			staged, err := stageContents(working, mode, verdict.Content)
+			if err != nil {
+				return COVerdict{}, fmt.Errorf("stage %s: %w", working, err)
 			}
-			return replaceStagedFile(staged, working)
+			defer func() { _ = removeStagedFile(staged) }()
+			install = func() error {
+				if err := checkUnchanged(working, workingInfo); err != nil {
+					return err
+				}
+				return replaceStagedFile(staged, working)
+			}
 		}
 	}
 	if err := checkUnchanged(target, archiveInfo); err != nil {
@@ -237,6 +240,21 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		FileModified: verdict.FileModified, LockSet: verdict.LockSet,
 		LockCleared: verdict.LockCleared, CheckedOutLen: len(verdict.Content),
 	}, nil
+}
+
+func installNewWorkingFile(destination, content string, mode os.FileMode) error {
+	file, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	err = finishFileWrite(file, mode, func(w io.Writer) error {
+		_, err := io.WriteString(w, content)
+		return err
+	})
+	if err != nil {
+		return errors.Join(err, removeStagedFile(destination))
+	}
+	return nil
 }
 
 func checkWorkingFile(working string, archiveInfo os.FileInfo, force bool) (os.FileInfo, error) {

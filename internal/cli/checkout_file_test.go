@@ -36,3 +36,16 @@ func TestCheckoutRestoresArchiveWhenInstallFails(t *testing.T) {
 		t.Errorf("checkout left files behind: %v", entries)
 	}
 }
+
+func TestCheckoutNewFileIsCreatedExclusively(t *testing.T) {
+	dir := t.TempDir()
+	working := filepath.Join(dir, "working")
+	if err := installNewWorkingFile(working, "revision bytes", 0600); err != nil {
+		t.Fatal(err)
+	}
+	assertFileContent(t, working, "revision bytes")
+	if err := installNewWorkingFile(working, "other bytes", 0600); !errors.Is(err, os.ErrExist) {
+		t.Fatalf("installNewWorkingFile error = %v, want os.ErrExist", err)
+	}
+	assertFileContent(t, working, "revision bytes")
+}
