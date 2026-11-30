@@ -30,7 +30,7 @@ type UsageDataLocksClean struct {
 }
 
 func (c *LocksClean) Usage() {
-	err := executeUsage(c.outputStderr(), "clean_usage.txt", UsageDataLocksClean{c, false})
+	err := executeUsage(c.outputStderr(), "locks_clean_usage.txt", UsageDataLocksClean{c, false})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}
@@ -43,7 +43,7 @@ func (c *LocksClean) usageError(kind cmd.UsageErrorKind, flag string, cause erro
 func (c *LocksClean) commandPath() string { return "gorcs locks clean" }
 
 func (c *LocksClean) UsageRecursive() {
-	err := executeUsage(c.outputStderr(), "clean_usage.txt", UsageDataLocksClean{c, true})
+	err := executeUsage(c.outputStderr(), "locks_clean_usage.txt", UsageDataLocksClean{c, true})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}

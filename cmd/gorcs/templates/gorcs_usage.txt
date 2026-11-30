@@ -13,6 +13,7 @@ Subcommands:
     {{formatHelpRow $maxSize "branches default" ""}}
     {{formatHelpRow $maxSize "branches default set" "Set the default branch"}}
 {{- end}}
+    {{formatHelpRow $maxSize "clean" "Remove unmodified working files"}}
     {{formatHelpRow $maxSize "co" "Check out an RCS revision"}}
     {{formatHelpRow $maxSize "format" "Format an RCS archive"}}
     {{formatHelpRow $maxSize "from-json" "Convert JSON to an RCS archive"}}

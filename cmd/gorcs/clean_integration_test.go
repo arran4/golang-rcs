@@ -1,0 +1,84 @@
+package main
+
+import (
+	"bytes"
+	_ "embed"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+
+	"golang.org/x/tools/txtar"
+)
+
+//go:embed testdata/rcsclean.txtar
+var cleanFixture []byte
+
+func TestCleanCommand(t *testing.T) {
+	fixture := make(map[string][]byte)
+	for _, entry := range txtar.Parse(cleanFixture).Files {
+		fixture[entry.Name] = entry.Data
+	}
+	binary := filepath.Join(t.TempDir(), "gorcs.exe")
+	if log, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build gorcs: %v\n%s", err, log)
+	}
+	for _, tc := range []struct {
+		name           string
+		args           []string
+		modified       bool
+		remove, unlock bool
+		wantOut        string
+		user           string
+	}{
+		{name: "locked", args: []string{"clean", "input.txt"}},
+		{name: "dry-run", args: []string{"clean", "-n", "-u", "input.txt"}, wantOut: "preview.txt"},
+		{name: "modified", args: []string{"clean", "-u", "input.txt"}, modified: true},
+		{name: "foreign lock", args: []string{"clean", "-u", "input.txt"}, user: "other"},
+		{name: "unlock and remove", args: []string{"clean", "-u", "input.txt"}, remove: true, unlock: true, wantOut: "removed.txt"},
+		{name: "legacy locks clean keeps the file", args: []string{"locks", "clean", "input.txt"}, unlock: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			archive, working := filepath.Join(dir, "input.txt,v"), filepath.Join(dir, "input.txt")
+			wantWork := fixture["input.txt"]
+			if tc.modified {
+				wantWork = fixture["modified.txt"]
+			}
+			if err := os.WriteFile(archive, fixture["input.rcs"], 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(working, wantWork, 0600); err != nil {
+				t.Fatal(err)
+			}
+			user := tc.user
+			if user == "" {
+				user = "tester"
+			}
+			command := exec.Command(binary, tc.args...)
+			command.Dir = dir
+			command.Env = append(os.Environ(), "USER="+user)
+			out, err := command.CombinedOutput()
+			if err != nil || !bytes.Equal(out, fixture[tc.wantOut]) {
+				t.Fatalf("command output = %q, %v, want %q", out, err, fixture[tc.wantOut])
+			}
+			got, err := os.ReadFile(working)
+			if tc.remove {
+				if !errors.Is(err, os.ErrNotExist) {
+					t.Errorf("working file remains after clean: %v", err)
+				}
+			} else if err != nil || !bytes.Equal(got, wantWork) {
+				t.Errorf("working file = %q, %v, want %q", got, err, wantWork)
+			}
+			wantArchive := fixture["input.rcs"]
+			if tc.unlock {
+				wantArchive = fixture["expected.rcs"]
+			}
+			got, err = os.ReadFile(archive)
+			if err != nil || !bytes.Equal(got, wantArchive) {
+				t.Errorf("archive = %q, %v, want %q", got, err, wantArchive)
+			}
+		})
+	}
+}
