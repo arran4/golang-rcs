@@ -1,0 +1,120 @@
+GNU RCS revision state edits and rejection cases.
+-- input.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjEuMjsKYWNjZXNzCglhbGljZQoJYm9iOwpzeW1ib2xzCglTSURF
+OjEuMS4yOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4w
+My4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUHJvZDsKYnJhbmNoZXM7Cm5leHQJMS4x
+OwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVs
+OwpicmFuY2hlcwoJMS4xLjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgQnJhbmNoOwpicmFuY2hlczsKbmV4dAk7CgoKZGVz
+YwpAQAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmly
+c3QKQAp0ZXh0CkBkMSAxCmExIDEKdHJ1bmsgb25lIEBACkAKCgoxLjEuMi4xCmxvZwpAYnJhbmNo
+LW9uZQpACnRleHQKQGQxIDEKYTEgMQpicmFuY2ggb25lIEBACkAK
+-- branch-edited.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjEuMjsKYWNjZXNzCglhbGljZQoJYm9iOwpzeW1ib2xzCglTSURF
+OjEuMS4yOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4w
+My4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUHJvZDsKYnJhbmNoZXM7Cm5leHQJMS4x
+OwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVs
+OwpicmFuY2hlcwoJMS4xLjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUUEuMTsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MK
+QEAKCgoxLjIKbG9nCkBzZWNvbmQKQAp0ZXh0CkB0cnVuayB0d28KQAoKCjEuMQpsb2cKQGZpcnN0
+CkAKdGV4dApAZDEgMQphMSAxCnRydW5rIG9uZSBAQApACgoKMS4xLjIuMQpsb2cKQGJyYW5jaC1v
+bmUKQAp0ZXh0CkBkMSAxCmExIDEKYnJhbmNoIG9uZSBAQApACg==
+-- reset-head.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjEuMjsKYWNjZXNzCglhbGljZQoJYm9iOwpzeW1ib2xzCglTSURF
+OjEuMS4yOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4w
+My4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjE7
+CgoxLjEKZGF0ZQkyMDI2LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBSZWw7
+CmJyYW5jaGVzCgkxLjEuMi4xOwpuZXh0CTsKCjEuMS4yLjEKZGF0ZQkyMDI2LjAxLjA0LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBCcmFuY2g7CmJyYW5jaGVzOwpuZXh0CTsKCgpkZXNj
+CkBACgoKMS4yCmxvZwpAc2Vjb25kCkAKdGV4dApAdHJ1bmsgdHdvCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQp0cnVuayBvbmUgQEAKQAoKCjEuMS4yLjEKbG9nCkBicmFuY2gt
+b25lCkAKdGV4dApAZDEgMQphMSAxCmJyYW5jaCBvbmUgQEAKQAo=
+-- implicit-head.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjEuMjsKYWNjZXNzCglhbGljZQoJYm9iOwpzeW1ib2xzCglTSURF
+OjEuMS4yOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4w
+My4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVhZHktMTsKYnJhbmNoZXM7Cm5leHQJ
+MS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUg
+UmVsOwpicmFuY2hlcwoJMS4xLjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4w
+My4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgQnJhbmNoOwpicmFuY2hlczsKbmV4dAk7CgoK
+ZGVzYwpAQAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpA
+Zmlyc3QKQAp0ZXh0CkBkMSAxCmExIDEKdHJ1bmsgb25lIEBACkAKCgoxLjEuMi4xCmxvZwpAYnJh
+bmNoLW9uZQpACnRleHQKQGQxIDEKYTEgMQpicmFuY2ggb25lIEBACkAK
+-- legacy-byte.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjEuMjsKYWNjZXNzCglhbGljZQoJYm9iOwpzeW1ib2xzCglTSURF
+OjEuMS4yOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4w
+My4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUHJvZDsKYnJhbmNoZXM7Cm5leHQJMS4x
+OwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVs
+OwpicmFuY2hlcwoJMS4xLjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVs6TsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MK
+QEAKCgoxLjIKbG9nCkBzZWNvbmQKQAp0ZXh0CkB0cnVuayB0d28KQAoKCjEuMQpsb2cKQGZpcnN0
+CkAKdGV4dApAZDEgMQphMSAxCnRydW5rIG9uZSBAQApACgoKMS4xLjIuMQpsb2cKQGJyYW5jaC1v
+bmUKQAp0ZXh0CkBkMSAxCmExIDEKYnJhbmNoIG9uZSBAQApACg==
+-- empty-state.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjEuMjsKYWNjZXNzCglhbGljZQoJYm9iOwpzeW1ib2xzCglTSURF
+OjEuMS4yOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4w
+My4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUHJvZDsKYnJhbmNoZXM7Cm5leHQJMS4x
+OwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVs
+OwpicmFuY2hlcwoJMS4xLjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoK
+CjEuMgpsb2cKQHNlY29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0
+ZXh0CkBkMSAxCmExIDEKdHJ1bmsgb25lIEBACkAKCgoxLjEuMi4xCmxvZwpAYnJhbmNoLW9uZQpA
+CnRleHQKQGQxIDEKYTEgMQpicmFuY2ggb25lIEBACkAK
+-- malformed.rcs.base64 --
+aGVhZAkxLjI7CmJyYW5jaAkxLjE=
+-- modified.txt.base64 --
+bG9jYWwgY2hhbmdlcwANCndpdGhvdXQgZmluYWwgTEY=
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk one @\n' > input.txt
+ci -q -i -l -sRel -mfirst -wtester -d2026-01-02T03:04:05Z input.txt
+printf 'trunk two\n' > input.txt
+ci -q -u -sProd -msecond -wtester -d2026-01-03T03:04:05Z input.txt
+co -q -l1.1 input.txt
+printf 'branch one @\n' > input.txt
+ci -q -u -r1.1.2 -sBranch -mbranch-one -wtester -d2026-01-04T03:04:05Z input.txt
+rcs -q -b1.1.2 -nSIDE:1.1.2 -aalice,bob input.txt
+cp input.txt,v input.rcs
+printf 'local changes\000\r\nwithout final LF' > modified.txt
+
+restore() {
+    cp "$1.rcs" restored,v
+    mv -f restored,v input.txt,v
+}
+snapshot() {
+    local name=$1
+    shift
+    rcs -q "$@" input.txt,v
+    cp input.txt,v "$name.rcs"
+}
+
+snapshot branch-edited -sQA.1:1.1.2.1
+restore input
+snapshot reset-head -sExp:1.2
+restore input
+snapshot implicit-head -sReady-1:1.2
+restore input
+snapshot legacy-byte $'-sRel\xe9:1.1.2.1'
+restore input
+rcs -q -sBranch:1.1.2.1 input.txt,v
+cmp input.rcs input.txt,v
+if rcs -q '-sbad state:1.1.2.1' input.txt,v 2>/dev/null; then exit 1; fi
+cmp input.rcs input.txt,v
+if rcs -q -sRel:9.9 input.txt,v 2>/dev/null; then exit 1; fi
+cmp input.rcs input.txt,v
+
+# The Go parser also accepts a legacy empty state token.
+sed 's/state Branch;/state ;/' input.rcs > empty-state.rcs
+head -c 20 input.rcs > malformed.rcs
+
+printf '%s\n' 'GNU RCS revision state edits and rejection cases.'
+for file in input.rcs branch-edited.rcs reset-head.rcs implicit-head.rcs legacy-byte.rcs empty-state.rcs malformed.rcs modified.txt; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
