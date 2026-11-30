@@ -165,3 +165,17 @@ func TestCheckout_UnknownOption(t *testing.T) {
 		t.Fatal("Checkout() error = nil, want error")
 	}
 }
+
+func TestCheckoutPreservesLiteralHead(t *testing.T) {
+	file := &File{
+		Head:             "1",
+		RevisionContents: []*RevisionContent{{Revision: "1", Text: "archived bytes"}},
+	}
+	result, err := file.Checkout("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Revision != file.Head || result.Content != "archived bytes" {
+		t.Fatalf("checkout = %#v", result)
+	}
+}

@@ -96,16 +96,19 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	}
 
 	tag := ""
-	for _, symbol := range file.Symbols {
-		if symbol != nil && symbol.Name == revision {
-			tag = revision
-			revision = symbol.Revision
-			break
+	if revision != file.Head {
+		for _, symbol := range file.Symbols {
+			if symbol != nil && symbol.Name == revision {
+				tag = revision
+				revision = symbol.Revision
+				break
+			}
 		}
-	}
-	revision, err := file.checkoutStartRevision(revision)
-	if err != nil {
-		return nil, err
+		start, err := file.checkoutStartRevision(revision)
+		if err != nil {
+			return nil, err
+		}
+		revision = start
 	}
 	if !targetDate.IsZero() || targetState != "" {
 		defaultZone := time.UTC
