@@ -1,0 +1,148 @@
+GNU RCS log edits and verbatim message compatibility.
+-- input.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWxpY2UKCWJvYjsKc3ltYm9scwoJU0lERToxLjEuMjsKbG9ja3M7
+IHN0cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1
+dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAy
+Ni4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4x
+LjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRl
+c3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cKQHNl
+Y29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkBkMSAxCmEx
+IDEKdHJ1bmsgb25lIHdpdGggQEAKQAoKCjEuMS4yLjEKbG9nCkBicmFuY2gtb25lCkAKdGV4dApA
+ZDEgMQphMSAxCmJyYW5jaCBvbmUgd2l0aCBAQApACg==
+-- branch-edited.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWxpY2UKCWJvYjsKc3ltYm9scwoJU0lERToxLjEuMjsKbG9ja3M7
+IHN0cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1
+dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAy
+Ni4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4x
+LjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRl
+c3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cKQHNl
+Y29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkBkMSAxCmEx
+IDEKdHJ1bmsgb25lIHdpdGggQEAKQAoKCjEuMS4yLjEKbG9nCkByZXZpc2VkIEBAIGJyYW5jaApz
+ZWNvbmQgbGluZQpACnRleHQKQGQxIDEKYTEgMQpicmFuY2ggb25lIHdpdGggQEAKQAo=
+-- head-edited.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWxpY2UKCWJvYjsKc3ltYm9scwoJU0lERToxLjEuMjsKbG9ja3M7
+IHN0cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1
+dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAy
+Ni4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4x
+LjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRl
+c3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cKQHJl
+dmlzZWQgaGVhZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkBk
+MSAxCmExIDEKdHJ1bmsgb25lIHdpdGggQEAKQAoKCjEuMS4yLjEKbG9nCkBicmFuY2gtb25lCkAK
+dGV4dApAZDEgMQphMSAxCmJyYW5jaCBvbmUgd2l0aCBAQApACg==
+-- binary.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBiaW5hcnkAYm9keQ0KbGl0ZXJhbCBAQCAKbm8gZmluYWwgTEZACg==
+-- binary-edited.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByZXZpc2Vk
+IGhlYWQKQAp0ZXh0CkBiaW5hcnkAYm9keQ0KbGl0ZXJhbCBAQCAKbm8gZmluYWwgTEZACg==
+-- raw-edited.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWxpY2UKCWJvYjsKc3ltYm9scwoJU0lERToxLjEuMjsKbG9ja3M7
+IHN0cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1
+dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAy
+Ni4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4x
+LjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRl
+c3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cKQHNl
+Y29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkBkMSAxCmEx
+IDEKdHJ1bmsgb25lIHdpdGggQEAKQAoKCjEuMS4yLjEKbG9nCkAgIHZlcmJhdGltIEBAIG1lc3Nh
+Z2UNCmxhc3QgbGluZSB3aXRob3V0IExGICBACnRleHQKQGQxIDEKYTEgMQpicmFuY2ggb25lIHdp
+dGggQEAKQAo=
+-- cleared.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWxpY2UKCWJvYjsKc3ltYm9scwoJU0lERToxLjEuMjsKbG9ja3M7
+IHN0cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1
+dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAy
+Ni4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4x
+LjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRl
+c3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cKQHNl
+Y29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkBkMSAxCmEx
+IDEKdHJ1bmsgb25lIHdpdGggQEAKQAoKCjEuMS4yLjEKbG9nCkBACnRleHQKQGQxIDEKYTEgMQpi
+cmFuY2ggb25lIHdpdGggQEAKQAo=
+-- missing-log.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWxpY2UKCWJvYjsKc3ltYm9scwoJU0lERToxLjEuMjsKbG9ja3M7
+IHN0cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1
+dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAy
+Ni4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4x
+LjIuMTsKbmV4dAk7CgoxLjEuMi4xCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRl
+c3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cKQHNl
+Y29uZApACnRleHQKQHRydW5rIHR3bwpACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkBkMSAxCmEx
+IDEKdHJ1bmsgb25lIHdpdGggQEAKQAoKCjEuMS4yLjEKdGV4dApAZDEgMQphMSAxCmJyYW5jaCBv
+bmUgd2l0aCBAQApACg==
+-- malformed.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzcwoJYWw=
+-- modified.txt.base64 --
+bG9jYWwgY2hhbmdlcwANCndpdGhvdXQgZmluYWwgTEY=
+-- branch.message.base64 --
+cmV2aXNlZCBAIGJyYW5jaApzZWNvbmQgbGluZQo=
+-- head.message.base64 --
+cmV2aXNlZCBoZWFkCg==
+-- raw.message.base64 --
+ICB2ZXJiYXRpbSBAIG1lc3NhZ2UNCmxhc3QgbGluZSB3aXRob3V0IExGICA=
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk one with @\n' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z input.txt
+printf 'trunk two\n' > input.txt
+ci -q -u -msecond -wtester -d2026-01-03T03:04:05Z input.txt
+co -q -l1.1 input.txt
+printf 'branch one with @\n' > input.txt
+ci -q -u -r1.1.2 -mbranch-one -wtester -d2026-01-04T03:04:05Z input.txt
+rcs -q -nSIDE:1.1.2 -aalice,bob input.txt
+cp input.txt,v input.rcs
+
+printf 'binary\000body\r\nliteral @ \nno final LF' > blob.bin
+rcs -q -i -kb blob.bin
+ci -q -mbinary -wtester -d2026-01-05T03:04:05Z blob.bin </dev/null
+cp blob.bin,v binary.rcs
+printf 'local changes\000\r\nwithout final LF' > modified.txt
+
+branch_msg=$'revised @ branch\nsecond line\n'
+head_msg=$'revised head\n'
+raw_msg=$'  verbatim @ message\r\nlast line without LF  '
+printf '%s' "$branch_msg" > branch.message
+printf '%s' "$head_msg" > head.message
+printf '%s' "$raw_msg" > raw.message
+
+rcs -q "-m1.1.2.1:$branch_msg" input.txt,v
+cp input.txt,v branch-edited.rcs
+cp input.rcs restored,v
+mv -f restored,v input.txt,v
+rcs -q "-m1.2:$head_msg" input.txt,v
+cp input.txt,v head-edited.rcs
+rcs -q "-m1.1:$head_msg" blob.bin,v
+cp blob.bin,v binary-edited.rcs
+cp input.rcs restored,v
+mv -f restored,v input.txt,v
+if rcs -q "-m9.9:$head_msg" input.txt,v 2>/dev/null; then exit 1; fi
+cmp input.rcs input.txt,v
+
+# Generate the exact byte expectations for the pre-existing verbatim mode.
+# Native rcs normalizes the message passed to -m.
+python3 - <<'PYTHON'
+from pathlib import Path
+
+source = Path("input.rcs").read_bytes()
+prologue = b"1.1.2.1\n"
+old = prologue + b"log\n@branch-one\n@\n"
+assert source.count(old) == 1
+for name, message in (("raw-edited", Path("raw.message").read_bytes()), ("cleared", b"")):
+    field = b"log\n@" + message.replace(b"@", b"@@") + b"@\n"
+    Path(name + ".rcs").write_bytes(source.replace(old, prologue + field))
+Path("missing-log.rcs").write_bytes(source.replace(old, prologue))
+Path("malformed.rcs").write_bytes(source[:20])
+PYTHON
+
+printf '%s\n' 'GNU RCS log edits and verbatim message compatibility.'
+for file in input.rcs branch-edited.rcs head-edited.rcs binary.rcs binary-edited.rcs raw-edited.rcs cleared.rcs missing-log.rcs malformed.rcs modified.txt branch.message head.message raw.message; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
