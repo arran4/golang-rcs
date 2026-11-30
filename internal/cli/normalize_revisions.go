@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	rcs "github.com/arran4/golang-rcs"
-	"os"
 	"sort"
 	"time"
 )
@@ -143,7 +142,7 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 }
 
 func WriteFile(fn string, file *rcs.File) error {
-	if err := os.WriteFile(fn, []byte(file.String()), 0644); err != nil {
+	if err := replaceArchive(fn, []byte(file.String())); err != nil {
 		return fmt.Errorf("error saving file: %s: %w", fn, err)
 	}
 	fmt.Printf("Wrote: %s\n", fn)

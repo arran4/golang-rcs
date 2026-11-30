@@ -88,7 +88,7 @@ func locksFile(subCommand, revision string, workingFile string) error {
 	}
 
 	if changed {
-		if err := os.WriteFile(rcsFile, []byte(parsed.String()), 0644); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsed.String())); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 	}
