@@ -73,6 +73,206 @@ log
 text
 @example
 @
+-- hash.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- tight-hash.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@#@;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- c-style.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@/* @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- slash.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@// @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- replace.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@// @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- rem.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@REM @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- semicolon.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@;; @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- single-quote.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@' @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -84,11 +284,27 @@ cd "$tmp"
 
 printf 'example\n' > example.sh
 ci -q -i -u -mfirst -wtester -d2026-01-02T03:04:05Z example.sh
+cp example.sh,v input.rcs
 printf '%s\n' 'Set and clear a comment leader using GNU RCS.' '-- input.rcs --'
-cat example.sh,v
-rcs -q -c'@rem; ' example.sh
-printf '%s\n' '-- set.rcs --'
-cat example.sh,v
-rcs -q -c example.sh
-printf '%s\n' '-- clear.rcs --'
-cat example.sh,v
+cat input.rcs
+
+snapshot() {
+    local name=$1 leader=$2 source=${3:-input.rcs}
+    rm -f example.sh,v
+    cp "$source" example.sh,v
+    rcs -q "-c$leader" example.sh
+    cp example.sh,v "$name.rcs"
+    printf '%s\n' "-- $name.rcs --"
+    cat "$name.rcs"
+}
+
+snapshot set '@rem; '
+snapshot clear '' set.rcs
+snapshot hash '# '
+snapshot tight-hash '#'
+snapshot c-style '/* '
+snapshot slash '// '
+snapshot replace '// ' c-style.rcs
+snapshot rem 'REM '
+snapshot semicolon ';; '
+snapshot single-quote "' "

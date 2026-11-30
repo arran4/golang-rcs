@@ -1,0 +1,386 @@
+GNU RCS checkout output, archive updates, and working file permissions.
+-- strict.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- locked.rcs --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- loose.rcs --
+head	1.1;
+access;
+symbols;
+locks;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- state.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- binary.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBiaW5hcnkAc3RhcnQNCiRSZXZpc2lvbiQNCm5vIGZpbmFsIG5ld2xpbmVACg==
+-- modified.txt --
+locally modified
+-- kv.status --
+0
+-- kv.stdout.base64 --
+-- kv.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- kv.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- kv.mode --
+readonly
+-- k.status --
+0
+-- k.stdout.base64 --
+-- k.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- k.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uJCAkTG9ja2VyJCBACg==
+-- k.mode --
+readonly
+-- o.status --
+0
+-- o.stdout.base64 --
+-- o.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- o.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiA3LjcgJCAkTG9ja2VyJCBACg==
+-- o.mode --
+readonly
+-- v.status --
+0
+-- v.stdout.base64 --
+-- v.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7CmNvbW1lbnQJQCMgQDsKCgoxLjEKZGF0
+ZQkyMDI2LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBSZWw7CmJyYW5jaGVz
+OwpuZXh0CTsKCgpkZXNjCkBACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkByZXZpc2lvbiAkUmV2
+aXNpb246IDcuNyAkICRMb2NrZXIkIEBACkAK
+-- v.working.base64 --
+cmV2aXNpb24gMS4xICBACg==
+-- v.mode --
+readonly
+-- kvl.status --
+0
+-- kvl.stdout.base64 --
+-- kvl.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApA
+CnRleHQKQHJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- kvl.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- kvl.mode --
+readonly
+-- binary.status --
+0
+-- binary.stdout.base64 --
+-- binary.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBiaW5hcnkAc3RhcnQNCiRSZXZpc2lvbiQNCm5vIGZpbmFsIG5ld2xpbmVACg==
+-- binary.working.base64 --
+YmluYXJ5AHN0YXJ0DQokUmV2aXNpb24kDQpubyBmaW5hbCBuZXdsaW5l
+-- binary.mode --
+readonly
+-- existing-lock.status --
+0
+-- existing-lock.stdout.base64 --
+-- existing-lock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApA
+CnRleHQKQHJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- existing-lock.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- existing-lock.mode --
+readonly
+-- lock-head.status --
+0
+-- lock-head.stdout.base64 --
+-- lock-head.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApA
+CnRleHQKQHJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- lock-head.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- lock-head.mode --
+writable
+-- renew-lock.status --
+0
+-- renew-lock.stdout.base64 --
+-- renew-lock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApA
+CnRleHQKQHJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- renew-lock.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- renew-lock.mode --
+writable
+-- deny-edited-lock.status --
+1
+-- deny-edited-lock.stdout.base64 --
+-- deny-edited-lock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- deny-edited-lock.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- deny-edited-lock.mode --
+writable
+-- unlock-forced.status --
+0
+-- unlock-forced.stdout.base64 --
+-- unlock-forced.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- unlock-forced.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- unlock-forced.mode --
+readonly
+-- deny-foreign-unlock.status --
+1
+-- deny-foreign-unlock.stdout.base64 --
+-- deny-foreign-unlock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApA
+CnRleHQKQHJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- deny-foreign-unlock.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- deny-foreign-unlock.mode --
+writable
+-- deny-foreign-print-unlock.status --
+1
+-- deny-foreign-print-unlock.stdout.base64 --
+-- deny-foreign-print-unlock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApA
+CnRleHQKQHJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- deny-foreign-print-unlock.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- deny-foreign-print-unlock.mode --
+writable
+-- force-nonstrict.status --
+0
+-- force-nonstrict.stdout.base64 --
+-- force-nonstrict.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7CmNvbW1lbnQJQCMgQDsKCgoxLjEKZGF0
+ZQkyMDI2LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBSZWw7CmJyYW5jaGVz
+OwpuZXh0CTsKCgpkZXNjCkBACgoKMS4xCmxvZwpAZmlyc3QKQAp0ZXh0CkByZXZpc2lvbiAkUmV2
+aXNpb246IDcuNyAkICRMb2NrZXIkIEBACkAK
+-- force-nonstrict.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- force-nonstrict.mode --
+writable
+-- state.status --
+0
+-- state.stdout.base64 --
+-- state.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- state.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- state.mode --
+readonly
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'revision $Revision: 7.7 $ $Locker$ @\n' > input.txt
+rcs -q -i -ko input.txt
+ci -q -u -mfirst -wtester -sRel -d2026-01-02T03:04:05Z input.txt </dev/null
+rcs -q -kkv input.txt
+cp input.txt,v strict.rcs
+rcs -q -l1.1 input.txt
+cp input.txt,v locked.rcs
+rcs -q -u1.1 -U input.txt
+cp input.txt,v loose.rcs
+rm -f input.txt input.txt,v
+cp strict.rcs input.txt,v
+co -q -l input.txt
+printf 'new revision $Revision$\n' > input.txt
+ci -q -u -msecond -wtester -sExp -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v state.rcs
+rm -f input.txt input.txt,v
+printf 'binary\000start\r\n$Revision$\r\nno final newline' > input.txt
+rcs -q -i -kb input.txt
+ci -q -mbinary -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+cp input.txt,v binary.rcs
+printf 'locally modified\n' > modified.txt
+
+printf '%s\n' 'GNU RCS checkout output, archive updates, and working file permissions.'
+for archive in strict locked loose state; do
+    printf '%s\n' "-- $archive.rcs --"
+    cat "$archive.rcs"
+done
+printf '%s\n' '-- binary.rcs.base64 --'
+base64 binary.rcs
+printf '%s\n' '-- modified.txt --'
+cat modified.txt
+
+record() {
+    local name=$1 archive=$2 work=$3 user=$4 code=0 mode=missing
+    shift 4
+    rm -f input.txt input.txt,v
+    cp "$archive.rcs" input.txt,v
+    if [[ $work == modified ]]; then
+        cp modified.txt input.txt
+    fi
+    LOGNAME="$user" USER="$user" co -q "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.archive.base64 --"
+    base64 input.txt,v
+    if [[ -f input.txt ]]; then
+        printf '%s\n' "-- $name.working.base64 --"
+        base64 input.txt
+        mode=readonly
+        [[ $(stat -c %A input.txt) != ??w* ]] || mode=writable
+    fi
+    printf '%s\n' "-- $name.mode --" "$mode"
+}
+
+record kv strict missing tester -kkv
+record k strict missing tester -kk
+record o strict missing tester -ko
+record v loose missing tester -kv
+record kvl locked missing tester -kkvl
+record binary binary missing tester -kb
+record existing-lock locked missing tester
+record lock-head strict missing tester -l
+record renew-lock locked missing tester -l
+record deny-edited-lock strict modified tester -l
+record unlock-forced locked modified tester -f -u
+record deny-foreign-unlock locked modified other -f -u
+record deny-foreign-print-unlock locked modified other -p -u
+record force-nonstrict loose modified tester -f
+record state state missing tester -sRel

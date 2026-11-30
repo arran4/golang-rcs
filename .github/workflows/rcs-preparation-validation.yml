@@ -49,6 +49,7 @@ jobs:
               "testdata/txtar/operations/co-checkout-exact-binary.txtar",
               "testdata/co/checkout-keywords.txtar",
               "cmd/gorcs/testdata/checkout-force.txtar",
+              "cmd/gorcs/testdata/checkout-operations.txtar",
               "cmd/gorcs/testdata/checkout-branch.txtar",
               "cmd/gorcs/testdata/rcsclean.txtar",
               "cmd/gorcs/testdata/comment-leader.txtar",
