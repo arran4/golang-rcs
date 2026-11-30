@@ -9,17 +9,6 @@ import (
 	"runtime"
 )
 
-func regularFileInfo(path string) (os.FileInfo, error) {
-	info, err := os.Stat(path)
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, fmt.Errorf("%s is not a regular file", path)
-	}
-	return info, nil
-}
-
 // writeFileExclusive writes a new file and removes it if writing fails.
 func writeFileExclusive(path string, data []byte, mode os.FileMode) error {
 	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
@@ -57,6 +46,17 @@ func replaceArchive(path string, data []byte) error {
 	}
 	defer func() { _ = removeStagedFile(temp) }()
 	return replaceStagedFile(temp, target)
+}
+
+func regularFileInfo(path string) (os.FileInfo, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", path)
+	}
+	return info, nil
 }
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
