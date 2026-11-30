@@ -36,6 +36,7 @@ type archiveSpans struct {
 	access      *accessListSpan
 	comment     *commentLeaderSpan
 	description *descriptionSpan
+	locks       *archiveLocksSpan
 	symbols     *symbolsSpan
 }
 
@@ -157,6 +158,7 @@ func ParseHeader(s *Scanner, f *File) error {
 
 func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 	access, comment, symbols := spans.access, spans.comment, spans.symbols
+	locks := spans.locks
 	if head, headWS, err := ParseOptionalTokenWithSpacing(s, ScanTokenNum, WithPropertyName("head"), WithLine(true)); err != nil {
 		return err
 	} else {
@@ -170,6 +172,9 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 	}
 	if symbols != nil {
 		symbols.insert = s.byteOffset
+	}
+	if locks != nil {
+		locks.insert = s.byteOffset
 	}
 	var nextToken string
 	for {
@@ -205,6 +210,9 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 			if symbols != nil {
 				symbols.insert = s.byteOffset
 			}
+			if locks != nil {
+				locks.insert = s.byteOffset
+			}
 		case "access":
 			if access != nil {
 				access.start = s.byteOffset - len("access")
@@ -220,6 +228,9 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 				if symbols != nil {
 					symbols.insert = s.byteOffset
 				}
+				if locks != nil {
+					locks.insert = s.byteOffset
+				}
 				if len(users) == 0 && isSpacesOnly(ws) {
 					f.AccessSeparatorSpaces = len(ws)
 				}
@@ -229,6 +240,9 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				f.Symbols = sym
+				if locks != nil {
+					locks.insert = s.byteOffset
+				}
 				f.SymbolTerminatorPrefix = symFmt.TerminatorPrefix
 				f.SymbolsInline = symFmt.Inline
 				if isSpacesOnly(symFmt.FirstItemWhitespace) {
@@ -244,7 +258,7 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 		case "locks":
 			var err error
 			var lockResult HeaderLocksParseResult
-			if lockResult, err = ParseHeaderLocksWithSpacing(s, true); err != nil {
+			if lockResult, err = parseHeaderLocksWithSpacing(s, true, locks); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				nextToken = lockResult.NextToken
@@ -257,10 +271,14 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 				}
 			}
 		case "strict":
+			start := s.byteOffset - len(nt)
 			f.Strict = true
 			f.StrictOnOwnLine = true
 			if err := ParseTerminatorFieldLine(s); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
+			}
+			if locks != nil {
+				locks.strict = append(locks.strict, lockByteSpan{start: start, end: s.byteOffset})
 			}
 		case "integrity":
 			if integrity, _, err := ParseHeaderCommentWithSpacing(s, true); err != nil {
@@ -771,23 +789,39 @@ func ParseHeaderLocks(s *Scanner, havePropertyName bool) ([]*Lock, bool, string,
 }
 
 func ParseHeaderLocksWithSpacing(s *Scanner, havePropertyName bool) (HeaderLocksParseResult, error) {
+	return parseHeaderLocksWithSpacing(s, havePropertyName, nil)
+}
+
+func parseHeaderLocksWithSpacing(s *Scanner, havePropertyName bool, span *archiveLocksSpan) (HeaderLocksParseResult, error) {
 	if !havePropertyName {
 		if err := ScanStrings(s, "locks"); err != nil {
 			return HeaderLocksParseResult{}, err
 		}
 	}
+	if span != nil {
+		span.afterName = s.byteOffset
+		span.items = span.items[:0]
+	}
 	locks := make([]*Lock, 0)
 	var strict bool
 	fmtOpts := HeaderLocksFormattingOptions{}
 	for {
+		start := s.byteOffset
 		if err := ScanWhiteSpace(s, 0); err != nil {
 			return HeaderLocksParseResult{}, err
 		}
 		ws := s.Text()
 		if err := ScanStrings(s, ";"); err == nil {
 			fmtOpts.SeparatorWhitespace = ws
+			end := s.byteOffset
 			if scanInlineStrict(s) {
 				strict = true
+				if span != nil {
+					span.strict = append(span.strict, lockByteSpan{start: end, end: s.byteOffset})
+				}
+			}
+			if span != nil {
+				span.afterTerminator = end
 			}
 			return HeaderLocksParseResult{
 				Locks:         locks,
@@ -801,6 +835,9 @@ func ParseHeaderLocksWithSpacing(s *Scanner, havePropertyName bool) (HeaderLocks
 			return HeaderLocksParseResult{}, err
 		}
 		locks = append(locks, l)
+		if span != nil {
+			span.items = append(span.items, lockByteSpan{start: start, end: s.byteOffset})
+		}
 	}
 }
 
