@@ -239,3 +239,32 @@ func TestParseZone(t *testing.T) {
 		})
 	}
 }
+
+func TestParseDateSpaceSeparatedExplicitZone(t *testing.T) {
+	defaultZone := time.FixedZone("default", 2*60*60)
+	want := time.Date(2026, 1, 4, 3, 4, 5, 0, time.UTC)
+	for _, input := range []string{
+		"2026-01-04 03:04:05Z",
+		"2026-01-03 19:04:05-08:00",
+		"2026-01-03 19:04:05 -0800",
+	} {
+		t.Run(input, func(t *testing.T) {
+			got, err := ParseDate(input, time.Time{}, defaultZone)
+			if err != nil || !got.Equal(want) {
+				t.Errorf("ParseDate(%q) = %v, %v, want %v", input, got, err, want)
+			}
+		})
+	}
+
+	for _, input := range []string{
+		"2026-01-04 03:04:05ZZ",
+		"2026-01-03 19:04:05-08:61",
+		"2026-01-03 19:04:05 -080",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := ParseDate(input, time.Time{}, defaultZone); !errors.Is(err, ErrDateParse) {
+				t.Errorf("ParseDate(%q) error = %v, want %v", input, err, ErrDateParse)
+			}
+		})
+	}
+}
