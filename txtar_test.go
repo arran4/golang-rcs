@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"path"
 	"strings"
 	"testing"
 
@@ -110,6 +111,7 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 		return
 	}
 
+	hasTest := false
 	scanner := bufio.NewScanner(strings.NewReader(testContent))
 	for scanner.Scan() {
 		testName, ok := parseTestName(scanner.Text())
@@ -126,6 +128,7 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 		if testName == "" {
 			continue
 		}
+		hasTest = true
 
 		switch {
 		case testName == "json to rcs":
@@ -190,6 +193,15 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 		default:
 			t.Errorf("Unknown test type: %q", testName)
 		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatalf("read test list: %v", err)
+	}
+	if !hasTest {
+		if strings.HasPrefix(path.Base(filename), "TODO-") {
+			t.Skip("unfinished fixture has no executable test cases")
+		}
+		t.Fatal("fixture has no executable test cases")
 	}
 }
 
