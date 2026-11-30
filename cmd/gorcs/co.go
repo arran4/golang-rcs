@@ -25,6 +25,7 @@ type Co struct {
 	unlock        *string
 	printRevision *string
 	user          string
+	forceRevision *string
 	force         bool
 	quiet         bool
 	date          string
@@ -74,7 +75,7 @@ func (c *Co) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "force" || name == "f" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
+				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "forceRevision" || name == "f" || name == "force" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
 					arg = "-" + arg
 				}
 			}
@@ -146,7 +147,16 @@ func (c *Co) Execute(args []string) (err error) {
 				}
 				c.user = value
 
-			case "force", "f":
+			case "forceRevision", "f":
+				if !hasValue {
+					var bare string = ""
+					c.forceRevision = &bare
+				} else {
+					s := value
+					c.forceRevision = &s
+				}
+
+			case "force":
 				if hasValue {
 					b, err := strconv.ParseBool(value)
 					if err != nil {
@@ -336,7 +346,23 @@ func (c *Co) Execute(args []string) (err error) {
 
 				if char == "f" {
 					found = true
-					c.force = true
+					value := ""
+					hasValue := false
+					if j+1 < len(shorts) {
+						value = shorts[j+1:]
+						if strings.HasPrefix(value, "=") {
+							value = value[1:]
+						}
+						hasValue = true
+						j = len(shorts)
+					}
+					if !hasValue {
+						var bare string = ""
+						c.forceRevision = &bare
+					} else {
+						s := value
+						c.forceRevision = &s
+					}
 				}
 
 				if char == "q" {
@@ -502,7 +528,6 @@ func (c *RootCmd) NewCo() *Co {
 	set.StringVar(&v.user, "w", "", "User for lock operations")
 
 	set.BoolVar(&v.force, "force", false, "Replace a writable working file")
-	set.BoolVar(&v.force, "f", false, "Replace a writable working file")
 
 	set.BoolVar(&v.quiet, "quiet", false, "Suppress status output")
 	set.BoolVar(&v.quiet, "q", false, "Suppress status output")
@@ -518,7 +543,7 @@ func (c *RootCmd) NewCo() *Co {
 
 	v.CommandAction = func(c *Co) error {
 
-		err := cli.CheckoutCommand(c.revision, c.lock, c.unlock, c.printRevision, c.user, c.force, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
+		err := cli.CheckoutCommand(c.revision, c.lock, c.unlock, c.printRevision, c.user, c.forceRevision, c.force, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
