@@ -641,7 +641,8 @@ Prints information about the RCS file, similar to `rlog`. It supports filtering 
 gorcs log [-s <State>] [-F <filter_expression>] [file1,v ...]
 ```
 
-- `-s`: Filter by state. Comma-separated states are supported (e.g., `-s Rel,Prod`).
+- `-s` filters by state and uses GNU `rlog` formatting. It accepts
+  comma-separated states such as `-s Rel,Prod`.
 - `-F`, `--filter`: Filter by expression. Supported syntax:
   - `state=<value>` or `s=<value>`
   - `state in (<value1> <value2> ...)`
