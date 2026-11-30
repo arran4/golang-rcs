@@ -1,0 +1,81 @@
+GNU RCS checkout force, refusal and keyword selection.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	REL:1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first $Revision$
+@
+-- modified.txt --
+locally modified
+-- forced.txt --
+second $Revision: 1.2 $
+-- printed.txt --
+first $Revision$
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first %s\n' '$Revision$' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'second %s\n' '$Revision$' > input.txt
+ci -q -u -nREL -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v original,v
+chmod u+w input.txt
+printf 'locally modified\n' > input.txt
+if co -q -rREL input.txt 2> denial.txt; then
+    echo 'native co accepted a writable destination' >&2
+    exit 1
+fi
+cmp original,v input.txt,v
+cp input.txt modified.txt
+co -q -f -rREL input.txt
+co -q -p1.1 -kk input.txt > printed.txt
+printf '%s\n' 'GNU RCS checkout force, refusal and keyword selection.' '-- input.rcs --'
+cat original,v
+printf '%s\n' '-- modified.txt --'
+cat modified.txt
+printf '%s\n' '-- forced.txt --'
+cat input.txt
+printf '%s\n' '-- printed.txt --'
+cat printed.txt
