@@ -130,6 +130,31 @@ log
 text
 @archive body
 @
+-- empty-source.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@source
+@
+text
+@source archive body
+@
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -158,3 +183,18 @@ cat file,v
 rcs -q -e file
 printf '%s\n' '-- clear.rcs --'
 cat file,v
+cp file,v clear.rcs
+
+printf 'source archive body\n' > source
+ci -q -i -u -msource -wtester -d2026-01-02T03:04:05Z source
+printf '%s\n' '-- empty-source.rcs --'
+cat source,v
+
+cp original,v file,v.tmp
+mv -f file,v.tmp file,v
+rcs -q -Asource file
+cmp original,v file,v
+# GNU -A appends. Clearing before appending reproduces gorcs copy.
+rcs -q -e file
+rcs -q -Asource file
+cmp clear.rcs file,v
