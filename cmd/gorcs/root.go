@@ -227,6 +227,12 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewMerge() })
+		c.Commands["merge"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewNormalizeRevisions() })
 		c.Commands["normalize-revisions"] = subCmd
 

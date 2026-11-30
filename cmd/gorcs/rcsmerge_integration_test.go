@@ -1,0 +1,159 @@
+package main
+
+import (
+	"bytes"
+	_ "embed"
+	"encoding/base64"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+
+	"golang.org/x/tools/txtar"
+)
+
+//go:embed testdata/rcsmerge.txtar
+var rcsMergeFixture []byte
+
+func TestMergeCommand(t *testing.T) {
+	parts := make(map[string][]byte)
+	for _, entry := range txtar.Parse(rcsMergeFixture).Files {
+		parts[entry.Name] = entry.Data
+	}
+	fixture := func(t *testing.T, name string) []byte {
+		t.Helper()
+		data, ok := parts[name]
+		if !ok {
+			t.Fatalf("fixture is missing %s", name)
+		}
+		if strings.HasSuffix(name, ".base64") {
+			var err error
+			data, err = base64.StdEncoding.DecodeString(string(data))
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		return data
+	}
+	binary := filepath.Join(t.TempDir(), "gorcs.exe")
+	if output, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build gorcs: %v\n%s", err, output)
+	}
+	for _, tc := range []struct {
+		name, working, archive string
+		args                   []string
+		write, bad, readOnly   bool
+	}{
+		{name: "clean-print", working: "clean.txt", args: []string{"-pBASE"}},
+		{name: "clean-write", working: "clean.txt", args: []string{"-qBASE"}, write: true},
+		{name: "conflict-default", working: "conflict.txt", args: []string{"-pBASE"}},
+		{name: "conflict-E", working: "conflict.txt", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "conflict-A", working: "conflict.txt", args: []string{"-q", "-A", "-r1.1", "-r1.2"}, write: true},
+		{name: "explicit-pair", working: "conflict.txt", args: []string{"-q", "-p", "-r1.1", "-r1.2"}},
+		{name: "reverse-pair", working: "same.txt", args: []string{"-q", "-r1.2", "-r1.1"}, write: true},
+		{name: "read-only", working: "same.txt", args: []string{"-q", "-r1.2", "-r1.1"}, bad: true, readOnly: true},
+		{name: "adjacent", working: "adjacent.txt", args: []string{"-q", "-pBASE"}},
+		{name: "same-overlap", working: "same.txt", args: []string{"-q", "-pBASE"}},
+		{name: "same-show-all", working: "same.txt", args: []string{"-A", "-q", "-pBASE"}},
+		{name: "same-revision", working: "clean.txt", args: []string{"-p", "-rBASE", "-rBASE"}},
+		{name: "partial", working: "partial.txt", args: []string{"-q", "-pBASE"}},
+		{name: "crlf", working: "crlf.txt", args: []string{"-q", "-A", "-pBASE"}},
+		{name: "binary", working: "binary.txt", args: []string{"-q", "-pBASE"}},
+		{name: "empty", working: "empty.txt", args: []string{"-q", "-pBASE"}},
+		{name: "missing-working", args: []string{"-q", "-pBASE"}, bad: true},
+		{name: "missing-archive", working: "clean.txt", archive: "missing", args: []string{"-q", "-pBASE"}, bad: true},
+		{name: "missing-selector", working: "clean.txt", args: []string{"-q", "-p", "-rMISSING"}, bad: true},
+		{name: "missing-base", working: "clean.txt", args: []string{"-q", "-p"}, bad: true},
+		{name: "rcsdir", working: "clean.txt", archive: "rcsdir", args: []string{"-q", "-pBASE"}},
+		{name: "default-branch", working: "clean.txt", archive: "branch.rcs", args: []string{"-q", "-pBASE"}},
+		{name: "keyword-mode", working: "keyword.txt", archive: "keyword.rcs", args: []string{"-q", "-p1.1", "-kk"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			archive := filepath.Join(dir, "input.txt,v")
+			working := filepath.Join(dir, "input.txt")
+			archiveFixture := "input.rcs"
+			switch tc.archive {
+			case "rcsdir":
+				archive = filepath.Join(dir, "RCS", "input.txt,v")
+				if err := os.Mkdir(filepath.Dir(archive), 0700); err != nil {
+					t.Fatal(err)
+				}
+			case "branch.rcs", "keyword.rcs":
+				archiveFixture = tc.archive
+			}
+			var originalArchive, originalWorking []byte
+			if tc.archive != "missing" {
+				originalArchive = fixture(t, archiveFixture)
+				if err := os.WriteFile(archive, originalArchive, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var originalPerm os.FileMode
+			if tc.working != "" {
+				originalWorking = fixture(t, tc.working+".base64")
+				if err := os.WriteFile(working, originalWorking, 0600); err != nil {
+					t.Fatal(err)
+				}
+				if tc.readOnly {
+					if err := os.Chmod(working, 0444); err != nil {
+						t.Fatal(err)
+					}
+				}
+				info, err := os.Stat(working)
+				if err != nil {
+					t.Fatal(err)
+				}
+				originalPerm = info.Mode().Perm()
+			}
+			args := append([]string{"merge"}, tc.args...)
+			child := exec.Command(binary, append(args, "input.txt")...)
+			child.Dir = dir
+			var stdout, stderr bytes.Buffer
+			child.Stdout, child.Stderr = &stdout, &stderr
+			status := 0
+			if err := child.Run(); err != nil {
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) {
+					t.Fatal(err)
+				}
+				status = exit.ExitCode()
+			}
+			wantStatus, err := strconv.Atoi(strings.TrimSpace(string(fixture(t, tc.name+".status"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if status != wantStatus {
+				t.Errorf("exit = %d, want %d, stderr = %q", status, wantStatus, stderr.String())
+			}
+			if want := fixture(t, tc.name+".out.base64"); !bytes.Equal(stdout.Bytes(), want) {
+				t.Errorf("stdout = %q, want %q", stdout.String(), want)
+			}
+			if want := fixture(t, tc.name+".err.base64"); tc.bad {
+				if len(want) != 0 && stderr.Len() == 0 {
+					t.Error("expected a diagnostic for the failed merge")
+				}
+			} else if !bytes.Equal(stderr.Bytes(), want) {
+				t.Errorf("stderr = %q, want %q", stderr.String(), want)
+			}
+			wantWorking := originalWorking
+			if tc.write {
+				wantWorking = fixture(t, tc.name+".working.base64")
+			}
+			if tc.working != "" {
+				info, err := os.Stat(working)
+				if err != nil || info.Mode().Perm() != originalPerm {
+					t.Errorf("merge changed working file permissions: %v", err)
+				}
+			}
+			assertDiffFile(t, archive, originalArchive, tc.archive != "missing")
+			assertDiffFile(t, working, wantWorking, tc.working != "")
+			if staged, err := filepath.Glob(filepath.Join(dir, ".gorcs-*")); err != nil || len(staged) != 0 {
+				t.Errorf("staged merge files = %v, err = %v", staged, err)
+			}
+		})
+	}
+}

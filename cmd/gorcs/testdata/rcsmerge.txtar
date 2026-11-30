@@ -1,0 +1,426 @@
+GNU RCS three-way merge results and statuses.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	TIP:1.2
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@start
+base local
+anchor
+remote
+last
+@
+
+
+1.1
+log
+@first
+@
+text
+@d4 1
+a4 1
+base remote
+@
+-- same.txt.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKcmVtb3RlCmxhc3QK
+-- clean.txt.base64 --
+c3RhcnQKbG9jYWwKYW5jaG9yCmJhc2UgcmVtb3RlCmxhc3QK
+-- conflict.txt.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKbG9jYWwKbGFzdAo=
+-- adjacent.txt.base64 --
+c3RhcnQKYmFzZSBsb2NhbApsb2NhbCBhbmNob3IKYmFzZSByZW1vdGUKbGFzdAo=
+-- partial.txt.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKYmFzZSByZW1vdGUKcGFydGlhbA==
+-- crlf.txt.base64 --
+c3RhcnQNCmJhc2UgbG9jYWwNCmFuY2hvcg0KbG9jYWwNCmxhc3QNCg==
+-- binary.txt.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKbG9jYWwAZWRpdApsYXN0Cg==
+-- empty.txt.base64 --
+-- clean-print.status --
+0
+-- clean-print.out.base64 --
+c3RhcnQKbG9jYWwKYW5jaG9yCnJlbW90ZQpsYXN0Cg==
+-- clean-print.err.base64 --
+UkNTIGZpbGU6IGlucHV0LnR4dCx2CnJldHJpZXZpbmcgcmV2aXNpb24gMS4xCnJldHJpZXZpbmcg
+cmV2aXNpb24gMS4yCk1lcmdpbmcgZGlmZmVyZW5jZXMgYmV0d2VlbiAxLjEgYW5kIDEuMiBpbnRv
+IGlucHV0LnR4dDsgcmVzdWx0IHRvIHN0ZG91dAo=
+-- clean-write.working.base64 --
+c3RhcnQKbG9jYWwKYW5jaG9yCnJlbW90ZQpsYXN0Cg==
+-- clean-write.status --
+0
+-- clean-write.out.base64 --
+-- clean-write.err.base64 --
+-- conflict-default.status --
+1
+-- conflict-default.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCBpbnB1dC50eHQKbG9jYWwKPT09PT09PQpy
+ZW1vdGUKPj4+Pj4+PiAxLjIKbGFzdAo=
+-- conflict-default.err.base64 --
+UkNTIGZpbGU6IGlucHV0LnR4dCx2CnJldHJpZXZpbmcgcmV2aXNpb24gMS4xCnJldHJpZXZpbmcg
+cmV2aXNpb24gMS4yCk1lcmdpbmcgZGlmZmVyZW5jZXMgYmV0d2VlbiAxLjEgYW5kIDEuMiBpbnRv
+IGlucHV0LnR4dDsgcmVzdWx0IHRvIHN0ZG91dApyY3NtZXJnZTogd2FybmluZzogY29uZmxpY3Rz
+IGR1cmluZyBtZXJnZQo=
+-- conflict-E.working.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCBpbnB1dC50eHQKbG9jYWwKPT09PT09PQpy
+ZW1vdGUKPj4+Pj4+PiAxLjIKbGFzdAo=
+-- conflict-E.status --
+1
+-- conflict-E.out.base64 --
+-- conflict-E.err.base64 --
+-- conflict-A.working.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCBpbnB1dC50eHQKbG9jYWwKfHx8fHx8fCAx
+LjEKYmFzZSByZW1vdGUKPT09PT09PQpyZW1vdGUKPj4+Pj4+PiAxLjIKbGFzdAo=
+-- conflict-A.status --
+1
+-- conflict-A.out.base64 --
+-- conflict-A.err.base64 --
+-- explicit-pair.status --
+1
+-- explicit-pair.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCBpbnB1dC50eHQKbG9jYWwKPT09PT09PQpy
+ZW1vdGUKPj4+Pj4+PiAxLjIKbGFzdAo=
+-- explicit-pair.err.base64 --
+-- reverse-pair.working.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKYmFzZSByZW1vdGUKbGFzdAo=
+-- reverse-pair.status --
+0
+-- reverse-pair.out.base64 --
+-- reverse-pair.err.base64 --
+-- read-only.status --
+1
+-- read-only.out.base64 --
+-- read-only.err.base64 --
+cmNzbWVyZ2U6IGlucHV0LnR4dDogUGVybWlzc2lvbiBkZW5pZWQKcmNzbWVyZ2UgYWJvcnRlZAo=
+-- adjacent.status --
+1
+-- adjacent.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAo8PDw8PDw8IGlucHV0LnR4dApsb2NhbCBhbmNob3IKYmFzZSByZW1v
+dGUKPT09PT09PQphbmNob3IKcmVtb3RlCj4+Pj4+Pj4gMS4yCmxhc3QK
+-- adjacent.err.base64 --
+-- same-overlap.status --
+0
+-- same-overlap.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKcmVtb3RlCmxhc3QK
+-- same-overlap.err.base64 --
+-- same-show-all.status --
+1
+-- same-show-all.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCAxLjEKYmFzZSByZW1vdGUKPT09PT09PQpy
+ZW1vdGUKPj4+Pj4+PiAxLjIKbGFzdAo=
+-- same-show-all.err.base64 --
+-- same-revision.status --
+0
+-- same-revision.out.base64 --
+c3RhcnQKbG9jYWwKYW5jaG9yCmJhc2UgcmVtb3RlCmxhc3QK
+-- same-revision.err.base64 --
+UkNTIGZpbGU6IGlucHV0LnR4dCx2Cg==
+-- partial.status --
+1
+-- partial.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCBpbnB1dC50eHQKYmFzZSByZW1vdGUKcGFy
+dGlhbD09PT09PT0KcmVtb3RlCmxhc3QKPj4+Pj4+PiAxLjIK
+-- partial.err.base64 --
+-- crlf.status --
+1
+-- crlf.out.base64 --
+PDw8PDw8PCBpbnB1dC50eHQKc3RhcnQNCmJhc2UgbG9jYWwNCmFuY2hvcg0KbG9jYWwNCmxhc3QN
+Cnx8fHx8fHwgMS4xCnN0YXJ0CmJhc2UgbG9jYWwKYW5jaG9yCmJhc2UgcmVtb3RlCmxhc3QKPT09
+PT09PQpzdGFydApiYXNlIGxvY2FsCmFuY2hvcgpyZW1vdGUKbGFzdAo+Pj4+Pj4+IDEuMgo=
+-- crlf.err.base64 --
+-- binary.status --
+1
+-- binary.out.base64 --
+c3RhcnQKYmFzZSBsb2NhbAphbmNob3IKPDw8PDw8PCBpbnB1dC50eHQKbG9jYWwAZWRpdAo9PT09
+PT09CnJlbW90ZQo+Pj4+Pj4+IDEuMgpsYXN0Cg==
+-- binary.err.base64 --
+-- empty.status --
+1
+-- empty.out.base64 --
+PDw8PDw8PCBpbnB1dC50eHQKPT09PT09PQpzdGFydApiYXNlIGxvY2FsCmFuY2hvcgpyZW1vdGUK
+bGFzdAo+Pj4+Pj4+IDEuMgo=
+-- empty.err.base64 --
+-- missing-working.status --
+1
+-- missing-working.out.base64 --
+-- missing-working.err.base64 --
+cmNzbWVyZ2U6IGlucHV0LnR4dDogTm8gc3VjaCBmaWxlIG9yIGRpcmVjdG9yeQpyY3NtZXJnZSBh
+Ym9ydGVkCg==
+-- missing-archive.status --
+2
+-- missing-archive.out.base64 --
+-- missing-archive.err.base64 --
+cmNzbWVyZ2U6IFJDUy9pbnB1dC50eHQsdjogTm8gc3VjaCBmaWxlIG9yIGRpcmVjdG9yeQo=
+-- missing-selector.status --
+2
+-- missing-selector.out.base64 --
+-- missing-selector.err.base64 --
+cmNzbWVyZ2U6IGlucHV0LnR4dCx2OiBTeW1ib2xpYyBuYW1lIGBNSVNTSU5HJyBpcyB1bmRlZmlu
+ZWQuCg==
+-- missing-base.status --
+1
+-- missing-base.out.base64 --
+-- missing-base.err.base64 --
+cmNzbWVyZ2U6IG5vIGJhc2UgcmV2aXNpb24gbnVtYmVyIGdpdmVuCnJjc21lcmdlIGFib3J0ZWQK
+-- rcsdir.status --
+0
+-- rcsdir.out.base64 --
+c3RhcnQKbG9jYWwKYW5jaG9yCnJlbW90ZQpsYXN0Cg==
+-- rcsdir.err.base64 --
+-- branch.rcs --
+head	1.2;
+branch	1.1.2;
+access;
+symbols
+	TIP:1.2
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@start
+base local
+anchor
+remote
+last
+@
+
+
+1.1
+log
+@first
+@
+text
+@d4 1
+a4 1
+base remote
+@
+
+
+1.1.2.1
+log
+@branch
+@
+text
+@d4 1
+a4 1
+branch remote
+@
+-- default-branch.status --
+0
+-- default-branch.out.base64 --
+c3RhcnQKbG9jYWwKYW5jaG9yCmJyYW5jaCByZW1vdGUKbGFzdAo=
+-- default-branch.err.base64 --
+-- keyword.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@remote
+$Revision$
+@
+
+
+1.1
+log
+@base
+@
+text
+@d1 1
+a1 1
+base
+@
+-- keyword.txt.base64 --
+YmFzZQokUmV2aXNpb24kCg==
+-- keyword-mode.status --
+0
+-- keyword-mode.out.base64 --
+cmVtb3RlCiRSZXZpc2lvbiQK
+-- keyword-mode.err.base64 --
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'start\nbase local\nanchor\nbase remote\nlast\n' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z -nBASE input.txt </dev/null
+printf 'start\nbase local\nanchor\nremote\nlast\n' > input.txt
+ci -q -u -msecond -wtester -d2026-01-03T03:04:05Z -nTIP input.txt </dev/null
+cp input.txt,v input.rcs
+cp input.txt same.txt
+printf 'start\nlocal\nanchor\nbase remote\nlast\n' > clean.txt
+printf 'start\nbase local\nanchor\nlocal\nlast\n' > conflict.txt
+printf 'start\nbase local\nlocal anchor\nbase remote\nlast\n' > adjacent.txt
+printf 'start\nbase local\nanchor\nbase remote\npartial' > partial.txt
+printf 'start\r\nbase local\r\nanchor\r\nlocal\r\nlast\r\n' > crlf.txt
+printf 'start\nbase local\nanchor\nlocal\000edit\nlast\n' > binary.txt
+: > empty.txt
+
+printf '%s\n' 'GNU RCS three-way merge results and statuses.' '-- input.rcs --'
+cat input.rcs
+for file in same.txt clean.txt conflict.txt adjacent.txt partial.txt crlf.txt binary.txt empty.txt; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
+
+record() {
+    local name=$1 archive=$2 working=$3 write=$4 code=0
+    shift 4
+    rm -f input.txt input.txt,v RCS/input.txt,v
+    if [[ $archive == rcsdir ]]; then
+        mkdir -p RCS
+        cp input.rcs RCS/input.txt,v
+    elif [[ $archive != missing ]]; then
+        cp "$archive" input.txt,v
+    fi
+    if [[ $working != missing ]]; then
+        cp "$working" input.txt
+        if [[ $name == read-only ]]; then
+            chmod a-w input.txt
+        else
+            chmod u+w input.txt
+        fi
+    fi
+    rcsmerge "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    if [[ $archive == rcsdir ]]; then
+        cmp input.rcs RCS/input.txt,v
+    elif [[ $archive != missing ]]; then
+        cmp "$archive" input.txt,v
+    fi
+    if [[ $working == missing ]]; then
+        test ! -e input.txt
+    elif [[ $write == yes && $code != 2 ]]; then
+        printf '%s\n' "-- $name.working.base64 --"
+        base64 input.txt
+    else
+        cmp "$working" input.txt
+    fi
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.err.base64 --"
+    base64 stderr.txt
+}
+
+record clean-print input.rcs clean.txt no -pBASE
+record clean-write input.rcs clean.txt yes -qBASE
+record conflict-default input.rcs conflict.txt no -pBASE
+record conflict-E input.rcs conflict.txt yes -q -E -r1.1 -r1.2
+record conflict-A input.rcs conflict.txt yes -q -A -r1.1 -r1.2
+record explicit-pair input.rcs conflict.txt no -q -p -r1.1 -r1.2
+record reverse-pair input.rcs same.txt yes -q -r1.2 -r1.1
+record read-only input.rcs same.txt no -q -r1.2 -r1.1
+record adjacent input.rcs adjacent.txt no -q -pBASE
+record same-overlap input.rcs same.txt no -q -pBASE
+record same-show-all input.rcs same.txt no -A -q -pBASE
+record same-revision input.rcs clean.txt no -p -rBASE -rBASE
+record partial input.rcs partial.txt no -q -pBASE
+record crlf input.rcs crlf.txt no -q -A -pBASE
+record binary input.rcs binary.txt no -q -pBASE
+record empty input.rcs empty.txt no -q -pBASE
+record missing-working input.rcs missing no -q -pBASE
+record missing-archive missing clean.txt no -q -pBASE
+record missing-selector input.rcs clean.txt no -q -p -rMISSING
+record missing-base input.rcs clean.txt no -q -p
+record rcsdir rcsdir clean.txt no -q -pBASE
+
+rm -f input.txt input.txt,v RCS/input.txt,v
+rmdir RCS
+cp input.rcs input.txt,v
+co -q -l1.1 input.txt
+printf 'start\nbase local\nanchor\nbranch remote\nlast\n' > input.txt
+ci -q -u -r1.1.2 -mbranch -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+rcs -q -b1.1.2 input.txt
+cp input.txt,v branch.rcs
+printf '%s\n' '-- branch.rcs --'
+cat branch.rcs
+record default-branch branch.rcs clean.txt no -q -pBASE
+
+rm -f input.txt input.txt,v
+printf 'base\n$Revision$\n' > input.txt
+ci -q -i -l -mbase -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'remote\n$Revision$\n' > input.txt
+ci -q -u -mremote -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v keyword.rcs
+printf 'base\n$Revision$\n' > keyword.txt
+printf '%s\n' '-- keyword.rcs --'
+cat keyword.rcs
+printf '%s\n' '-- keyword.txt.base64 --'
+base64 keyword.txt
+record keyword-mode keyword.rcs keyword.txt no -q -p1.1 -kk
