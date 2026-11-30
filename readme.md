@@ -689,3 +689,9 @@ Use `gorcs access-list show file.txt,v` to display the list. Add or remove
 users with `gorcs access-list add -u alice -u bob file.txt,v` or
 `gorcs access-list remove -u alice file.txt,v`. Use
 `gorcs access-list remove --all file.txt,v` to clear the list.
+
+### `gorcs comment leader`
+
+Print an archive's comment leader with `gorcs comment leader file.txt,v`.
+Use `gorcs comment leader set --leader '# ' file.txt,v` to set it or
+`--leader=''` to clear it. Use `gorcs comment leader list` to show common leaders.
