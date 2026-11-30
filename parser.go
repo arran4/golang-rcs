@@ -33,9 +33,13 @@ type HeaderLocksParseResult struct {
 }
 
 func ParseFile(r io.Reader) (*File, error) {
+	return parseFile(r, nil, nil)
+}
+
+func parseFile(r io.Reader, access *accessListSpan, description *descriptionSpan) (*File, error) {
 	f := new(File)
 	s := NewScanner(r)
-	if err := ParseHeader(s, f); err != nil {
+	if err := parseHeader(s, f, access); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	}
 	descConsumed := false
@@ -56,7 +60,7 @@ func ParseFile(r io.Reader) (*File, error) {
 			}
 		}
 	}
-	if desc, err := ParseDescription(s, descConsumed); err != nil {
+	if desc, err := parseDescription(s, descConsumed, description); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	} else {
 		f.Description = desc
@@ -80,23 +84,20 @@ func ParseFile(r io.Reader) (*File, error) {
 }
 
 func ParseDescription(s *Scanner, havePropertyName bool) (string, error) {
-	var d string
-	var err error
-	if havePropertyName {
-		d, err = ParseAtQuotedString(s)
-		if err != nil {
-			return "", fmt.Errorf("quote string: %w", err)
-		}
-		if err = ScanNewLine(s, true); err != nil {
-			return "", fmt.Errorf("end new line: %w", err)
-		}
-	} else {
-		d, err = ParseMultiLineText(s, false, "desc", true)
-		if err != nil {
+	return parseDescription(s, havePropertyName, nil)
+}
+
+func parseDescription(s *Scanner, havePropertyName bool, span *descriptionSpan) (string, error) {
+	if !havePropertyName {
+		if err := ScanStrings(s, "desc\n", "desc\r\n"); err != nil {
 			return "", fmt.Errorf("description tag: %s", err)
 		}
 	}
-	return d, nil
+	d, err := parseQuotedText(s, true, span)
+	if err != nil && !havePropertyName {
+		return "", fmt.Errorf("description tag: %s", err)
+	}
+	return d, err
 }
 
 func ParseRevisionContentLog(s *Scanner) (string, error) {
@@ -123,9 +124,17 @@ func ParseMultiLineText(s *Scanner, havePropertyName bool, propertyName string, 
 	if err := ScanStrings(s, p+"\n", p+"\r\n"); err != nil {
 		return "", err
 	}
+	return parseQuotedText(s, scanEndNewline, nil)
+}
+
+func parseQuotedText(s *Scanner, scanEndNewline bool, span *descriptionSpan) (string, error) {
+	start := s.byteOffset
 	d, err := ParseAtQuotedString(s)
 	if err != nil {
 		return "", fmt.Errorf("quote string: %w", err)
+	}
+	if span != nil {
+		*span = descriptionSpan{start: start, end: s.byteOffset}
 	}
 	if scanEndNewline {
 		if err = ScanNewLine(s, true); err != nil {
@@ -136,6 +145,10 @@ func ParseMultiLineText(s *Scanner, havePropertyName bool, propertyName string, 
 }
 
 func ParseHeader(s *Scanner, f *File) error {
+	return parseHeader(s, f, nil)
+}
+
+func parseHeader(s *Scanner, f *File, access *accessListSpan) error {
 	if head, headWS, err := ParseOptionalTokenWithSpacing(s, ScanTokenNum, WithPropertyName("head"), WithLine(true)); err != nil {
 		return err
 	} else {
@@ -143,6 +156,9 @@ func ParseHeader(s *Scanner, f *File) error {
 		if isSpacesOnly(headWS) {
 			f.HeadSeparatorSpaces = len(headWS)
 		}
+	}
+	if access != nil {
+		access.insert = s.byteOffset
 	}
 	var nextToken string
 	for {
@@ -172,12 +188,21 @@ func ParseHeader(s *Scanner, f *File) error {
 					f.BranchSeparatorSpaces = len(ws)
 				}
 			}
+			if access != nil {
+				access.insert = s.byteOffset
+			}
 		case "access":
+			if access != nil {
+				access.start = s.byteOffset - len("access")
+			}
 			f.Access = true
 			if users, ws, err := ParseHeaderAccessWithSpacing(s, true); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				f.AccessUsers = users
+				if access != nil {
+					access.end = s.byteOffset
+				}
 				if len(users) == 0 && isSpacesOnly(ws) {
 					f.AccessSeparatorSpaces = len(ws)
 				}

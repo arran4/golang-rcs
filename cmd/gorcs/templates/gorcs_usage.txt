@@ -5,8 +5,11 @@ Subcommands:
 {{ $maxSize := 19 }}{{ if .Recursive }}{{ $maxSize = 20 }}{{ end }}
     {{formatHelpRow $maxSize "access-list" ""}}
 {{- if .Recursive}}
+    {{formatHelpRow $maxSize "access-list add" "Grant access to users"}}
     {{formatHelpRow $maxSize "access-list append" "Append access list from one file to others"}}
     {{formatHelpRow $maxSize "access-list copy" "Copy access list from one file to others"}}
+    {{formatHelpRow $maxSize "access-list remove" "Remove users or clear the access list"}}
+    {{formatHelpRow $maxSize "access-list show" "Print permitted users"}}
 {{- end}}
     {{formatHelpRow $maxSize "branches" ""}}
 {{- if .Recursive}}
@@ -15,6 +18,10 @@ Subcommands:
 {{- end}}
     {{formatHelpRow $maxSize "clean" "Remove unmodified working files"}}
     {{formatHelpRow $maxSize "co" "Check out an RCS revision"}}
+    {{formatHelpRow $maxSize "description" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "description set" "Replace the archive description"}}
+{{- end}}
     {{formatHelpRow $maxSize "diff" "Compare archive revisions and working files"}}
     {{formatHelpRow $maxSize "format" "Format an RCS archive"}}
     {{formatHelpRow $maxSize "from-json" "Convert JSON to an RCS archive"}}
