@@ -483,6 +483,11 @@ gorcs locks nonstrict file.txt
 gorcs locks clean file.txt
 ```
 
+`gorcs locks lock` moves your first lock to the requested revision by default.
+Pass `--keep-existing` to retain your other locks, as GNU RCS does.
+The revision must exist, and a lock held by another user stays in place.
+`gorcs locks clean` and its `clear` alias keep the working file.
+
 ### `gorcs init`
 
 > **Note:** File modifications are beta.
@@ -500,6 +505,31 @@ gorcs init [-t <description>] [file ...]
 
 ```shell
 gorcs init -t "Initial Description" file.txt
+```
+
+### `gorcs description set`
+
+Replace the description of an existing archive. Pass `--text` for inline text,
+`--from` to read the description from a file, or `--text=` to clear it. The
+command preserves the revision data and other archive fields byte for byte.
+
+```shell
+gorcs description set --text 'Updated description' file.txt,v
+gorcs description set --from description.txt RCS/file.txt,v
+```
+
+### `gorcs symbols set` and `gorcs symbols remove`
+
+Assign a symbolic name to a revision or branch with `symbols set`. The target
+can be numeric or refer to an existing name. Omit `--revision` to select the
+latest revision on the default branch. A branch number with a trailing dot,
+such as `1.2.2.`, selects that branch's latest revision. Use `--replace` to move
+an existing name to a different target. `symbols remove` deletes a name.
+
+```shell
+gorcs symbols set --name REL --revision 1.2 file.txt,v
+gorcs symbols set --name REL --revision 1.3 --replace file.txt,v
+gorcs symbols remove --name REL file.txt,v
 ```
 
 ### `gorcs access-list copy`
@@ -683,3 +713,10 @@ gorcs log --filter "state=Exp || state=Prod" file.v
 ## License
 
 MIT.
+
+### Edit archive access lists
+
+Use `gorcs access-list show file.txt,v` to display the list. Add or remove
+users with `gorcs access-list add -u alice -u bob file.txt,v` or
+`gorcs access-list remove -u alice file.txt,v`. Use
+`gorcs access-list remove --all file.txt,v` to clear the list.

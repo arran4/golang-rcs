@@ -19,6 +19,7 @@ type LocksLock struct {
 	*Locks
 	Flags         *flag.FlagSet
 	revision      string
+	keepExisting  bool
 	files         []string
 	SubCommands   map[string]func() Cmd
 	CommandAction func(c *LocksLock) error
@@ -64,6 +65,9 @@ func (c *LocksLock) Execute(args []string) (err error) {
 
 	fs.StringVar(&c.revision, "revision", c.revision, "Revision to operate on")
 	fs.StringVar(&c.revision, "rev", c.revision, "Revision to operate on")
+
+	fs.BoolVar(&c.keepExisting, "keepExisting", c.keepExisting, "Keep other revisions locked by this user")
+	fs.BoolVar(&c.keepExisting, "keep-existing", c.keepExisting, "Keep other revisions locked by this user")
 
 	remainingArgs, dashDashSeen, err = parseGoFlags(fs, args, c.commandPath())
 	if err != nil {
@@ -128,11 +132,13 @@ func (c *Locks) NewLocksLock() *LocksLock {
 
 	set.StringVar(&v.revision, "revision", "", "Revision to operate on")
 	set.StringVar(&v.revision, "rev", "", "Revision to operate on")
+
+	set.BoolVar(&v.keepExisting, "keep-existing", false, "Keep other revisions locked by this user")
 	set.Usage = v.Usage
 
 	v.CommandAction = func(c *LocksLock) error {
 
-		err := cli.LocksLock(c.revision, c.files...)
+		err := cli.LocksLock(c.revision, c.keepExisting, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

@@ -1,0 +1,373 @@
+GNU RCS symbol edits preserve archive history and working bytes.
+-- input.rcs --
+head	1.2;
+branch	1.1.2;
+access;
+symbols
+	SIDE:1.1.2
+	ALT:1.2;
+locks
+	tester:1.1.2.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.2;
+
+1.1.2.2
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@Second revision
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+First revision with @@
+@
+
+
+1.1.2.1
+log
+@branch-first
+@
+text
+@d1 1
+a1 1
+Branch first revision
+@
+
+
+1.1.2.2
+log
+@branch-second
+@
+text
+@d1 1
+a1 1
+Branch second revision
+@
+-- working.txt --
+Branch second revision
+-- add.symbols --
+symbols
+	RELEASE:1.1
+	SIDE:1.1.2
+	ALT:1.2;
+-- replace.symbols --
+symbols
+	SIDE:1.1.2
+	ALT:1.1.2.2;
+-- remove.symbols --
+symbols
+	ALT:1.2;
+-- default.symbols --
+symbols
+	TIP:1.1.2.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- relative.symbols --
+symbols
+	REL:1.1.2.1
+	SIDE:1.1.2
+	ALT:1.2;
+-- magic.symbols --
+symbols
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- future.symbols --
+symbols
+	FUTURE:9.9
+	SIDE:1.1.2
+	ALT:1.2;
+-- trunk.rcs --
+head	1.2;
+access;
+symbols
+	SIDE:1.1.2
+	ALT:1.2;
+locks
+	tester:1.1.2.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.2;
+
+1.1.2.2
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@Second revision
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+First revision with @@
+@
+
+
+1.1.2.1
+log
+@branch-first
+@
+text
+@d1 1
+a1 1
+Branch first revision
+@
+
+
+1.1.2.2
+log
+@branch-second
+@
+text
+@d1 1
+a1 1
+Branch second revision
+@
+-- trunk.symbols --
+symbols
+	TIP:1.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- dangling.rcs --
+head	1.2;
+branch	1.1.8;
+access;
+symbols
+	SIDE:1.1.2
+	ALT:1.2;
+locks
+	tester:1.1.2.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.2;
+
+1.1.2.2
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@Second revision
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+First revision with @@
+@
+
+
+1.1.2.1
+log
+@branch-first
+@
+text
+@d1 1
+a1 1
+Branch first revision
+@
+
+
+1.1.2.2
+log
+@branch-second
+@
+text
+@d1 1
+a1 1
+Branch second revision
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'First revision with @\n' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'Second revision\n' > input.txt
+ci -q -u -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+co -q -l1.1 input.txt
+printf 'Branch first revision\n' > input.txt
+ci -q -l -r1.1.2 -mbranch-first -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+printf 'Branch second revision\n' > input.txt
+ci -q -l -r1.1.2 -mbranch-second -wtester -d2026-01-05T03:04:05Z input.txt </dev/null
+rcs -q -b1.1.2 -nALT:1.2 -nSIDE:1.1.2 input.txt
+cp input.txt working.txt
+cp input.txt,v input.rcs
+
+symbols() {
+    awk '/^symbols/{in_symbols=1} /^locks/{in_symbols=0} in_symbols' "$1"
+}
+outside_symbols() {
+    awk '/^symbols/{in_symbols=1} /^locks/{in_symbols=0} !in_symbols' "$1"
+}
+restore() {
+    rm -f input.txt,v
+    cp input.rcs input.txt,v
+}
+snapshot() {
+    local name=$1
+    shift
+    restore
+    rcs -q "$@" input.txt
+    cmp <(outside_symbols input.rcs) <(outside_symbols input.txt,v)
+    cmp working.txt input.txt
+    printf '%s\n' "-- $name --"
+    symbols input.txt,v
+}
+reject() {
+    restore
+    if rcs -q "$@" input.txt 2>/dev/null; then
+        echo "native rcs accepted $*" >&2
+        exit 1
+    fi
+    cmp input.rcs input.txt,v
+    cmp working.txt input.txt
+}
+
+printf '%s\n' 'GNU RCS symbol edits preserve archive history and working bytes.' '-- input.rcs --'
+cat input.rcs
+printf '%s\n' '-- working.txt --'
+cat working.txt
+
+snapshot add.symbols -nRELEASE:1.1
+snapshot replace.symbols -NALT:SIDE.2
+snapshot remove.symbols -nSIDE
+snapshot default.symbols -nTIP:
+snapshot relative.symbols -nREL:.1
+snapshot magic.symbols -nMAGIC:1.1.0.2
+snapshot future.symbols -nFUTURE:9.9
+
+restore
+rcs -q -nTIP: input.txt
+cp input.txt,v default,v
+restore
+rcs -q -nTIP:SIDE. input.txt
+cmp default,v input.txt,v
+restore
+rcs -q -nALT:1.2 -nMISSING input.txt
+cmp input.rcs input.txt,v
+reject -nALT:1.1
+reject -nBAD.NAME:1.1
+reject -nRELEASE:UNDEFINED
+reject -nRELEASE:1.1.8.
+reject -nRELEASE:1.2.
+
+restore
+rcs -q -b input.txt
+cp input.txt,v trunk.rcs
+rcs -q -nTIP: input.txt
+cmp <(outside_symbols trunk.rcs) <(outside_symbols input.txt,v)
+printf '%s\n' '-- trunk.rcs --'
+cat trunk.rcs
+printf '%s\n' '-- trunk.symbols --'
+symbols input.txt,v
+
+restore
+rcs -q -b1.1.8 input.txt
+cp input.txt,v dangling.rcs
+if rcs -q -nTIP: input.txt 2>/dev/null; then
+    echo 'native rcs accepted a nonexistent default branch' >&2
+    exit 1
+fi
+cmp dangling.rcs input.txt,v
+printf '%s\n' '-- dangling.rcs --'
+cat dangling.rcs
