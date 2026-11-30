@@ -31,7 +31,7 @@ type UsageDataBranchesDefaultSet struct {
 }
 
 func (c *BranchesDefaultSet) Usage() {
-	err := executeUsage(c.outputStderr(), "set_usage.txt", UsageDataBranchesDefaultSet{c, false})
+	err := executeUsage(c.outputStderr(), "branches_default_set_usage.txt", UsageDataBranchesDefaultSet{c, false})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}
@@ -44,7 +44,7 @@ func (c *BranchesDefaultSet) usageError(kind cmd.UsageErrorKind, flag string, ca
 func (c *BranchesDefaultSet) commandPath() string { return "gorcs branches default set" }
 
 func (c *BranchesDefaultSet) UsageRecursive() {
-	err := executeUsage(c.outputStderr(), "set_usage.txt", UsageDataBranchesDefaultSet{c, true})
+	err := executeUsage(c.outputStderr(), "branches_default_set_usage.txt", UsageDataBranchesDefaultSet{c, true})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}

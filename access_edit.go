@@ -31,7 +31,7 @@ type accessListSpan struct {
 // the existing access field. It leaves the input slice unchanged.
 func EditAccessList(archive []byte, edits ...any) ([]byte, error) {
 	var span accessListSpan
-	file, err := parseFile(bytes.NewReader(archive), &span)
+	file, err := parseFile(bytes.NewReader(archive), &span, nil)
 	if err != nil {
 		return nil, err
 	}

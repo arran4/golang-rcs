@@ -476,6 +476,17 @@ gorcs init [-t <description>] [file ...]
 gorcs init -t "Initial Description" file.txt
 ```
 
+### `gorcs description set`
+
+Replace the description of an existing archive. Pass `--text` for inline text,
+`--from` to read the description from a file, or `--text=` to clear it. The
+command preserves the revision data and other archive fields byte for byte.
+
+```shell
+gorcs description set --text 'Updated description' file.txt,v
+gorcs description set --from description.txt RCS/file.txt,v
+```
+
 ### `gorcs access-list copy`
 
 > **Note:** File modifications are beta.
