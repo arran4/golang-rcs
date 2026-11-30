@@ -126,4 +126,20 @@ func TestCheckoutCommand(t *testing.T) {
 		assertBytes(archive, saved)
 		assertBytes(working, fixture["forced.txt"])
 	})
+	t.Run("new checkout retains read-only mode", func(t *testing.T) {
+		if err := os.Remove(working); err != nil {
+			t.Fatal(err)
+		}
+		if out, err := run("co", "-q", "-wother", "input.txt"); err != nil {
+			t.Fatalf("new checkout: %v, %s", err, out)
+		}
+		assertBytes(working, fixture["forced.txt"])
+		info, err := os.Stat(working)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode().Perm()&0200 != 0 {
+			t.Error("new working file is writable without a lock")
+		}
+	})
 }

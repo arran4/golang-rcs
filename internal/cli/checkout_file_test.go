@@ -37,15 +37,14 @@ func TestCheckoutRestoresArchiveWhenInstallFails(t *testing.T) {
 	}
 }
 
-func TestCheckoutNewFileFallsBackToExclusiveCreation(t *testing.T) {
+func TestCheckoutNewFileIsCreatedExclusively(t *testing.T) {
 	dir := t.TempDir()
 	working := filepath.Join(dir, "working")
-	unlinkable := filepath.Join(dir, "missing")
-	if err := installNewWorkingFile(unlinkable, working, "revision bytes", 0600); err != nil {
+	if err := installNewWorkingFile(working, "revision bytes", 0600); err != nil {
 		t.Fatal(err)
 	}
 	assertFileContent(t, working, "revision bytes")
-	if err := installNewWorkingFile(unlinkable, working, "other bytes", 0600); !errors.Is(err, os.ErrExist) {
+	if err := installNewWorkingFile(working, "other bytes", 0600); !errors.Is(err, os.ErrExist) {
 		t.Fatalf("installNewWorkingFile error = %v, want os.ErrExist", err)
 	}
 	assertFileContent(t, working, "revision bytes")
