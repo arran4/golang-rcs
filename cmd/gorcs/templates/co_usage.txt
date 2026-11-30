@@ -15,6 +15,7 @@ Flags:
     {{formatFlagRow 15 0 "-d string" "" "Select the most recent revision at or before this date"}}
     {{formatFlagRow 15 0 "-z string" "" "Time zone for dates and keyword substitutions"}}
     {{formatFlagRow 15 0 "-k string" "" "Keyword mode (kv, kvl, k, o, b, or v)"}}
+    {{formatFlagRow 15 0 "-s string" "" "Select revisions with this state"}}
     {{formatFlagRow 15 0 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:

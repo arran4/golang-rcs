@@ -40,6 +40,8 @@ func TestCo_Execute(t *testing.T) {
 	args = append(args, "test")
 	args = append(args, "-k")
 	args = append(args, "test")
+	args = append(args, "-s")
+	args = append(args, "test")
 
 	err := cmd.Execute(args)
 	if err != nil {
@@ -70,6 +72,9 @@ func TestCo_Execute(t *testing.T) {
 	}
 	if cmd.mode != "test" {
 		t.Errorf("Expected mode to be 'test', got '%v'", cmd.mode)
+	}
+	if cmd.state != "test" {
+		t.Errorf("Expected state to be 'test', got '%v'", cmd.state)
 	}
 }
 

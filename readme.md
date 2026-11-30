@@ -410,7 +410,7 @@ same directory. An explicit archive alone checks out its basename in
 the current directory. Supply both arguments to choose the working path.
 
 ```bash
-gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-d DATE] [-z ZONE] [-w USER] file ...
+gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
 - `-f`, `--force`: Replace a writable working file.
@@ -418,6 +418,7 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-d DATE] [-
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.
 - `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
+- `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
 - `-d DATE`: Select the most recent matching revision at or before the date.
 - `-z ZONE`: Set the time zone for date parsing and keyword output.
 - `-w USER`: Apply lock operations as the given user.
