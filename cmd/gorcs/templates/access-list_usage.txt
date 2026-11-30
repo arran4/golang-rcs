@@ -3,5 +3,8 @@ Usage: gorcs access-list <subcommand>
 
 Subcommands:
 {{ $maxSize := 6 }}{{ if .Recursive }}{{ $maxSize = 18 }}{{ end }}
+    {{ $label := "add" }}{{ if .Recursive }}{{ $label = "access-list add" }}{{ end }}{{formatHelpRow $maxSize $label "Grant access to users"}}
     {{ $label := "append" }}{{ if .Recursive }}{{ $label = "access-list append" }}{{ end }}{{formatHelpRow $maxSize $label "Append access list from one file to others"}}
     {{ $label := "copy" }}{{ if .Recursive }}{{ $label = "access-list copy" }}{{ end }}{{formatHelpRow $maxSize $label "Copy access list from one file to others"}}
+    {{ $label := "remove" }}{{ if .Recursive }}{{ $label = "access-list remove" }}{{ end }}{{formatHelpRow $maxSize $label "Remove users or clear the access list"}}
+    {{ $label := "show" }}{{ if .Recursive }}{{ $label = "access-list show" }}{{ end }}{{formatHelpRow $maxSize $label "Print permitted users"}}

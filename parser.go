@@ -33,9 +33,13 @@ type HeaderLocksParseResult struct {
 }
 
 func ParseFile(r io.Reader) (*File, error) {
+	return parseFile(r, nil)
+}
+
+func parseFile(r io.Reader, access *accessListSpan) (*File, error) {
 	f := new(File)
 	s := NewScanner(r)
-	if err := ParseHeader(s, f); err != nil {
+	if err := parseHeader(s, f, access); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	}
 	descConsumed := false
@@ -136,6 +140,10 @@ func ParseMultiLineText(s *Scanner, havePropertyName bool, propertyName string, 
 }
 
 func ParseHeader(s *Scanner, f *File) error {
+	return parseHeader(s, f, nil)
+}
+
+func parseHeader(s *Scanner, f *File, access *accessListSpan) error {
 	if head, headWS, err := ParseOptionalTokenWithSpacing(s, ScanTokenNum, WithPropertyName("head"), WithLine(true)); err != nil {
 		return err
 	} else {
@@ -143,6 +151,9 @@ func ParseHeader(s *Scanner, f *File) error {
 		if isSpacesOnly(headWS) {
 			f.HeadSeparatorSpaces = len(headWS)
 		}
+	}
+	if access != nil {
+		access.insert = s.byteOffset
 	}
 	var nextToken string
 	for {
@@ -172,12 +183,21 @@ func ParseHeader(s *Scanner, f *File) error {
 					f.BranchSeparatorSpaces = len(ws)
 				}
 			}
+			if access != nil {
+				access.insert = s.byteOffset
+			}
 		case "access":
+			if access != nil {
+				access.start = s.byteOffset - len("access")
+			}
 			f.Access = true
 			if users, ws, err := ParseHeaderAccessWithSpacing(s, true); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				f.AccessUsers = users
+				if access != nil {
+					access.end = s.byteOffset
+				}
 				if len(users) == 0 && isSpacesOnly(ws) {
 					f.AccessSeparatorSpaces = len(ws)
 				}
