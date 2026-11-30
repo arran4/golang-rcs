@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bytes"
 	"fmt"
 	"os"
 	"strings"
@@ -38,34 +37,11 @@ func DescriptionSet(text, from string, seen map[string]bool, archives ...string)
 		text += "\n"
 	}
 	for _, path := range archives {
-		if err := setArchiveDescription(path, text); err != nil {
+		if err := editArchiveFile(path, func(original []byte) ([]byte, error) {
+			return rcs.EditDescription(original, text)
+		}); err != nil {
 			return err
 		}
-	}
-	return nil
-}
-
-func setArchiveDescription(path, text string) error {
-	info, err := os.Stat(path)
-	if err != nil {
-		return fmt.Errorf("stat %s: %w", path, err)
-	}
-	if !info.Mode().IsRegular() {
-		return fmt.Errorf("%s is not a regular archive", path)
-	}
-	original, err := os.ReadFile(path)
-	if err != nil {
-		return fmt.Errorf("read %s: %w", path, err)
-	}
-	updated, err := rcs.EditDescription(original, text)
-	if err != nil {
-		return fmt.Errorf("edit description in %s: %w", path, err)
-	}
-	if bytes.Equal(original, updated) {
-		return nil
-	}
-	if err := replaceArchive(path, updated); err != nil {
-		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
 }
