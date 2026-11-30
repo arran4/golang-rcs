@@ -27,26 +27,34 @@ func TestCleanCommand(t *testing.T) {
 	for _, tc := range []struct {
 		name           string
 		args           []string
-		modified       bool
+		workingInput   string
+		archiveInput   string
 		remove, unlock bool
 		wantOut        string
 		user           string
 	}{
 		{name: "locked", args: []string{"clean", "input.txt"}},
 		{name: "dry-run", args: []string{"clean", "-n", "-u", "input.txt"}, wantOut: "preview.txt"},
-		{name: "modified", args: []string{"clean", "-u", "input.txt"}, modified: true},
+		{name: "modified", args: []string{"clean", "-u", "input.txt"}, workingInput: "modified.txt"},
 		{name: "foreign lock", args: []string{"clean", "-u", "input.txt"}, user: "other"},
 		{name: "unlock and remove", args: []string{"clean", "-u", "input.txt"}, remove: true, unlock: true, wantOut: "removed.txt"},
+		{name: "unlock and remove selected revision", args: []string{"clean", "-q", "-u1.1", "input.txt"}, remove: true, unlock: true},
+		{name: "older content differs from head", args: []string{"clean", "-q", "input.txt"}, workingInput: "older.txt", archiveInput: "two-revisions.rcs"},
+		{name: "older content matches selected revision", args: []string{"clean", "-q", "-r1.1", "input.txt"}, workingInput: "older.txt", archiveInput: "two-revisions.rcs", remove: true},
 		{name: "legacy locks clean keeps the file", args: []string{"locks", "clean", "input.txt"}, unlock: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			archive, working := filepath.Join(dir, "input.txt,v"), filepath.Join(dir, "input.txt")
 			wantWork := fixture["input.txt"]
-			if tc.modified {
-				wantWork = fixture["modified.txt"]
+			if tc.workingInput != "" {
+				wantWork = fixture[tc.workingInput]
 			}
-			if err := os.WriteFile(archive, fixture["input.rcs"], 0600); err != nil {
+			wantArchive := fixture["input.rcs"]
+			if tc.archiveInput != "" {
+				wantArchive = fixture[tc.archiveInput]
+			}
+			if err := os.WriteFile(archive, wantArchive, 0600); err != nil {
 				t.Fatal(err)
 			}
 			if err := os.WriteFile(working, wantWork, 0600); err != nil {
@@ -71,7 +79,6 @@ func TestCleanCommand(t *testing.T) {
 			} else if err != nil || !bytes.Equal(got, wantWork) {
 				t.Errorf("working file = %q, %v, want %q", got, err, wantWork)
 			}
-			wantArchive := fixture["input.rcs"]
 			if tc.unlock {
 				wantArchive = fixture["expected.rcs"]
 			}

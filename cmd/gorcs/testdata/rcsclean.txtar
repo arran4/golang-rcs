@@ -60,6 +60,49 @@ log
 text
 @identical working file
 @
+-- older.txt --
+identical working file
+-- two-revisions.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second revision
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+identical working file
+@
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -82,8 +125,22 @@ test ! -s refused.txt
 cp input.txt modified.txt
 cmp locked,v input.txt,v
 cp saved.txt input.txt
-rcsclean -u input.txt > removed.txt
+rcsclean -u1.1 input.txt > removed.txt
 test ! -e input.txt
+cp input.txt,v unlocked,v
+
+co -q -l input.txt
+printf 'second revision\n' > input.txt
+ci -q -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+co -q -r1.1 input.txt
+cp input.txt older.txt
+cp input.txt,v two-revisions,v
+rcsclean -q input.txt
+cmp older.txt input.txt
+cmp two-revisions,v input.txt,v
+rcsclean -q -r1.1 input.txt
+test ! -e input.txt
+cmp two-revisions,v input.txt,v
 
 printf '%s\n' 'GNU rcsclean with a matching or modified working file.' '-- input.rcs --'
 cat locked,v
@@ -96,4 +153,8 @@ cat preview.txt
 printf '%s\n' '-- removed.txt --'
 cat removed.txt
 printf '%s\n' '-- expected.rcs --'
-cat input.txt,v
+cat unlocked,v
+printf '%s\n' '-- older.txt --'
+cat older.txt
+printf '%s\n' '-- two-revisions.rcs --'
+cat two-revisions,v
