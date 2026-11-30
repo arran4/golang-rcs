@@ -30,6 +30,7 @@ Subcommands:
 {{- if .Recursive}}
     {{formatHelpRow $maxSize "description set" "Replace the archive description"}}
 {{- end}}
+    {{formatHelpRow $maxSize "diff" "Compare archive revisions and working files"}}
     {{formatHelpRow $maxSize "format" "Format an RCS archive"}}
     {{formatHelpRow $maxSize "from-json" "Convert JSON to an RCS archive"}}
     {{formatHelpRow $maxSize "from-markdown" "Convert Markdown to an RCS archive"}}

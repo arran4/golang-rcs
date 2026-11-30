@@ -55,6 +55,7 @@ jobs:
               "cmd/gorcs/testdata/access-edit.txtar",
               "cmd/gorcs/testdata/description-edit.txtar",
               "cmd/gorcs/testdata/symbol-edit.txtar",
+              "cmd/gorcs/testdata/rcsdiff.txtar",
           )
           for name in fixtures:
               snapshot, generator = Path(name).read_bytes().split(b"-- generator.sh --\n", 1)

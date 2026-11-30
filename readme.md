@@ -432,6 +432,27 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STA
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+### `gorcs diff`
+
+Compare a working file with the archive's default revision. Pass `-r REV`
+once to choose the archive revision, or twice to compare two archived
+revisions without a working file. Accepts revision numbers, branch numbers,
+and symbolic names. The command reads archives and working files without
+changing them.
+
+```shell
+gorcs diff file.txt
+gorcs diff -rREL -u file.txt
+gorcs diff -r1.1 -r1.2 -n file.txt,v
+```
+
+Output is a normal diff by default. Use `-u` or `-c` for unified or context
+output, `-U NUM` or `-C NUM` to set the number of context lines, and `-n`
+for an RCS edit script. `-a` treats binary inputs as text and `-q` suppresses
+progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
+time zone for labels and keyword substitution. The exit status is `0` for
+equal inputs, `1` for differences, and `2` for comparison errors.
+
 ### `gorcs clean`
 
 Remove working files that match the selected revision byte for byte after
