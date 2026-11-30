@@ -1,0 +1,119 @@
+GNU RCS checkout from trunk and the default branch.
+-- input.rcs --
+head	1.2;
+branch	1.1.2;
+access;
+symbols
+	BR:1.1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1.2.2;
+
+1.1.2.2
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@two
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one
+@
+
+
+1.1.2.1
+log
+@branchone
+@
+text
+@d1 1
+a1 1
+branch one
+@
+
+
+1.1.2.2
+log
+@branchtwo
+@
+text
+@d1 1
+a1 1
+branch two
+@
+-- default.txt --
+branch two
+-- trunk.txt --
+trunk two
+-- symbol.txt --
+branch two
+-- state.txt --
+branch one
+-- date.txt --
+branch one
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk one\n' > branch.txt
+ci -q -i -l -mone -wtester -d2026-01-02T03:04:05Z branch.txt
+printf 'trunk two\n' > branch.txt
+ci -q -u -mtwo -wtester -d2026-01-03T03:04:05Z branch.txt
+co -q -l1.1 branch.txt
+printf 'branch one\n' > branch.txt
+ci -q -r1.1.2 -l -sRel -mbranchone -wtester -d2026-01-04T03:04:05Z branch.txt
+printf 'branch two\n' > branch.txt
+ci -q -r1.1.2 -u -sExp -mbranchtwo -wtester -d2026-01-05T03:04:05Z branch.txt
+rcs -q -nBR:1.1.2 -b1.1.2 branch.txt
+
+printf '%s\n' 'GNU RCS checkout from trunk and the default branch.' '-- input.rcs --'
+cat branch.txt,v
+printf '%s\n' '-- default.txt --'
+co -q -p branch.txt
+printf '%s\n' '-- trunk.txt --'
+co -q -p1.2 branch.txt
+printf '%s\n' '-- symbol.txt --'
+co -q -pBR branch.txt
+printf '%s\n' '-- state.txt --'
+co -q -p -sRel branch.txt
+printf '%s\n' '-- date.txt --'
+co -q -p -d2026-01-04T23:59:00Z branch.txt

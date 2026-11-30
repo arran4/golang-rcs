@@ -30,6 +30,7 @@ type Co struct {
 	date          string
 	zone          string
 	mode          string
+	state         string
 	files         []string
 	SubCommands   map[string]func() Cmd
 	CommandAction func(c *Co) error
@@ -73,7 +74,7 @@ func (c *Co) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "force" || name == "f" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" {
+				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "force" || name == "f" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
 					arg = "-" + arg
 				}
 			}
@@ -199,6 +200,17 @@ func (c *Co) Execute(args []string) (err error) {
 					}
 				}
 				c.mode = value
+
+			case "state", "s":
+				if !hasValue {
+					if i+1 < len(args) {
+						value = args[i+1]
+						i++
+					} else {
+						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
+					}
+				}
+				c.state = value
 			default:
 				return c.usageError(cmd.UsageUnknownFlag, name, nil, "unknown flag: --%s", name)
 			}
@@ -400,6 +412,29 @@ func (c *Co) Execute(args []string) (err error) {
 					}
 					c.mode = value
 				}
+
+				if char == "s" {
+					found = true
+					// Value flag
+					value := ""
+					if j+1 < len(shorts) {
+						// Value is the rest of the short flag
+						value = shorts[j+1:]
+						if strings.HasPrefix(value, "=") {
+							value = value[1:]
+						}
+						j = len(shorts) // break inner loop
+					} else {
+						// Value is the next arg
+						if i+1 < len(args) {
+							value = args[i+1]
+							i++
+						} else {
+							return c.usageError(cmd.UsageMissingFlagValue, char, nil, "flag -%s requires a value", char)
+						}
+					}
+					c.state = value
+				}
 				if !found {
 					return c.usageError(cmd.UsageUnknownFlag, char, nil, "unknown flag: -%s", char)
 				}
@@ -477,11 +512,13 @@ func (c *RootCmd) NewCo() *Co {
 	set.StringVar(&v.zone, "z", "", "Time zone for dates and keyword substitutions")
 
 	set.StringVar(&v.mode, "k", "", "Keyword mode (kv, kvl, k, o, b, or v)")
+
+	set.StringVar(&v.state, "s", "", "Select revisions with this state")
 	set.Usage = v.Usage
 
 	v.CommandAction = func(c *Co) error {
 
-		err := cli.CheckoutCommand(c.revision, c.lock, c.unlock, c.printRevision, c.user, c.force, c.quiet, c.date, c.zone, c.mode, c.files...)
+		err := cli.CheckoutCommand(c.revision, c.lock, c.unlock, c.printRevision, c.user, c.force, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
