@@ -6,12 +6,17 @@ import (
 	"time"
 )
 
-// ListHeads is a subcommand `gorcs list-heads` -- List revision headers
+// ListHeadsCommand is a subcommand `gorcs list-heads` -- List revision headers
 //
 // Flags:
 //
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process
+func ListHeadsCommand(useMmap, globalMmap bool, files ...string) error {
+	return ListHeads(useMmap || globalMmap, files...)
+}
+
 func ListHeads(useMmap bool, files ...string) error {
 	var err error
 	if files, err = ensureFiles(files); err != nil {

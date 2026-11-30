@@ -176,6 +176,10 @@ This repository includes a utility program `gorcs` with subcommands.
 Use `gorcs help <command> [subcommand ...]` for command-specific help and
 `gorcs help -deep` for the full command tree.
 
+Use `gorcs --mmap <command>` (or `-m`) to opt into memory-mapped input for
+`format`, `from-json`, `from-markdown`, `list-heads`, `normalize-revisions`,
+`to-json`, and `validate`. These commands also accept `--use-mmap` locally.
+
 Regenerate the command tree from the declarations in `internal/cli` with
 `go generate ./internal/cli`. The pinned generator uses Go 1.26. The application
 still builds with Go 1.24.

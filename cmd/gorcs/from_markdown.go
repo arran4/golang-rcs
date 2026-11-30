@@ -236,7 +236,7 @@ func (c *RootCmd) NewFromMarkdown() *FromMarkdown {
 
 	v.CommandAction = func(c *FromMarkdown) error {
 
-		err := cli.FromMarkdown(c.output, c.force, c.useMmap, c.files...)
+		err := cli.FromMarkdownCommand(c.output, c.force, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

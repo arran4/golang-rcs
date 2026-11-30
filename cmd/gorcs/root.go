@@ -3,16 +3,19 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
 	"github.com/arran4/golang-rcs/cmd"
 	"github.com/arran4/golang-rcs/cmd/gorcs/templates"
+	"github.com/arran4/golang-rcs/internal/cli"
 )
 
 type Cmd interface {
@@ -73,6 +76,7 @@ type RootCmd struct {
 	Stdin         io.Reader
 	Stdout        io.Writer
 	Stderr        io.Writer
+	globalMmap    bool
 	CommandAction func(c *RootCmd) error
 }
 
@@ -151,6 +155,33 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 	c.FlagSet.SetOutput(c.outputStderr())
 	c.FlagSet.Usage = c.Usage
+
+	c.BoolVar(&c.globalMmap, "mmap", false, "Use memory-mapped input for commands that support it")
+	c.BoolVar(&c.globalMmap, "m", false, "Use memory-mapped input for commands that support it")
+
+	c.CommandAction = func(c *RootCmd) error {
+
+		err := cli.Root(c.globalMmap)
+		if err != nil {
+			var exitCode *cmd.ErrExitCode
+			if errors.As(err, &exitCode) {
+				return err
+			}
+			if errors.Is(err, cmd.ErrPrintHelp) {
+				c.Usage()
+				return nil
+			}
+			if errors.Is(err, cmd.ErrHelp) {
+				fmt.Fprintf(c.outputStderr(), "Use '%s help' for more information.\n", os.Args[0])
+				return nil
+			}
+			if errors.Is(err, cmd.ErrUsage) {
+				return err
+			}
+			return fmt.Errorf("gorcs failed: %w", err)
+		}
+		return nil
+	}
 
 	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewAccessList() })
@@ -352,7 +383,7 @@ func (c *RootCmd) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" {
+				if name == "help" || name == "globalMmap" || name == "mmap" || name == "m" {
 					arg = "-" + arg
 				}
 			}
@@ -374,6 +405,17 @@ func (c *RootCmd) Execute(args []string) (err error) {
 			_ = value
 			_ = hasValue
 			switch name {
+
+			case "globalMmap", "mmap", "m":
+				if hasValue {
+					b, err := strconv.ParseBool(value)
+					if err != nil {
+						return c.usageError(cmd.UsageInvalidValue, name, err, "invalid boolean value for flag %s: %s", name, value)
+					}
+					c.globalMmap = b
+				} else {
+					c.globalMmap = true
+				}
 			default:
 				return c.usageError(cmd.UsageUnknownFlag, name, nil, "unknown flag: --%s", name)
 			}
@@ -387,6 +429,11 @@ func (c *RootCmd) Execute(args []string) (err error) {
 					return nil
 				}
 				found := false
+
+				if char == "m" {
+					found = true
+					c.globalMmap = true
+				}
 				if !found {
 					return c.usageError(cmd.UsageUnknownFlag, char, nil, "unknown flag: -%s", char)
 				}
@@ -414,15 +461,18 @@ func (c *RootCmd) Execute(args []string) (err error) {
 		if cmd, ok := c.Commands[remainingArgs[0]]; ok {
 			return cmd().Execute(remainingArgs[1:])
 		}
+		c.Usage()
+		return c.usageError(cmd.UsageUnknownCommand, "", nil, "unknown command: %s", remainingArgs[0])
 	}
 
 	if isHelpRequest && len(remainingArgs) > 0 {
 		c.Usage()
 		return nil
 	}
-	c.Usage()
-	if len(remainingArgs) > 0 {
-		return c.usageError(cmd.UsageUnknownCommand, "", nil, "unknown command: %s", remainingArgs[0])
+	if c.CommandAction != nil {
+		if err := c.CommandAction(c); err != nil {
+			return err
+		}
 	}
 	return nil
 }
