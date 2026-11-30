@@ -91,7 +91,7 @@ func TestCheckoutCommand(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if out, err := run("co", "-q", "-l1.2", "-wtester", archive, working); err != nil {
+		if out, err := run("co", "-q", "-l", "-wtester", archive, working); err != nil {
 			t.Fatalf("co with lock: %v, %s", err, out)
 		}
 		saved, err := os.ReadFile(archive)
