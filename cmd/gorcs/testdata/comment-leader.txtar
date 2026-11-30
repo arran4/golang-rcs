@@ -273,6 +273,57 @@ log
 text
 @example
 @
+-- expand.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+expand	@k@;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- insert.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+expand	@k@;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -308,3 +359,11 @@ snapshot replace '// ' c-style.rcs
 snapshot rem 'REM '
 snapshot semicolon ';; '
 snapshot single-quote "' "
+
+rm -f example.sh,v
+cp clear.rcs example.sh,v
+rcs -q -kk example.sh
+cp example.sh,v expand.rcs
+printf '%s\n' '-- expand.rcs --'
+cat expand.rcs
+snapshot insert '# ' expand.rcs

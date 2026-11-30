@@ -695,3 +695,5 @@ users with `gorcs access-list add -u alice -u bob file.txt,v` or
 Print an archive's comment leader with `gorcs comment leader file.txt,v`.
 Use `gorcs comment leader set --leader '# ' file.txt,v` to set it or
 `--leader=''` to clear it. Use `gorcs comment leader list` to show common leaders.
+The set command preserves archive bytes outside the comment field and its
+line when the field occupies a line of its own.

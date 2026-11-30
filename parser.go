@@ -34,6 +34,7 @@ type HeaderLocksParseResult struct {
 
 type archiveSpans struct {
 	access      *accessListSpan
+	comment     *commentLeaderSpan
 	description *descriptionSpan
 	symbols     *symbolsSpan
 }
@@ -155,7 +156,7 @@ func ParseHeader(s *Scanner, f *File) error {
 }
 
 func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
-	access, symbols := spans.access, spans.symbols
+	access, comment, symbols := spans.access, spans.comment, spans.symbols
 	if head, headWS, err := ParseOptionalTokenWithSpacing(s, ScanTokenNum, WithPropertyName("head"), WithLine(true)); err != nil {
 		return err
 	} else {
@@ -268,15 +269,24 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 				f.Integrity = integrity
 			}
 		case "comment":
-			if comment, ws, err := ParseHeaderCommentWithSpacing(s, true); err != nil {
+			start := s.byteOffset
+			if leader, ws, err := ParseHeaderCommentWithSpacing(s, true); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
-				f.Comment = comment
+				f.Comment = leader
 				if isSpacesOnly(ws) {
 					f.CommentSeparatorSpaces = len(ws)
 				}
+				if comment != nil {
+					comment.start = start - len(nt)
+					comment.valueStart = start + len(ws)
+					comment.end = s.byteOffset
+				}
 			}
 		case "expand":
+			if comment != nil {
+				comment.expand = s.byteOffset - len(nt)
+			}
 			if expand, ws, err := ParseOptionalTokenWithSpacing(s, ScanTokenWord, WithPropertyName("expand"), WithConsumed(true), WithLine(true)); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
@@ -286,6 +296,9 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 				}
 			}
 		case "\n\n", "\r\n\r\n":
+			if comment != nil {
+				comment.headerEnd = s.byteOffset - len(nt)
+			}
 			return nil
 		default:
 			return fmt.Errorf("%w: %s", ErrUnknownToken, nt)

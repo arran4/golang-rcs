@@ -15,6 +15,17 @@ import (
 var commentLeaderFixture []byte
 
 func TestCommentLeaderEdits(t *testing.T) {
+	legacyLayout := func(data []byte) []byte {
+		data = bytes.ReplaceAll(data, []byte("head\t1.1;"), []byte("head \t 1.1;"))
+		data = bytes.ReplaceAll(data, []byte("comment\t"), []byte("comment \t "))
+		data = bytes.ReplaceAll(data, []byte("example"), []byte("example\x00\xff"))
+		return bytes.ReplaceAll(data, []byte("\n"), []byte("\r\n"))
+	}
+	inlineLayout := func(data []byte) []byte {
+		data = bytes.ReplaceAll(data, []byte(";\ncomment\t"), []byte("; comment\t"))
+		return bytes.ReplaceAll(data, []byte(";\nexpand\t"), []byte("; expand\t"))
+	}
+
 	parts := make(map[string][]byte)
 	for _, entry := range txtar.Parse(commentLeaderFixture).Files {
 		parts[entry.Name] = entry.Data
@@ -26,6 +37,7 @@ func TestCommentLeaderEdits(t *testing.T) {
 		args   []string
 		want   string
 		status int
+		layout func([]byte) []byte
 	}{
 		{name: "set", args: []string{"-c", "@rem; "}, want: "set.rcs"},
 		{name: "clear", source: "set.rcs", args: []string{"--leader="}, want: "clear.rcs"},
@@ -37,6 +49,22 @@ func TestCommentLeaderEdits(t *testing.T) {
 		{name: "REM", args: []string{"-cREM "}, want: "rem.rcs"},
 		{name: "semicolons", args: []string{"-c;; "}, want: "semicolon.rcs"},
 		{name: "single quote", args: []string{"-c' "}, want: "single-quote.rcs"},
+		{name: "replace in legacy layout", args: []string{"-c", "@rem; "}, want: "set.rcs", layout: legacyLayout},
+		{name: "clear in legacy layout", source: "set.rcs", args: []string{"--leader="}, want: "clear.rcs", layout: legacyLayout},
+		{name: "repeat in legacy layout", args: []string{"-c# "}, want: "input.rcs", layout: legacyLayout},
+		{name: "clear absent leader", source: "clear.rcs", args: []string{"--leader="}, want: "clear.rcs", layout: legacyLayout},
+		{name: "clear an explicit empty leader", args: []string{"--leader="}, want: "clear.rcs", layout: func(data []byte) []byte {
+			return bytes.ReplaceAll(data, []byte("comment\t@# @;"), []byte("comment\t@@;"))
+		}},
+		{name: "insert at the end of the header", source: "clear.rcs", args: []string{"-c# "}, want: "input.rcs"},
+		{name: "insert before expand", source: "expand.rcs", args: []string{"-c# "}, want: "insert.rcs"},
+		{name: "insert before inline expand", source: "expand.rcs", args: []string{"-c# "}, want: "insert.rcs", layout: inlineLayout},
+		{name: "clear inline comment", source: "set.rcs", args: []string{"--leader="}, want: "clear.rcs", layout: func(data []byte) []byte {
+			return bytes.ReplaceAll(data, []byte(";\ncomment\t"), []byte(";comment\t"))
+		}},
+		{name: "malformed comment", args: []string{"-c# "}, want: "input.rcs", status: 1, layout: func(data []byte) []byte {
+			return bytes.ReplaceAll(data, []byte("comment\t@"), []byte("comment\t!"))
+		}},
 		{name: "missing leader", want: "input.rcs", status: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -47,6 +75,9 @@ func TestCommentLeaderEdits(t *testing.T) {
 			original, want := parts[input], parts[tc.want]
 			if original == nil || want == nil {
 				t.Fatalf("missing fixture snapshot %s or %s", input, tc.want)
+			}
+			if tc.layout != nil {
+				original, want = tc.layout(original), tc.layout(want)
 			}
 			if err := os.WriteFile(path, original, 0600); err != nil {
 				t.Fatal(err)
