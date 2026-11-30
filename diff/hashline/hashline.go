@@ -195,10 +195,10 @@ func GenerateEdDiffFromLines(from []string, to []string) (diff.EdDiff, error) {
 			result = append(result, diff.Delete{currFrom + 1, gapFromLen})
 		}
 		if gapToLen > 0 {
-			// Add to gap
-			// Extract lines to add
+			// Insert after the deleted range. GNU RCS rejects a replacement
+			// whose add command moves backward into the deleted range.
 			linesToAdd := to[currTo : currTo+gapToLen]
-			result = append(result, diff.Add{LineStart: currFrom, Lines: linesToAdd})
+			result = append(result, diff.Add{LineStart: currFrom + gapFromLen, Lines: linesToAdd})
 		}
 
 		// Advance current
@@ -214,7 +214,7 @@ func GenerateEdDiffFromLines(from []string, to []string) (diff.EdDiff, error) {
 		result = append(result, diff.Delete{currFrom + 1, gapFromLen})
 	}
 	if gapToLen > 0 {
-		result = append(result, diff.Add{LineStart: currFrom, Lines: to[currTo:]})
+		result = append(result, diff.Add{LineStart: currFrom + gapFromLen, Lines: to[currTo:]})
 	}
 
 	return result, nil
