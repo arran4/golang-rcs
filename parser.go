@@ -38,6 +38,7 @@ type archiveSpans struct {
 	description *quotedTextSpan
 	locks       *archiveLocksSpan
 	log         *revisionLogSpan
+	state       *revisionStateSpan
 	symbols     *symbolsSpan
 }
 
@@ -51,8 +52,11 @@ func parseFile(r io.Reader, spans archiveSpans) (*File, error) {
 	if err := parseHeader(s, f, spans); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	}
+	if spans.state != nil && spans.state.revision == "" {
+		spans.state.revision = f.Head
+	}
 	descConsumed := false
-	if rhs, dc, offset, descOffset, err := parseRevisionHeadersWithOffset(s); err != nil {
+	if rhs, dc, offset, descOffset, err := parseRevisionHeadersWithOffset(s, spans.state); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	} else {
 		descConsumed = dc
@@ -329,11 +333,11 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 	}
 }
 
-func parseRevisionHeadersWithOffset(s *Scanner) ([]*RevisionHead, bool, int, int, error) {
+func parseRevisionHeadersWithOffset(s *Scanner, target *revisionStateSpan) ([]*RevisionHead, bool, int, int, error) {
 	var rhs []*RevisionHead
 	revisionStartLineOffset := 0
 	for {
-		rh, next, descConsumed, skippedNewLines, descNewLineOffset, err := parseRevisionHeaderWithOffset(s)
+		rh, next, descConsumed, skippedNewLines, descNewLineOffset, err := parseRevisionHeaderWithOffset(s, target)
 		if err != nil {
 			return nil, false, 0, 0, err
 		}
@@ -353,7 +357,7 @@ func parseRevisionHeadersWithOffset(s *Scanner) ([]*RevisionHead, bool, int, int
 	}
 }
 
-func parseRevisionHeaderWithOffset(s *Scanner) (*RevisionHead, bool, bool, int, int, error) {
+func parseRevisionHeaderWithOffset(s *Scanner, target *revisionStateSpan) (*RevisionHead, bool, bool, int, int, error) {
 	rh := &RevisionHead{}
 	skippedNewLines := 0
 	for {
@@ -375,6 +379,11 @@ func parseRevisionHeaderWithOffset(s *Scanner) (*RevisionHead, bool, bool, int, 
 	}
 	if rh.Revision == "desc" {
 		return nil, false, true, skippedNewLines, skippedNewLines - 1, nil
+	}
+	var state *revisionStateSpan
+	if target != nil && !target.selected && rh.Revision.String() == target.revision {
+		target.selected = true
+		state = target
 	}
 	for {
 		if err := ScanStrings(s, "branches", "date", "next", "commitid", "owner", "group", "permissions", "hardlinks", "deltatype", "kopt", "mergepoint", "filename", "username", "\n\n", "\r\n\r\n", "\n", "\r\n"); err != nil {
@@ -408,7 +417,7 @@ func parseRevisionHeaderWithOffset(s *Scanner) (*RevisionHead, bool, bool, int, 
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 		case "date":
-			if err := ParseRevisionHeaderDateLine(s, true, rh); err != nil {
+			if err := parseRevisionHeaderDateLine(s, true, rh, state); err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 		case "next":
@@ -491,12 +500,12 @@ func parseRevisionHeaderWithOffset(s *Scanner) (*RevisionHead, bool, bool, int, 
 }
 
 func ParseRevisionHeaders(s *Scanner) ([]*RevisionHead, bool, error) {
-	rhs, descConsumed, _, _, err := parseRevisionHeadersWithOffset(s)
+	rhs, descConsumed, _, _, err := parseRevisionHeadersWithOffset(s, nil)
 	return rhs, descConsumed, err
 }
 
 func ParseRevisionHeader(s *Scanner) (*RevisionHead, bool, bool, error) {
-	rh, next, descConsumed, _, _, err := parseRevisionHeaderWithOffset(s)
+	rh, next, descConsumed, _, _, err := parseRevisionHeaderWithOffset(s, nil)
 	return rh, next, descConsumed, err
 }
 
@@ -990,6 +999,10 @@ func ParseLockBody(s *Scanner, user string) (*Lock, error) {
 }
 
 func ParseRevisionHeaderDateLine(s *Scanner, haveHead bool, rh *RevisionHead) error {
+	return parseRevisionHeaderDateLine(s, haveHead, rh, nil)
+}
+
+func parseRevisionHeaderDateLine(s *Scanner, haveHead bool, rh *RevisionHead, state *revisionStateSpan) error {
 	dateOpts := []interface{}{WithPropertyName("date")}
 	if haveHead {
 		dateOpts = append(dateOpts, WithConsumed(true))
@@ -1034,11 +1047,16 @@ func ParseRevisionHeaderDateLine(s *Scanner, haveHead bool, rh *RevisionHead) er
 	if err := ScanStrings(s, "state"); err != nil {
 		return err
 	}
-	stateVal, _, err := ParseOptionalTokenWithSpacing(s, ScanTokenId, WithPropertyName("state"), WithConsumed(true))
+	start := s.byteOffset
+	stateVal, spacing, err := ParseOptionalTokenWithSpacing(s, ScanTokenId, WithPropertyName("state"), WithConsumed(true))
 	if err != nil {
 		return fmt.Errorf("token %q: %w", "state", err)
 	}
 	rh.State = ID(stateVal)
+	if state != nil {
+		state.start = start + len(spacing)
+		state.end = s.byteOffset - 1 // Exclude the semicolon.
+	}
 	return nil
 }
 

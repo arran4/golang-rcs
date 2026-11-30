@@ -59,6 +59,7 @@ jobs:
               "cmd/gorcs/testdata/symbol-edit.txtar",
               "cmd/gorcs/testdata/rlog-state.txtar",
               "cmd/gorcs/testdata/log-message-edit.txtar",
+              "cmd/gorcs/testdata/state-edit.txtar",
               "cmd/gorcs/testdata/rcsdiff.txtar",
               "cmd/gorcs/testdata/revision-ceiling.txtar",
               "cmd/gorcs/testdata/rcsmerge.txtar",
