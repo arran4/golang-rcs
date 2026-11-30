@@ -1,27 +1,26 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
-	rcs "github.com/arran4/golang-rcs"
+	"os"
+	"path/filepath"
 	"sort"
+	"strings"
 	"time"
+
+	rcs "github.com/arran4/golang-rcs"
 )
 
 type DateSorter struct {
 	dates []time.Time
 }
 
-func (d DateSorter) Len() int {
-	return len(d.dates)
-}
+func (d DateSorter) Len() int { return len(d.dates) }
 
-func (d DateSorter) Less(i, j int) bool {
-	return d.dates[i].Unix() < d.dates[j].Unix()
-}
+func (d DateSorter) Less(i, j int) bool { return d.dates[i].Before(d.dates[j]) }
 
-func (d DateSorter) Swap(i, j int) {
-	d.dates[j], d.dates[i] = d.dates[i], d.dates[j]
-}
+func (d DateSorter) Swap(i, j int) { d.dates[j], d.dates[i] = d.dates[i], d.dates[j] }
 
 // NormalizeRevisions is a subcommand `gorcs normalize-revisions`
 //
@@ -31,114 +30,334 @@ func (d DateSorter) Swap(i, j int) {
 //	mmap: -m --mmap Use mmap to read file
 //	files: ... List of files to process
 func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
-	var err error
-	if files, err = ensureFiles(files); err != nil {
+	files, err := ensureFiles(files)
+	if err != nil {
 		return err
 	}
-	type Pair struct {
-		Rcs *rcs.File
-		FN  string
-	}
-	var rs []Pair
-	datesSet := map[time.Time]struct{}{}
-	for _, f := range files {
-		r, err := ReadParse(f, useMmap)
-		if err != nil {
-			return err
-		}
-		rs = append(rs, Pair{
-			Rcs: r,
-			FN:  f,
-		})
-		for _, rh := range r.RevisionHeads {
-			dt, _ := rh.Date.DateTime()
-			fmt.Printf("%s on %s by %s\n", rh.Revision, dt.In(time.Local), rh.Author)
-			datesSet[dt] = struct{}{}
-		}
-	}
+	archives := make([]*normalizationArchive, 0, len(files))
+	targets := make(map[string]bool, len(files))
+	datesSeen := make(map[time.Time]bool)
 	var dates []time.Time
-	for d := range datesSet {
-		dates = append(dates, d)
+	for _, path := range files {
+		archive, err := readNormalizationArchive(path, useMmap)
+		if err != nil {
+			return fmt.Errorf("prepare %s: %w", path, err)
+		}
+		if targets[archive.path] {
+			return fmt.Errorf("archive provided more than once: %s", path)
+		}
+		targets[archive.path] = true
+		archives = append(archives, archive)
+		for _, revision := range archive.trunk {
+			if !datesSeen[revision.date] {
+				datesSeen[revision.date] = true
+				dates = append(dates, revision.date)
+			}
+		}
 	}
 	sort.Sort(DateSorter{dates})
-	dateToRevision := map[time.Time]string{}
-	for i, d := range dates {
-		r := fmt.Sprintf("1.%d", i)
-		dateToRevision[d] = r
-		fmt.Println("Updating date ", d.Format(rcs.DateFormat), " to revision: ", r)
+	dateSlots := make(map[time.Time]int, len(dates))
+	for slot, date := range dates {
+		dateSlots[date] = slot
 	}
-	for _, r := range rs {
-		fmt.Println("File", r.FN)
-		revisionToRevision := map[string]string{}
-		for _, rh := range r.Rcs.RevisionHeads {
-			dt, _ := rh.Date.DateTime()
-			s := dateToRevision[dt]
-			revisionToRevision[rh.Revision.String()] = s
-			fmt.Println("Updating date ", dt.Format(rcs.DateFormat), " to revision: ", s, "from", rh.Revision)
-			rh.Revision = rcs.Num(s)
+	for _, archive := range archives {
+		if err := archive.normalize(dates, dateSlots, padCommits); err != nil {
+			return fmt.Errorf("normalize %s: %w", archive.path, err)
 		}
+	}
+	return writeNormalizedArchives(archives)
+}
 
-		type hc struct {
-			h *rcs.RevisionHead
-			c *rcs.RevisionContent
+type normalizationArchive struct {
+	path   string
+	before os.FileInfo
+	file   *rcs.File
+	trunk  []datedTrunkRevision
+}
+
+type datedTrunkRevision struct {
+	header *rcs.RevisionHead
+	date   time.Time
+}
+
+func readNormalizationArchive(path string, useMmap bool) (*normalizationArchive, error) {
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return nil, err
+	}
+	target, err = filepath.Abs(target)
+	if err != nil {
+		return nil, err
+	}
+	info, err := os.Stat(target)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular archive", target)
+	}
+	file, err := ReadParse(target, useMmap)
+	if err != nil {
+		return nil, err
+	}
+	trunk, err := collectNormalizationHistory(file)
+	if err != nil {
+		return nil, err
+	}
+	return &normalizationArchive{path: target, before: info, file: file, trunk: trunk}, nil
+}
+
+func collectNormalizationHistory(file *rcs.File) ([]datedTrunkRevision, error) {
+	heads := make(map[string]*rcs.RevisionHead, len(file.RevisionHeads))
+	for _, header := range file.RevisionHeads {
+		id := header.Revision.String()
+		parts := strings.Split(id, ".")
+		if len(parts)%2 != 0 || !validNormalizationNumber(parts) || heads[id] != nil {
+			return nil, fmt.Errorf("invalid or duplicate revision header %q", id)
 		}
-
-		for _, rh := range r.Rcs.RevisionHeads {
-			rh.NextRevision = rcs.Num(revisionToRevision[rh.NextRevision.String()])
+		heads[id] = header
+	}
+	contents := make(map[string]bool, len(file.RevisionContents))
+	for _, content := range file.RevisionContents {
+		id := content.Revision
+		if heads[id] == nil || contents[id] {
+			return nil, fmt.Errorf("missing header or duplicate text for revision %q", id)
 		}
+		contents[id] = true
+	}
 
-		byDate := map[time.Time]hc{}
-		for i, h := range r.Rcs.RevisionHeads {
-			if i >= len(r.Rcs.RevisionContents) {
-				return fmt.Errorf("file %s has mismatching heads (%d) and contents (%d)", r.FN, len(r.Rcs.RevisionHeads), len(r.Rcs.RevisionContents))
+	var trunk []datedTrunkRevision
+	var branches []string
+	visited := make(map[string]bool, len(heads))
+	visit := func(id string) (*rcs.RevisionHead, error) {
+		header := heads[id]
+		if header == nil || !contents[id] || visited[id] {
+			return nil, fmt.Errorf("missing or repeated link to revision %q", id)
+		}
+		visited[id] = true
+		for _, child := range header.Branches {
+			id := child.String()
+			if !strings.HasPrefix(id, header.Revision.String()+".") || strings.Count(id, ".") != strings.Count(header.Revision.String(), ".")+2 {
+				return nil, fmt.Errorf("invalid branch link from %s to %s", header.Revision, child)
 			}
-			dt, _ := h.Date.DateTime()
-			byDate[dt] = hc{h: h, c: r.Rcs.RevisionContents[i]}
+			branches = append(branches, id)
 		}
-		for _, rc := range r.Rcs.RevisionContents {
-			rc.Revision = revisionToRevision[rc.Revision]
+		return header, nil
+	}
+	for id := file.Head; id != ""; {
+		if strings.Count(id, ".") != 1 {
+			return nil, fmt.Errorf("invalid trunk revision %q", id)
 		}
+		header, err := visit(id)
+		if err != nil {
+			return nil, err
+		}
+		date, err := header.Date.DateTime()
+		if err != nil {
+			return nil, fmt.Errorf("invalid date on revision %s: %w", id, err)
+		}
+		if len(trunk) > 0 && !date.Before(trunk[len(trunk)-1].date) {
+			return nil, fmt.Errorf("duplicate or out-of-order trunk timestamp at revision %s", id)
+		}
+		trunk = append(trunk, datedTrunkRevision{header: header, date: date})
+		id = header.NextRevision.String()
+	}
+	for i := 0; i < len(branches); i++ {
+		id := branches[i]
+		header, err := visit(id)
+		if err != nil {
+			return nil, err
+		}
+		if next := header.NextRevision.String(); next != "" {
+			branch := id[:strings.LastIndexByte(id, '.')+1]
+			if !strings.HasPrefix(next, branch) || strings.Count(id, ".") != strings.Count(next, ".") {
+				return nil, fmt.Errorf("invalid next link from %s to %s", id, next)
+			}
+			branches = append(branches, next)
+		}
+	}
+	if len(visited) != len(heads) {
+		return nil, fmt.Errorf("archive contains revisions unreachable from its head")
+	}
+	return trunk, nil
+}
 
-		var newHeads []*rcs.RevisionHead
-		var newContents []*rcs.RevisionContent
+func validNormalizationNumber(parts []string) bool {
+	for _, part := range parts {
+		if part == "" || strings.Trim(part, "0123456789") != "" {
+			return false
+		}
+	}
+	return true
+}
 
-		for i := len(dates) - 1; i >= 0; i-- {
-			d := dates[i]
-			pair, ok := byDate[d]
-			if ok {
-				pair.h.Revision = rcs.Num(dateToRevision[d])
-				pair.c.Revision = dateToRevision[d]
-				newHeads = append(newHeads, pair.h)
-				newContents = append(newContents, pair.c)
-			} else if padCommits {
-				dtStr := d.Format(rcs.DateFormat)
-				h := &rcs.RevisionHead{Revision: rcs.Num(dateToRevision[d]), Date: rcs.DateTime(dtStr)}
-				c := &rcs.RevisionContent{Revision: dateToRevision[d]}
-				newHeads = append(newHeads, h)
-				newContents = append(newContents, c)
+func normalizedRevisionNumber(slot int) string {
+	return fmt.Sprintf("1.%d", slot)
+}
+
+func (a *normalizationArchive) normalize(dates []time.Time, dateSlots map[time.Time]int, pad bool) error {
+	file := a.file
+	numbers := make(map[string]string, len(file.RevisionHeads))
+	majors := make(map[string]bool)
+	trunkIDs := make(map[string]bool, len(a.trunk))
+	for _, revision := range a.trunk {
+		id := revision.header.Revision.String()
+		trunkIDs[id] = true
+		major, _, _ := strings.Cut(id, ".")
+		majors[major] = true
+		numbers[id] = normalizedRevisionNumber(dateSlots[revision.date])
+	}
+	for _, header := range file.RevisionHeads {
+		id := header.Revision.String()
+		if !trunkIDs[id] {
+			parts := strings.SplitN(id, ".", 3)
+			root := numbers[parts[0]+"."+parts[1]]
+			if root == "" {
+				return fmt.Errorf("missing trunk ancestor for %s", id)
+			}
+			numbers[id] = root + "." + parts[2]
+		}
+	}
+	resolve := func(ref string) (string, error) {
+		if ref == "" || numbers[ref] != "" {
+			return numbers[ref], nil
+		}
+		parts := strings.Split(ref, ".")
+		if !validNormalizationNumber(parts) {
+			return "", fmt.Errorf("invalid revision reference %q", ref)
+		}
+		if len(parts) == 1 && len(majors) == 1 && majors[ref] {
+			return "1", nil
+		}
+		magic := len(parts) >= 4 && len(parts)%2 == 0 && parts[len(parts)-2] == "0"
+		if len(parts) >= 3 && (len(parts)%2 != 0 || magic) {
+			base := strings.Join(parts[:2], ".")
+			if root := numbers[base]; root != "" {
+				return root + "." + strings.Join(parts[2:], "."), nil
 			}
 		}
+		return "", fmt.Errorf("cannot map revision reference %q unambiguously", ref)
+	}
+	branch, err := resolve(file.Branch)
+	if err != nil {
+		return fmt.Errorf("default branch: %w", err)
+	}
+	file.Branch = branch
+	for _, symbol := range file.Symbols {
+		updated, err := resolve(symbol.Revision)
+		if err != nil {
+			return fmt.Errorf("symbol %s: %w", symbol.Name, err)
+		}
+		symbol.Revision = updated
+	}
+	for _, lock := range file.Locks {
+		updated := numbers[lock.Revision]
+		if updated == "" {
+			return fmt.Errorf("lock for %s refers to unknown revision %q", lock.User, lock.Revision)
+		}
+		lock.Revision = updated
+	}
 
-		for i := 0; i < len(newHeads); i++ {
-			if i+1 < len(newHeads) {
-				newHeads[i].NextRevision = newHeads[i+1].Revision
+	var branchHeaders []*rcs.RevisionHead
+	var branchContents []*rcs.RevisionContent
+	realText := make(map[string]*rcs.RevisionContent, len(a.trunk))
+	for _, header := range file.RevisionHeads {
+		id := header.Revision.String()
+		header.Revision = rcs.Num(numbers[id])
+		if !trunkIDs[id] {
+			branchHeaders = append(branchHeaders, header)
+		}
+		header.NextRevision = rcs.Num(numbers[header.NextRevision.String()])
+		for i, child := range header.Branches {
+			header.Branches[i] = rcs.Num(numbers[child.String()])
+		}
+		for i, value := range header.Mergepoint {
+			updated, err := resolve(value.Raw())
+			if err != nil {
+				return fmt.Errorf("mergepoint on revision %s: %w", id, err)
+			}
+			if _, quoted := value.(rcs.QuotedString); quoted {
+				header.Mergepoint[i] = rcs.QuotedString(updated)
 			} else {
-				newHeads[i].NextRevision = ""
+				header.Mergepoint[i] = rcs.SimpleString(updated)
 			}
 		}
+	}
+	for _, content := range file.RevisionContents {
+		id := content.Revision
+		content.Revision = numbers[id]
+		if trunkIDs[id] {
+			realText[content.Revision] = content
+		} else {
+			branchContents = append(branchContents, content)
+		}
+	}
 
-		if len(newHeads) > 0 {
-			r.Rcs.Head = newHeads[0].Revision.String()
+	var heads []*rcs.RevisionHead
+	var contents []*rcs.RevisionContent
+	if pad {
+		heads, contents = padTrunkRevisions(dates, dateSlots, a.trunk, realText)
+	} else {
+		for _, revision := range a.trunk {
+			heads = append(heads, revision.header)
+			contents = append(contents, realText[revision.header.Revision.String()])
 		}
-		r.Rcs.RevisionHeads = newHeads
-		r.Rcs.RevisionContents = newContents
 	}
-	for _, r := range rs {
-		if err := WriteFile(r.FN, r.Rcs); err != nil {
-			return err
+	file.Head = ""
+	for i, header := range heads {
+		header.NextRevision = ""
+		if i+1 < len(heads) {
+			header.NextRevision = heads[i+1].Revision
 		}
 	}
+	if len(heads) != 0 {
+		file.Head = heads[0].Revision.String()
+	}
+	file.RevisionHeads = append(heads, branchHeaders...)
+	file.RevisionContents = append(contents, branchContents...)
 	return nil
+}
+
+func padTrunkRevisions(dates []time.Time, slots map[time.Time]int, trunk []datedTrunkRevision, realText map[string]*rcs.RevisionContent) ([]*rcs.RevisionHead, []*rcs.RevisionContent) {
+	heads := make([]*rcs.RevisionHead, len(dates))
+	contents := make([]*rcs.RevisionContent, len(dates))
+	for i := range dates {
+		slot := len(dates) - 1 - i
+		id := normalizedRevisionNumber(slot)
+		heads[i] = &rcs.RevisionHead{
+			Revision: rcs.Num(id), Date: rcs.DateTime(dates[slot].Format(rcs.DateFormat)),
+			Author: "gorcs", State: "Exp",
+		}
+		contents[i] = &rcs.RevisionContent{Revision: id}
+	}
+	nextText := 0
+	for _, revision := range trunk {
+		position := len(dates) - 1 - slots[revision.date]
+		head := revision.header
+		content := realText[head.Revision.String()]
+		text := content.Text
+		content.Text = ""
+		heads[position] = head
+		contents[position] = content
+		// The first slot after the next newer real revision takes this
+		// original delta. Any remaining padding up to this one is a no-op.
+		contents[nextText].Text = text
+		nextText = position + 1
+	}
+	return heads, contents
+}
+
+func ReadParse(fn string, useMmap bool) (*rcs.File, error) {
+	f, err := OpenFile(fn, useMmap)
+	if err != nil {
+		return nil, fmt.Errorf("error with file %s: %w", fn, err)
+	}
+	fmt.Println("Parsing: ", fn)
+	r, err := rcs.ParseFile(f)
+	if err := errors.Join(err, f.Close()); err != nil {
+		return nil, fmt.Errorf("error reading archive: %w", err)
+	}
+	return r, nil
 }
 
 func WriteFile(fn string, file *rcs.File) error {
@@ -147,20 +366,4 @@ func WriteFile(fn string, file *rcs.File) error {
 	}
 	fmt.Printf("Wrote: %s\n", fn)
 	return nil
-}
-
-func ReadParse(fn string, useMmap bool) (*rcs.File, error) {
-	f, err := OpenFile(fn, useMmap)
-	if err != nil {
-		return nil, fmt.Errorf("error with file %s: %w", fn, err)
-	}
-	defer func() {
-		_ = f.Close()
-	}()
-	fmt.Println("Parsing: ", fn)
-	r, err := rcs.ParseFile(f)
-	if err != nil {
-		return nil, fmt.Errorf("error parsing: %w", err)
-	}
-	return r, nil
 }

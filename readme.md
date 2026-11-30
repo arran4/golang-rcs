@@ -218,7 +218,11 @@ Parsing:  testinput.go,v
 
 > **Note:** File modifications are beta.
 
-A utility to align revision numbers across multiple files based on timestamps. This is useful for analyzing related files where revisions might be out of sync numerically but synchronous in time. It sorts revisions by date and renumbers them starting from 1.0 (implicitly, as 1.x) to match across files.
+Align trunk revision numbers across files by timestamp, starting at `1.0`.
+Branches retain their history and follow the renumbered branch points. Locks
+and symbolic names follow the revisions they reference. If a trunk has
+duplicate or out-of-order timestamps, or an archive has an unresolved
+revision reference, the command refuses the batch before changing any file.
 
 **Usage:**
 
@@ -228,7 +232,9 @@ gorcs normalize-revisions [-pad-commits] [file1,v file2,v ...]
 
 **Flags:**
 
-- `-pad-commits`: If set, when a file is missing a revision at a specific timestamp (which exists in other files), a dummy revision is created to keep the sequence aligned.
+- `-pad-commits` inserts a revision at each missing trunk timestamp. It copies
+  the contents of the preceding revision, or the first revision when padding
+  before the start of a history.
 
 **Example Scenario:**
 
