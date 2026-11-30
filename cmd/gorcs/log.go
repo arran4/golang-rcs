@@ -236,7 +236,7 @@ func (c *RootCmd) NewLog() *Log {
 	set.StringVar(&v.filterStr, "filter", "", "filter string")
 	set.StringVar(&v.filterStr, "F", "", "filter string")
 
-	set.StringVar(&v.stateFilter, "s", "", "state filters")
+	set.StringVar(&v.stateFilter, "s", "", "Filter by state and use GNU rlog output")
 	set.Usage = v.Usage
 
 	v.CommandAction = func(c *Log) error {
