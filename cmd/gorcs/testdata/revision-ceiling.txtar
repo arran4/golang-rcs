@@ -1,0 +1,466 @@
+GNU RCS numeric ceilings on gapped trunk and side branches.
+-- input.rcs --
+head	1.3;
+access;
+symbols
+	1:1.1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- working.txt --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- trunk-gap.status --
+0
+-- trunk-gap.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- trunk-above.status --
+0
+-- trunk-above.out.base64 --
+dHJ1bmsgdGhyZWUgQCAkUmV2aXNpb246IDEuMyAkICROYW1lOiAgJAo=
+-- trunk-below.status --
+1
+-- trunk-below.out.base64 --
+-- absent-trunk.status --
+1
+-- absent-trunk.out.base64 --
+-- branch-gap.status --
+0
+-- branch-gap.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- branch-above.status --
+0
+-- branch-above.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- branch-below.status --
+1
+-- branch-below.out.base64 --
+-- absent-branch.status --
+1
+-- absent-branch.out.base64 --
+-- padded-trunk.status --
+0
+-- padded-trunk.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- padded-branch.status --
+0
+-- padded-branch.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- numeric-selector-precedes-tag.status --
+0
+-- numeric-selector-precedes-tag.out.base64 --
+dHJ1bmsgdGhyZWUgQCAkUmV2aXNpb246IDEuMyAkICROYW1lOiAgJAo=
+-- relative-trunk.status --
+0
+-- relative-trunk.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- exact-tag.status --
+0
+-- exact-tag.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogRVhBQ1QgJAo=
+-- padded-tag.status --
+0
+-- padded-tag.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- dangling-trunk.status --
+0
+-- dangling-trunk.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- dangling-branch.status --
+0
+-- dangling-branch.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- branch-tag.status --
+0
+-- branch-tag.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- cvs-branch.status --
+0
+-- cvs-branch.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- raw-trunk.status --
+0
+-- raw-trunk.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uJCAkTmFtZSQK
+-- exact-state.status --
+0
+-- exact-state.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- rejected-state.status --
+1
+-- rejected-state.out.base64 --
+-- rejected-date.status --
+1
+-- rejected-date.out.base64 --
+-- branch-state.status --
+0
+-- branch-state.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- default-trunk-date.status --
+0
+-- default-trunk-date.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- diff-gap.status --
+1
+-- diff-gap.out.base64 --
+MWMxCjwgdHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQKLS0tCj4gYnJhbmNo
+IGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- diff-two-dangling.status --
+1
+-- diff-two-dangling.out.base64 --
+MWMxCjwgdHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQKLS0tCj4gYnJhbmNo
+IG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- diff-equal.status --
+0
+-- diff-equal.out.base64 --
+-- diff-below.status --
+2
+-- diff-below.out.base64 --
+-- bounded.rcs --
+head	1.3;
+branch	1.1.2.2;
+access;
+symbols
+	1:1.1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- default-ceiling.status --
+0
+-- default-ceiling.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- relative-default.status --
+0
+-- relative-default.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- relative-branch-tip.status --
+0
+-- relative-branch-tip.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- default-rejected-state.status --
+1
+-- default-rejected-state.out.base64 --
+-- diff-default-ceiling.status --
+1
+-- diff-default-ceiling.out.base64 --
+MWMxCjwgYnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAotLS0KPiBi
+cmFuY2ggZm91ciBAICRSZXZpc2lvbjogMS4xLjIuNCAkICROYW1lOiAgJAo=
+-- lock.status --
+0
+-- lock.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- locked.rcs --
+head	1.3;
+access;
+symbols
+	1:1.1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk one @ $Revision$ $Name$\n' > input.txt
+ci -q -i -l -mone -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'trunk three @ $Revision$ $Name$\n' > input.txt
+ci -q -u -r1.3 -mthree -wtester -sRel -d2026-01-03T03:04:05Z input.txt </dev/null
+co -q -l1.1 input.txt
+printf 'branch one @ $Revision$ $Name$\n' > input.txt
+ci -q -l -r1.1.2.1 -mb1 -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+printf 'branch four @ $Revision$ $Name$\n' > input.txt
+ci -q -u -r1.1.2.4 -mb4 -wtester -sRel -d2026-01-05T03:04:05Z input.txt </dev/null
+rcs -q -nEXACT:1.1 -nTRUNKGAP:1.2 -nZEROTAG:01.01 -nBRANCHGAP:1.1.2.2 -nSIDE:1.1.2 -nMAGIC:1.1.0.2 -n1:1.1 input.txt
+cp input.txt,v input.rcs
+cp input.txt working.txt
+
+printf '%s\n' 'GNU RCS numeric ceilings on gapped trunk and side branches.' '-- input.rcs --'
+cat input.rcs
+printf '%s\n' '-- working.txt --'
+cat working.txt
+
+record() {
+    local name=$1 code=0
+    shift
+    "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    cmp "$archive" input.txt,v
+    cmp working.txt input.txt
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+}
+
+archive=input.rcs
+record trunk-gap co -q -p1.2
+record trunk-above co -q -p1.9
+record trunk-below co -q -p1.0
+record absent-trunk co -q -p9.9
+record branch-gap co -q -p1.1.2.2
+record branch-above co -q -p1.1.2.8
+record branch-below co -q -p1.1.2.0
+record absent-branch co -q -p1.1.4.5
+record padded-trunk co -q -p01.0002
+record padded-branch co -q -p01.001.0002.03
+record numeric-selector-precedes-tag co -q -p1
+record relative-trunk co -q -p.2
+record exact-tag co -q -pEXACT
+record padded-tag co -q -pZEROTAG
+record dangling-trunk co -q -pTRUNKGAP
+record dangling-branch co -q -pBRANCHGAP
+record branch-tag co -q -pSIDE
+# Use the equivalent GNU numeric branch selector as the oracle for a CVS magic name.
+record cvs-branch co -q -p1.1.2
+record raw-trunk co -q -ko -p1.2
+record exact-state co -q -p1.2 -sExp
+record rejected-state co -q -p1.9 -sExp
+record rejected-date co -q -p1.9 -d2026-01-02T03:04:05Z
+record branch-state co -q -p1.1.2 -sExp
+record default-trunk-date co -q -p -d2026-01-02T03:04:05Z
+record diff-gap rcsdiff -q -r1.2
+record diff-two-dangling rcsdiff -q -rTRUNKGAP -rBRANCHGAP
+record diff-equal rcsdiff -q -r1.9 -r1.3
+record diff-below rcsdiff -q -r1.0
+
+rcs -q -b1.1.2.2 input.txt
+archive=bounded.rcs
+cp input.txt,v "$archive"
+printf '%s\n' '-- bounded.rcs --'
+cat "$archive"
+record default-ceiling co -q -p
+record relative-default co -q -p.8
+record relative-branch-tip co -q -p.
+record default-rejected-state co -q -p -sRel
+record diff-default-ceiling rcsdiff -q
+
+# Reset the archive before checking that a lock lands on the selected number.
+rm -f input.txt,v
+cp input.rcs input.txt,v
+co -q -p -l1.2 input.txt >stdout.txt
+cmp working.txt input.txt
+printf '%s\n' '-- lock.status --' 0 '-- lock.out.base64 --'
+base64 stdout.txt
+printf '%s\n' '-- locked.rcs --'
+cat input.txt,v
