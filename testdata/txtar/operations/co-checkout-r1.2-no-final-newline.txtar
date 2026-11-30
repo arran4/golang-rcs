@@ -48,9 +48,8 @@ Y@
 -- tests.txt --
 co
 
--- expected.txt --
-X
-YZ
+-- expected.txt.base64 --
+WApZWg==
 
 -- generator.sh --
 # 08-co-checkout-r1.2-no-final-newline.sh
@@ -89,6 +88,6 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-$(cat file.txt)
+# -- expected.txt.base64 --
+$(base64 < file.txt)
 EOF

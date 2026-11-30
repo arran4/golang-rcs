@@ -50,11 +50,8 @@ text
 -- tests.txt --
 co
 
--- expected.txt --
-A
-B
-C
-D
+-- expected.txt.base64 --
+QQpCCkMKRAo=
 
 -- generator.sh --
 # 06-co-checkout-r1.2-appendcase.sh
@@ -94,6 +91,6 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-$(cat file.txt)
+# -- expected.txt.base64 --
+$(base64 < file.txt)
 EOF

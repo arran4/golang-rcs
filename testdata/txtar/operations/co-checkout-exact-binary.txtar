@@ -1,0 +1,34 @@
+-- description.txt --
+Native binary checkout preserves CRLF, NUL, non-UTF-8, @, and a missing final LF.
+-- tests.txt --
+co
+-- input.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBpbml0aWFs
+CkAKdGV4dApAZmlyc3QNCkBAQEAA/w0KDQpsYXN0QAo=
+-- expected.txt.base64 --
+Zmlyc3QNCkBAAP8NCg0KbGFzdA==
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+(
+    cd "$tmp"
+    printf 'first\r\n@@\000\377\r\n\r\nlast' > input.txt
+    rcs -q -i -kb -t- input.txt
+    ci -q -minitial -wtester -d'2020-01-01 00:00:00Z' input.txt </dev/null
+    co -q -p input.txt > expected.txt
+)
+
+printf '%s\n' '-- description.txt --' 'Native binary checkout preserves CRLF, NUL, non-UTF-8, @, and a missing final LF.'
+printf '%s\n' '-- tests.txt --' 'co'
+printf '%s\n' '-- input.txt,v.base64 --'
+base64 < "$tmp/input.txt,v"
+printf '%s\n' '-- expected.txt.base64 --'
+base64 < "$tmp/expected.txt"
