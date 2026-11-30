@@ -413,6 +413,35 @@ Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
 Pass `rcs.WithRevisionCeiling(true)` to allow a numeric selector to resolve to
 the greatest available revision at or below it on the same branch.
 
+### `gorcs ci` (alias `checkin`)
+
+> **Note:** File modifications are beta.
+
+Checks in a revision to an RCS file.
+
+```bash
+gorcs ci [-q] [-l[REV]] [-u[REV]] [-r <REV>] [-f[REV]] [-m <MSG>] [-w <USER>] [-s <STATE>] [-d <DATE>] [-z <ZONE>] [file ...]
+```
+
+- `-l[REV]`: Check in and lock — keep working file writable.
+- `-u[REV]`: Check in and unlock — keep working file read-only.
+- `-r <REV>`: Set the revision number explicitly (e.g., `-r1.5`).
+- `-f[REV]`: Force checkin even when text is unchanged from head.
+- `-m <MSG>`: Log message for the new revision.
+- `-w <USER>`: Override author name (defaults to current user).
+- `-s <STATE>`: Set revision state (Exp, Stab, Rel, ...).
+- `-d <DATE>`: Override checkin date.
+- `-z <ZONE>`: Timezone for date parsing.
+- `-q`: Quiet mode.
+
+Without `-l` or `-u`, the working file is removed after checkin (traditional RCS behavior).
+
+**Limitations:**
+
+- Working-file text is preserved without adding a trailing newline.
+- Only trunk revisions (`N.M`) are supported. Explicit branch checkins
+  (e.g. `-r1.1.1.1`) are rejected.
+
 ### `gorcs co` (alias `checkout`)
 
 Check out a revision and optionally update its lock. A working filename

@@ -2,7 +2,7 @@ name: RCS preparation validation
 
 on:
   push:
-    branches: [codex/verify/rcs-prep]
+    branches: [codex/verify/rcs-prep, codex/verify/rcs-prep-with-checkin]
 
 permissions:
   contents: read
@@ -41,6 +41,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y rcs
           rcs --version
+          RCS_ORACLE_REQUIRED=1 go test . -run '^TestGNUOracle' -count=1 -v
           python3 - <<'PYTHON'
           from pathlib import Path
           import subprocess
