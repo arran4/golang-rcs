@@ -454,6 +454,29 @@ progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
 time zone for labels and keyword substitution. The exit status is `0` for
 equal inputs, `1` for differences, and `2` for comparison errors.
 
+### `gorcs merge`
+
+Apply changes between two archive revisions to a working file. Supply the
+base with `-r REV`. The incoming revision defaults to the latest revision on
+the archive's default branch. A second `-r REV` selects it explicitly.
+
+```shell
+gorcs merge -rBASE file.txt
+gorcs merge -A -r1.1 -r1.3 file.txt
+gorcs merge -pBASE file.txt
+```
+
+`-p` writes the result to stdout and `-q` suppresses progress and conflict
+diagnostics. You can attach a single base selector to either flag. Supply two
+selectors with `-r`. `-E` marks overlapping changes by default. `-A` also
+shows the base and reports identical changes on both sides. Use `-k MODE`
+and `-z ZONE` to control keyword substitution.
+
+A clean merge exits `0`. A conflict exits `1` and delivers the result with
+markers. A missing working file or an attempt to overwrite a read-only one
+also exits `1`. Archive and staged-write failures exit `2`. The working file
+is replaced only after the result is staged.
+
 ### `gorcs clean`
 
 Remove working files that match the selected revision byte for byte after

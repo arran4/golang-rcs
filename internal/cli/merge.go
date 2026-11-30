@@ -1,0 +1,162 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/arran4/golang-rcs/cmd"
+)
+
+// Merge is a subcommand `gorcs merge` -- Merge archived changes into a working file
+//
+// Flags:
+//
+//	revisions: --revision -r Base revision and optional incoming revision
+//	printRevision: (optional value) -p Print the result to stdout, optionally selecting the base
+//	quietRevision: (optional value) -q Suppress progress, optionally selecting the base
+//	showBase: -A Include the base in conflict markers
+//	overlapOnly: -E Mark overlapping changes (default)
+//	mode: -k Keyword substitution mode
+//	zone: -z Time zone for keyword substitution
+//	files: ... Working file or RCS archive
+func Merge(revisions []string, printRevision, quietRevision *string, showBase, overlapOnly bool, mode, zone string, files ...string) error {
+	for _, rev := range []*string{printRevision, quietRevision} {
+		if rev != nil && *rev != "" {
+			if len(revisions) != 0 {
+				return &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("specify multiple revisions using -r")}
+			}
+			revisions = []string{*rev}
+		}
+	}
+	if len(files) == 0 || len(revisions) == 0 || len(revisions) > 2 || (showBase && overlapOnly) {
+		return &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("provide a working file, one or two revisions, and at most one marker style")}
+	}
+	progress := io.Writer(os.Stderr)
+	if quietRevision != nil {
+		progress = io.Discard
+	}
+	opts := mergeOptions{base: revisions[0], showBase: showBase, print: printRevision != nil, mode: mode, zone: zone}
+	if len(revisions) == 2 {
+		opts.incoming = revisions[1]
+	}
+	return runMerge(os.Stdout, progress, opts, files)
+}
+
+type mergeOptions struct {
+	base, incoming string
+	mode, zone     string
+	showBase       bool
+	print          bool
+}
+
+func runMerge(stdout, progress io.Writer, opts mergeOptions, files []string) error {
+	working, archive, remaining, err := checkoutPaths(files)
+	if err != nil {
+		return &cmd.ErrExitCode{Code: 2, Err: err}
+	}
+	if len(remaining) != 0 {
+		return &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("merge accepts one working file and its archive")}
+	}
+	conflict, err := mergeArchive(stdout, progress, opts, working, archive)
+	if err != nil {
+		var status *cmd.ErrExitCode
+		if errors.As(err, &status) {
+			return err
+		}
+		return &cmd.ErrExitCode{Code: 2, Err: err}
+	}
+	if conflict {
+		return &cmd.ErrExitCode{Code: 1}
+	}
+	return nil
+}
+
+func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archive string) (bool, error) {
+	archiveTarget, err := filepath.EvalSymlinks(archive)
+	if err != nil {
+		return false, err
+	}
+	archiveInfo, err := regularFileInfo(archiveTarget)
+	if err != nil {
+		return false, err
+	}
+	workingInfo, err := checkWorkingFile(working, archiveInfo, true)
+	if err != nil {
+		return false, err
+	}
+	if workingInfo == nil {
+		return false, &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("read %s: %w", working, os.ErrNotExist)}
+	}
+	if !opts.print && workingInfo.Mode().Perm()&0222 == 0 {
+		return false, &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("write %s: %w", working, os.ErrPermission)}
+	}
+	original, err := os.ReadFile(working)
+	if err != nil {
+		return false, err
+	}
+	parsed, _, err := readCheckoutArchive(archiveTarget, false)
+	if err != nil {
+		return false, fmt.Errorf("parse %s: %w", archive, err)
+	}
+	if _, err := fmt.Fprintf(progress, "RCS file: %s\n", archive); err != nil {
+		return false, err
+	}
+	base, err := checkoutComparisonRevision(parsed, archive, opts.base, opts.mode, opts.zone)
+	if err != nil {
+		return false, err
+	}
+	incoming, err := checkoutComparisonRevision(parsed, archive, opts.incoming, opts.mode, opts.zone)
+	if err != nil {
+		return false, err
+	}
+	if base.Revision == incoming.Revision {
+		if opts.print {
+			_, err = stdout.Write(original)
+		}
+		return false, err
+	}
+	suffix := ""
+	if opts.print {
+		suffix = "; result to stdout"
+	}
+	if _, err := fmt.Fprintf(progress, "retrieving revision %s\nretrieving revision %s\nMerging differences between %s and %s into %s%s\n",
+		base.Revision, incoming.Revision, base.Revision, incoming.Revision, working, suffix); err != nil {
+		return false, err
+	}
+	labels := mergeLabels{working: working, base: base.Revision, incoming: incoming.Revision}
+	result, conflict := mergeContents(string(original), base.Content, incoming.Content, labels, opts.showBase)
+	if conflict {
+		if _, err := fmt.Fprintln(progress, "rcsmerge: warning: conflicts during merge"); err != nil {
+			return false, err
+		}
+	}
+	if opts.print {
+		_, err := io.WriteString(stdout, result)
+		return conflict, err
+	}
+	if result == string(original) {
+		return conflict, nil
+	}
+	if err := checkUnchanged(archiveTarget, archiveInfo); err != nil {
+		return false, err
+	}
+	return conflict, installMergeResult(working, workingInfo, result)
+}
+
+func installMergeResult(path string, original os.FileInfo, content string) error {
+	staged, err := stageContents(path, original.Mode().Perm(), content)
+	if err != nil {
+		return fmt.Errorf("stage %s: %w", path, err)
+	}
+	defer func() { _ = removeStagedFile(staged) }()
+	if err := checkUnchanged(path, original); err != nil {
+		return err
+	}
+	if err := replaceStagedFile(staged, path); err != nil {
+		return fmt.Errorf("replace %s: %w", path, err)
+	}
+	return nil
+}

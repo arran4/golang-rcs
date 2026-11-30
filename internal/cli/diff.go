@@ -138,7 +138,7 @@ type diffSide struct {
 }
 
 func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat, zone *time.Location, working, archive string) (bool, error) {
-	if _, err := regularDiffFile(archive); err != nil {
+	if _, err := regularFileInfo(archive); err != nil {
 		return false, err
 	}
 	parsed, _, err := readCheckoutArchive(archive, false)
@@ -181,19 +181,8 @@ func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat
 	return true, err
 }
 
-func regularDiffFile(path string) (os.FileInfo, error) {
-	info, err := os.Stat(path)
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, fmt.Errorf("%s is not a regular file", path)
-	}
-	return info, nil
-}
-
 func diffWorkingFile(path string) (diffSide, error) {
-	info, err := regularDiffFile(path)
+	info, err := regularFileInfo(path)
 	if err != nil {
 		return diffSide{}, err
 	}
@@ -202,17 +191,9 @@ func diffWorkingFile(path string) (diffSide, error) {
 }
 
 func diffRevision(file *rcs.File, archive, revision string, opts diffOptions) (diffSide, error) {
-	if revision == "" {
-		revision = file.Branch
-	}
-	checkout := checkoutOptions{native: true, revision: revision, mode: opts.mode, zone: opts.zone}
-	operations, err := checkout.checkoutArgs(archive, file.Expand)
+	result, err := checkoutComparisonRevision(file, archive, revision, opts.mode, opts.zone)
 	if err != nil {
 		return diffSide{}, err
-	}
-	result, err := file.Checkout("", operations...)
-	if err != nil {
-		return diffSide{}, fmt.Errorf("%s: %w", archive, err)
 	}
 	for _, head := range file.RevisionHeads {
 		if head.Revision.String() == result.Revision {
