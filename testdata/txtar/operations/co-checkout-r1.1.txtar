@@ -49,9 +49,8 @@ text
 -- tests.txt --
 co
 
--- expected.txt --
-ONE
-TWO
+-- expected.txt.base64 --
+T05FClRXTwo=
 
 -- generator.sh --
 # 05-co-checkout-r1.1.sh
@@ -91,6 +90,6 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-$(cat file.txt)
+# -- expected.txt.base64 --
+$(base64 < file.txt)
 EOF

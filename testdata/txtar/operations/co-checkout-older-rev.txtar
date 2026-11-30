@@ -63,8 +63,8 @@ text
 -- tests.txt --
 co
 
--- expected.txt --
-ONE
+-- expected.txt.base64 --
+T05FCg==
 
 -- generator.sh --
 #!/usr/bin/env bash
@@ -113,6 +113,6 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-$(cat expected_output.txt)
+# -- expected.txt.base64 --
+$(base64 < system_co_output.txt)
 EOF
