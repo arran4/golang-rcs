@@ -8,7 +8,7 @@ import (
 	rcs "github.com/arran4/golang-rcs"
 )
 
-// LogMessageChange is a subcommand `gorcs log message change`
+// LogMessageChange is a subcommand `gorcs log message change` -- Change the log message for a revision
 //
 // Flags:
 //
@@ -47,7 +47,7 @@ func LogMessageChange(revision, message string, files ...string) error {
 	return nil
 }
 
-// LogMessagePrint is a subcommand `gorcs log message print`
+// LogMessagePrint is a subcommand `gorcs log message print` -- Print the log message for a revision
 //
 // Flags:
 //
@@ -83,7 +83,7 @@ func LogMessagePrint(revision string, files ...string) error {
 	return nil
 }
 
-// LogMessageList is a subcommand `gorcs log message list`
+// LogMessageList is a subcommand `gorcs log message list` -- List revision log messages
 //
 // Flags:
 //
@@ -118,7 +118,7 @@ func LogMessageList(files ...string) error {
 	return nil
 }
 
-// Log is a subcommand `gorcs log`
+// Log is a subcommand `gorcs log` -- Print revision history
 //
 // Flags:
 //

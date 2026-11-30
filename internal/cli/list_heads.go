@@ -6,11 +6,11 @@ import (
 	"time"
 )
 
-// ListHeads is a subcommand `gorcs list-heads`
+// ListHeads is a subcommand `gorcs list-heads` -- List revision headers
 //
 // Flags:
 //
-//	mmap: -m --mmap Use mmap to read file
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process
 func ListHeads(useMmap bool, files ...string) error {
 	var err error

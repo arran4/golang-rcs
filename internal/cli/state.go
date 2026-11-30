@@ -8,7 +8,7 @@ import (
 	rcs "github.com/arran4/golang-rcs"
 )
 
-// StateAlter is a subcommand `gorcs state alter`
+// StateAlter is a subcommand `gorcs state alter` -- Change the state of a revision
 //
 // Flags:
 //
@@ -54,7 +54,7 @@ func StateAlter(state string, revision string, files ...string) error {
 	return nil
 }
 
-// StateGet is a subcommand `gorcs state get`
+// StateGet is a subcommand `gorcs state get` -- Print the state of a revision
 //
 // Flags:
 //
@@ -95,7 +95,7 @@ func StateGet(revision string, files ...string) error {
 	return nil
 }
 
-// StateLs is a subcommand `gorcs state ls`
+// StateLs is a subcommand `gorcs state ls` -- List revision states
 //
 // Flags:
 //

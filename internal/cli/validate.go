@@ -2,13 +2,13 @@ package cli
 
 import "os"
 
-// Validate is a subcommand `gorcs validate`
+// Validate is a subcommand `gorcs validate` -- Validate an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
-//	mmap: -m --mmap Use mmap to read file
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
 func Validate(output string, force, useMmap bool, files ...string) error {
 	var err error

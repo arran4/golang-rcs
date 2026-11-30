@@ -8,14 +8,14 @@ import (
 	"strings"
 )
 
-// ToJson is a subcommand `gorcs to-json`
+// ToJson is a subcommand `gorcs to-json` -- Convert an RCS archive to JSON
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
 //	indent: -I --indent Indent JSON output
-//	mmap: -m --mmap Use mmap to read file
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
 func ToJson(output string, force, indent, useMmap bool, files ...string) error {
 	var err error
@@ -74,13 +74,13 @@ func processFileToJson(fn string, output string, force, indent, useMmap bool) er
 	return nil
 }
 
-// FromJson is a subcommand `gorcs from-json`
+// FromJson is a subcommand `gorcs from-json` -- Convert JSON to an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
-//	mmap: -m --mmap Use mmap to read file
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
 func FromJson(output string, force, useMmap bool, files ...string) error {
 	var err error
