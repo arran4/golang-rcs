@@ -361,6 +361,16 @@ cat trunk.rcs
 printf '%s\n' '-- trunk.symbols --'
 symbols input.txt,v
 
+reject -b1.1.+2
+reject -b1.1.-2
+cp trunk.rcs from-trunk,v
+mv -f from-trunk,v input.txt,v
+rcs -q -b1.1.2 input.txt,v
+cmp input.rcs input.txt,v
+rcs -q -b1.1.8 input.txt,v
+rcs -q -b1.1.2 input.txt,v
+cmp input.rcs input.txt,v
+
 restore
 rcs -q -b1.1.8 input.txt
 cp input.txt,v dangling.rcs
