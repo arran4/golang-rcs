@@ -30,7 +30,7 @@ type UsageDataLogMessageList struct {
 }
 
 func (c *LogMessageList) Usage() {
-	err := executeUsage(c.outputStderr(), "list_usage.txt", UsageDataLogMessageList{c, false})
+	err := executeUsage(c.outputStderr(), "log_message_list_usage.txt", UsageDataLogMessageList{c, false})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}
@@ -43,7 +43,7 @@ func (c *LogMessageList) usageError(kind cmd.UsageErrorKind, flag string, cause 
 func (c *LogMessageList) commandPath() string { return "gorcs log message list" }
 
 func (c *LogMessageList) UsageRecursive() {
-	err := executeUsage(c.outputStderr(), "list_usage.txt", UsageDataLogMessageList{c, true})
+	err := executeUsage(c.outputStderr(), "log_message_list_usage.txt", UsageDataLogMessageList{c, true})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}

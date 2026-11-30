@@ -1,0 +1,94 @@
+Set and clear a comment leader using GNU RCS.
+-- input.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- set.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@@@rem; @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- clear.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@example
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'example\n' > example.sh
+ci -q -i -u -mfirst -wtester -d2026-01-02T03:04:05Z example.sh
+printf '%s\n' 'Set and clear a comment leader using GNU RCS.' '-- input.rcs --'
+cat example.sh,v
+rcs -q -c'@rem; ' example.sh
+printf '%s\n' '-- set.rcs --'
+cat example.sh,v
+rcs -q -c example.sh
+printf '%s\n' '-- clear.rcs --'
+cat example.sh,v

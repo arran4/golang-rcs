@@ -657,3 +657,9 @@ gorcs log --filter "state=Exp || state=Prod" file.v
 ## License
 
 MIT.
+
+### `gorcs comment leader`
+
+Print an archive's comment leader with `gorcs comment leader file.txt,v`.
+Use `gorcs comment leader set --leader '# ' file.txt,v` to set it or
+`--leader=''` to clear it. Use `gorcs comment leader list` to show common leaders.

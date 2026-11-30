@@ -13,6 +13,12 @@ Subcommands:
     {{formatHelpRow $maxSize "branches default" ""}}
     {{formatHelpRow $maxSize "branches default set" "Set the default branch"}}
 {{- end}}
+    {{formatHelpRow $maxSize "comment" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "comment leader" "Print archive comment leaders"}}
+    {{formatHelpRow $maxSize "comment leader list" "List common comment leaders"}}
+    {{formatHelpRow $maxSize "comment leader set" "Set or clear an archive comment leader"}}
+{{- end}}
     {{formatHelpRow $maxSize "format" "Format an RCS archive"}}
     {{formatHelpRow $maxSize "from-json" "Convert JSON to an RCS archive"}}
     {{formatHelpRow $maxSize "from-markdown" "Convert Markdown to an RCS archive"}}
