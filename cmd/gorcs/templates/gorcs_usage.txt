@@ -45,6 +45,10 @@ Subcommands:
     {{formatHelpRow $maxSize "log message print" "Print the log message for a revision"}}
 {{- end}}
     {{formatHelpRow $maxSize "normalize-revisions" "Normalize revision numbers"}}
+    {{formatHelpRow $maxSize "revisions" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "revisions delete" "Delete revisions from an RCS archive"}}
+{{- end}}
     {{formatHelpRow $maxSize "state" ""}}
 {{- if .Recursive}}
     {{formatHelpRow $maxSize "state alter" "Change the state of a revision"}}
