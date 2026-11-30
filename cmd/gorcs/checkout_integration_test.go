@@ -65,6 +65,32 @@ func TestCheckoutCommand(t *testing.T) {
 		assertBytes(working, fixture["modified.txt"])
 		assertBytes(archive, fixture["input.rcs"])
 	})
+	t.Run("invalid attached revision leaves both files intact", func(t *testing.T) {
+		out, err := run("co", "-q", "-f9.9", "input.txt")
+		if err == nil || !strings.Contains(string(out), "9.9") {
+			t.Fatalf("checkout error for a missing revision: %v, %s", err, out)
+		}
+		assertBytes(working, fixture["modified.txt"])
+		assertBytes(archive, fixture["input.rcs"])
+	})
+	t.Run("force selects an attached revision", func(t *testing.T) {
+		if out, err := run("co", "-q", "-f1.1", "input.txt"); err != nil {
+			t.Fatalf("checkout: %v, %s", err, out)
+		}
+		assertBytes(working, fixture["force-revision.txt"])
+		assertBytes(archive, fixture["input.rcs"])
+		if err := os.Chmod(working, 0600); err != nil {
+			t.Fatal(err)
+		}
+		write(working, fixture["modified.txt"])
+	})
+	t.Run("long force remains a boolean", func(t *testing.T) {
+		if out, err := run("co", "-q", "--force=false", "input.txt"); err == nil || !strings.Contains(string(out), "writable") {
+			t.Fatalf("checkout accepted the writable destination: %v, %s", err, out)
+		}
+		assertBytes(working, fixture["modified.txt"])
+		assertBytes(archive, fixture["input.rcs"])
+	})
 	t.Run("forced alias resolves symbol and expands keywords", func(t *testing.T) {
 		if out, err := run("checkout", "-q", "-f", "-r", "REL", "input.txt"); err != nil {
 			t.Fatalf("checkout: %v, %s", err, out)

@@ -410,10 +410,10 @@ same directory. An explicit archive alone checks out its basename in
 the current directory. Supply both arguments to choose the working path.
 
 ```bash
-gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
+gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-f`, `--force`: Replace a writable working file.
+- `-f[REV]` and `--force` replace a writable working file. Attach a revision or symbolic name to `-f` to select it, as in `-f1.1`.
 - `-r REV`: Select a revision or symbolic name.
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.
