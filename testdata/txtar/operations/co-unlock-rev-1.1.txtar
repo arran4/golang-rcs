@@ -35,9 +35,8 @@ TWO
 -- tests.txt --
 co
 
--- expected.txt --
-ONE
-TWO
+-- expected.txt.base64 --
+T05FClRXTwo=
 
 -- expected.txt,v --
 head	1.1;
@@ -108,10 +107,8 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-ONE
-TWO
-
+# -- expected.txt.base64 --
+$(base64 < file.txt)
 # -- expected.txt,v --
 $(cat file.txt,v)
 EOF

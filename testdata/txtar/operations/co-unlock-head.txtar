@@ -34,8 +34,8 @@ text
 -- tests.txt --
 co
 
--- expected.txt --
-LOCKME
+-- expected.txt.base64 --
+TE9DS01FCg==
 
 -- expected.txt,v --
 head	1.1;
@@ -102,9 +102,8 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-LOCKME
-
+# -- expected.txt.base64 --
+$(base64 < file.txt)
 # -- expected.txt,v --
 $(cat file.txt,v)
 EOF
