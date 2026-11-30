@@ -401,6 +401,8 @@ keyword substitution, pass `rcs.WithKeywordMode("kv")` to `File.Checkout`.
 Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
 `rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
 `rcs.WithKeyword("Author")` adds to that selection.
+Pass `rcs.WithRevisionCeiling(true)` to allow a numeric selector to resolve to
+the greatest available revision at or below it on the same branch.
 
 ### `gorcs co` (alias `checkout`)
 
@@ -423,6 +425,13 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [
 - `-z ZONE`: Set the time zone for date parsing and keyword output.
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
+
+Both `co` and `diff` treat a complete revision number as an upper bound on its
+branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
+same branch. For checkout, a date or state filter must match the revision
+selected by a complete number. With a branch selector, the filters can select
+an earlier revision on that branch. Use `.2` for revision `2` on the default
+branch, or `.` for its tip.
 
 ### `gorcs diff`
 
