@@ -740,6 +740,23 @@ gorcs state ls file.v
 
 > **Note:** This command is aliased as `ls` to avoid conflict with `log message list` in the current implementation.
 
+### `gorcs revisions delete`
+
+Delete revisions from an archive. Supply a revision, a symbolic name, a
+branch selector for its latest revision, or an inclusive revision range.
+Use `:REV` for the beginning through that revision on its branch and `REV:`
+for that revision through the end of its branch.
+
+```shell
+gorcs revisions delete -o1.2 file.txt
+gorcs revisions delete --range 1.2.2.1:1.2.2.3 file.txt,v
+```
+
+The operation refuses to delete a locked revision or a branch point.
+It preserves the working file, symbolic mappings, and all archive bytes
+unrelated to the deletion. A symbol that names a deleted revision can still
+select an earlier revision under the normal checkout rules.
+
 ### `gorcs log`
 
 Prints information about the RCS file, similar to `rlog`. It supports filtering revisions by state and other criteria.
