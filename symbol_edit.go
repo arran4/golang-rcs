@@ -148,7 +148,7 @@ func resolveSymbolTarget(file *File, entries []symbolEntry, target string) (stri
 	if !latest {
 		return revision, nil
 	}
-	if _, exact := revisionBranch(revision); exact && !(alias && len(parts) == 1) {
+	if _, exact := revisionBranch(revision); exact && (!alias || len(parts) != 1) {
 		return "", fmt.Errorf("invalid branch tip selector %q", target)
 	}
 	return latestSymbolRevision(file, revision)
