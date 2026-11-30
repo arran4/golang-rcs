@@ -1,0 +1,231 @@
+GNU RCS checkout and clean lock edits.
+-- older.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second $Locker$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first $Locker$
+@
+-- locked.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols;
+locks
+	tester:1.2
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second $Locker$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first $Locker$
+@
+-- unlocked.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second $Locker$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first $Locker$
+@
+-- work-locked.txt --
+second $Locker: tester $
+-- work-renewed.txt --
+first $Locker: tester $
+-- print-locked.txt --
+second $Locker: tester $
+-- work-unlocked.txt --
+first $Locker:  $
+-- preview.txt --
+rcs -u1.2 input.txt,v
+rm -f input.txt
+-- modified.txt.base64 --
+bG9jYWxseSBlZGl0ZWQADQpubyBmaW5hbCBMRg==
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first %s\n' '$Locker$' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z input.txt
+printf 'second %s\n' '$Locker$' > input.txt
+ci -q -u -msecond -wtester -d2026-01-03T03:04:05Z input.txt
+rcs -q -aalice,bob -l1.1 input.txt
+cp input.txt,v older.rcs
+printf 'locally edited\000\r\nno final LF' > modified.txt
+
+install_snapshot() {
+    cp "$1" pending,v
+    mv -f pending,v input.txt,v
+    cp "$2" pending
+    mv -f pending input.txt
+}
+
+install_snapshot older.rcs modified.txt
+co -q -f -l1.2 input.txt
+cp input.txt,v locked.rcs
+cp input.txt work-locked.txt
+
+install_snapshot older.rcs modified.txt
+co -q -f -l input.txt
+cmp older.rcs input.txt,v
+cp input.txt work-renewed.txt
+
+install_snapshot locked.rcs modified.txt
+if co -q -f -l1.1 input.txt 2>/dev/null; then exit 1; fi
+cmp locked.rcs input.txt,v
+cmp work-renewed.txt input.txt
+
+install_snapshot older.rcs modified.txt
+co -q -p -l1.2 input.txt > print-locked.txt
+cmp modified.txt input.txt
+cmp locked.rcs input.txt,v
+
+install_snapshot locked.rcs modified.txt
+if co -q -f -u1.2 input.txt 2>/dev/null; then exit 1; fi
+cmp locked.rcs input.txt,v
+printf 'second $Locker:  $\n' | cmp - input.txt
+
+install_snapshot older.rcs modified.txt
+co -q -f -u input.txt
+cp input.txt,v unlocked.rcs
+cp input.txt work-unlocked.txt
+
+install_snapshot locked.rcs work-locked.txt
+rcsclean -n -u1.2 input.txt > preview.txt
+cmp locked.rcs input.txt,v
+cmp work-locked.txt input.txt
+if rcsclean -q -u input.txt 2>/dev/null; then exit 1; fi
+cmp locked.rcs input.txt,v
+cmp work-locked.txt input.txt
+rcsclean -q -u1.2 input.txt
+test ! -e input.txt
+cmp older.rcs input.txt,v
+
+install_snapshot older.rcs work-renewed.txt
+rcsclean -q -u input.txt
+test ! -e input.txt
+cmp unlocked.rcs input.txt,v
+
+install_snapshot locked.rcs modified.txt
+rcsclean -q -u1.2 input.txt
+cmp locked.rcs input.txt,v
+cmp modified.txt input.txt
+if LOGNAME=another USER=another co -q -f -l1.2 input.txt 2>/dev/null; then exit 1; fi
+cmp locked.rcs input.txt,v
+cmp modified.txt input.txt
+
+printf '%s\n' 'GNU RCS checkout and clean lock edits.'
+for file in older.rcs locked.rcs unlocked.rcs work-locked.txt work-renewed.txt print-locked.txt work-unlocked.txt preview.txt; do
+    printf '%s\n' "-- $file --"
+    cat "$file"
+done
+printf '%s\n' '-- modified.txt.base64 --'
+base64 modified.txt

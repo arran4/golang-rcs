@@ -98,6 +98,12 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 		return err
 	}
 	revision := opts.revision
+	if revision == "" && opts.unlock {
+		revision, err = soleOwnedLock(parsed, opts.user)
+		if err != nil {
+			return fmt.Errorf("clean %s: %w", working, err)
+		}
+	}
 	if revision == "" {
 		revision = parsed.Branch
 	}
@@ -159,8 +165,11 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 			return err
 		}
 		if unlock {
-			parsed.ClearLock(opts.user, result.Revision)
-			err = commitCheckout(target, archiveInfo, original, parsed.String(), remove)
+			updated, editErr := rcs.EditArchiveLocks(original, rcs.UnlockRevision{User: opts.user, Revision: result.Revision})
+			if editErr != nil {
+				return fmt.Errorf("edit locks in %s: %w", archive, editErr)
+			}
+			err = commitCheckout(target, archiveInfo, original, updated, remove)
 		} else {
 			err = remove()
 		}
