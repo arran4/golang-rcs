@@ -22,16 +22,33 @@ func TestCommentLeaderEdits(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "example.sh,v")
 	for _, tc := range []struct {
 		name   string
+		source string
 		args   []string
 		want   string
 		status int
 	}{
 		{name: "set", args: []string{"-c", "@rem; "}, want: "set.rcs"},
-		{name: "clear", args: []string{"--leader="}, want: "clear.rcs"},
+		{name: "clear", source: "set.rcs", args: []string{"--leader="}, want: "clear.rcs"},
+		{name: "hash", args: []string{"-c# "}, want: "hash.rcs"},
+		{name: "hash without trailing space", args: []string{"-c#"}, want: "tight-hash.rcs"},
+		{name: "C style", args: []string{"--leader", "/* "}, want: "c-style.rcs"},
+		{name: "slashes", args: []string{"-c// "}, want: "slash.rcs"},
+		{name: "replace existing leader", source: "c-style.rcs", args: []string{"-c// "}, want: "replace.rcs"},
+		{name: "REM", args: []string{"-cREM "}, want: "rem.rcs"},
+		{name: "semicolons", args: []string{"-c;; "}, want: "semicolon.rcs"},
+		{name: "single quote", args: []string{"-c' "}, want: "single-quote.rcs"},
 		{name: "missing leader", want: "input.rcs", status: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if err := os.WriteFile(path, parts["input.rcs"], 0600); err != nil {
+			input := tc.source
+			if input == "" {
+				input = "input.rcs"
+			}
+			original, want := parts[input], parts[tc.want]
+			if original == nil || want == nil {
+				t.Fatalf("missing fixture snapshot %s or %s", input, tc.want)
+			}
+			if err := os.WriteFile(path, original, 0600); err != nil {
 				t.Fatal(err)
 			}
 			args := append([]string{"comment", "leader", "set"}, tc.args...)
@@ -44,7 +61,7 @@ func TestCommentLeaderEdits(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if diff := cmp.Diff(string(parts[tc.want]), string(data)); diff != "" {
+			if diff := cmp.Diff(string(want), string(data)); diff != "" {
 				t.Errorf("archive mismatch (-want +got):\n%s", diff)
 			}
 		})
