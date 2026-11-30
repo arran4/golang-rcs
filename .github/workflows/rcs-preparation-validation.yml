@@ -56,7 +56,7 @@ jobs:
           )
           for name in fixtures:
               snapshot, generator = Path(name).read_bytes().split(b"-- generator.sh --\n", 1)
-              actual = subprocess.check_output(["bash"], input=generator)
+              actual = subprocess.check_output(["bash", "-c", generator], stdin=subprocess.DEVNULL)
               if snapshot != actual:
                   raise SystemExit(f"GNU RCS output changed for {name}")
               print(name)
