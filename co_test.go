@@ -14,6 +14,31 @@ import (
 //go:embed testdata/co/co-api-checkout-lock.txtar
 var coTests embed.FS
 
+func TestCheckoutRevisionCeilingOptIn(t *testing.T) {
+	file, err := ParseFile(bytes.NewReader(testinputv))
+	if err != nil {
+		t.Fatal(err)
+	}
+	head, err := file.Checkout("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, options := range [][]any{{WithRevision("1.9")}, {WithRevision("1.9"), WithRevisionCeiling(false)}} {
+		if _, err := file.Checkout("", options...); err == nil {
+			t.Error("exact selection accepted a missing revision")
+		}
+	}
+	for _, options := range [][]any{{WithRevisionCeiling(true)}, {WithRevision("1.9"), WithRevisionCeiling(true)}} {
+		got, err := file.Checkout("", options...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Revision != head.Revision || got.Content != head.Content || got.FileModified {
+			t.Errorf("ceiling checkout differs from the raw head: revision %s, modified %t", got.Revision, got.FileModified)
+		}
+	}
+}
+
 func TestCheckout(t *testing.T) {
 	b, err := coTests.ReadFile("testdata/co/co-api-checkout-lock.txtar")
 	if err != nil {
