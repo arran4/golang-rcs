@@ -389,6 +389,12 @@ gorcs validate [-o output_file] [-w] [-s] [-f] [file1,v ...]
 - `-f`, `--force`: Force overwrite if output file exists.
 - `-` as input file reads from stdin.
 
+The Go checkout API returns raw revision text by default. To opt into GNU RCS
+keyword substitution, pass `rcs.WithKeywordMode("kv")` to `File.Checkout`.
+Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
+`rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
+`rcs.WithKeyword("Author")` adds to that selection.
+
 ### `gorcs co`
 
 > **Note:** File modifications are beta.
