@@ -1,0 +1,160 @@
+GNU RCS access list edits.
+-- empty.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@archive body
+@
+-- input.rcs --
+head	1.1;
+access
+	alice
+	bob;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@archive body
+@
+-- add.rcs --
+head	1.1;
+access
+	alice
+	bob
+	charlie;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@archive body
+@
+-- remove.rcs --
+head	1.1;
+access
+	bob;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@archive body
+@
+-- clear.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@archive body
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'archive body\n' > file
+ci -q -i -u -mfirst -wtester -d2026-01-02T03:04:05Z file
+printf '%s\n' 'GNU RCS access list edits.' '-- empty.rcs --'
+cat file,v
+rcs -q -aalice,bob file
+printf '%s\n' '-- input.rcs --'
+cat file,v
+cp file,v original,v
+rcs -q -abob,charlie file
+printf '%s\n' '-- add.rcs --'
+cat file,v
+cp original,v file,v.tmp
+mv -f file,v.tmp file,v
+rcs -q -ealice file
+printf '%s\n' '-- remove.rcs --'
+cat file,v
+rcs -q -e file
+printf '%s\n' '-- clear.rcs --'
+cat file,v
