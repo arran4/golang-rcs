@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -8,6 +9,31 @@ import (
 	"path/filepath"
 	"runtime"
 )
+
+func editArchiveFile(path string, edit func([]byte) ([]byte, error)) error {
+	info, err := os.Stat(path)
+	if err != nil {
+		return fmt.Errorf("stat %s: %w", path, err)
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular archive", path)
+	}
+	original, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", path, err)
+	}
+	updated, err := edit(original)
+	if err != nil {
+		return fmt.Errorf("edit archive %s: %w", path, err)
+	}
+	if bytes.Equal(original, updated) {
+		return nil
+	}
+	if err := replaceArchive(path, updated); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	return nil
+}
 
 // writeFileExclusive writes a new file and removes it if writing fails.
 func writeFileExclusive(path string, data []byte, mode os.FileMode) error {

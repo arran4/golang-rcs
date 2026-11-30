@@ -487,6 +487,20 @@ gorcs description set --text 'Updated description' file.txt,v
 gorcs description set --from description.txt RCS/file.txt,v
 ```
 
+### `gorcs symbols set` and `gorcs symbols remove`
+
+Assign a symbolic name to a revision or branch with `symbols set`. The target
+can be numeric or refer to an existing name. Omit `--revision` to select the
+latest revision on the default branch. A branch number with a trailing dot,
+such as `1.2.2.`, selects that branch's latest revision. Use `--replace` to move
+an existing name to a different target. `symbols remove` deletes a name.
+
+```shell
+gorcs symbols set --name REL --revision 1.2 file.txt,v
+gorcs symbols set --name REL --revision 1.3 --replace file.txt,v
+gorcs symbols remove --name REL file.txt,v
+```
+
 ### `gorcs access-list copy`
 
 > **Note:** File modifications are beta.

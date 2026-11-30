@@ -33,7 +33,7 @@ type UsageDataAccessListRemove struct {
 }
 
 func (c *AccessListRemove) Usage() {
-	err := executeUsage(c.outputStderr(), "remove_usage.txt", UsageDataAccessListRemove{c, false})
+	err := executeUsage(c.outputStderr(), "access-list_remove_usage.txt", UsageDataAccessListRemove{c, false})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}
@@ -46,7 +46,7 @@ func (c *AccessListRemove) usageError(kind cmd.UsageErrorKind, flag string, caus
 func (c *AccessListRemove) commandPath() string { return "gorcs access-list remove" }
 
 func (c *AccessListRemove) UsageRecursive() {
-	err := executeUsage(c.outputStderr(), "remove_usage.txt", UsageDataAccessListRemove{c, true})
+	err := executeUsage(c.outputStderr(), "access-list_remove_usage.txt", UsageDataAccessListRemove{c, true})
 	if err != nil {
 		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}

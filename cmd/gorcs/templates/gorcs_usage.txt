@@ -47,6 +47,11 @@ Subcommands:
     {{formatHelpRow $maxSize "state get" "Print the state of a revision"}}
     {{formatHelpRow $maxSize "state ls" "List revision states"}}
 {{- end}}
+    {{formatHelpRow $maxSize "symbols" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "symbols remove" "Remove a symbolic name from an archive"}}
+    {{formatHelpRow $maxSize "symbols set" "Assign a name to an archive revision or branch"}}
+{{- end}}
     {{formatHelpRow $maxSize "to-json" "Convert an RCS archive to JSON"}}
     {{formatHelpRow $maxSize "to-markdown" "Convert an RCS archive to Markdown"}}
     {{formatHelpRow $maxSize "validate" "Validate an RCS archive"}}
