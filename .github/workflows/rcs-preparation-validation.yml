@@ -42,6 +42,7 @@ jobs:
           sudo apt-get install -y rcs
           rcs --version
           RCS_ORACLE_REQUIRED=1 go test . -run '^TestGNUOracle' -count=1 -v
+          RCS_ORACLE_REQUIRED=1 go test ./cmd/gorcs -run '^TestNormalizeRevisionsNativeHistories$' -count=1 -v
           python3 - <<'PYTHON'
           from pathlib import Path
           import subprocess
@@ -66,6 +67,7 @@ jobs:
               "cmd/gorcs/testdata/rcsdiff.txtar",
               "cmd/gorcs/testdata/revision-ceiling.txtar",
               "cmd/gorcs/testdata/revision-deletion.txtar",
+              "cmd/gorcs/testdata/normalize-revisions.txtar",
               "cmd/gorcs/testdata/rcsmerge.txtar",
           )
           for name in fixtures:

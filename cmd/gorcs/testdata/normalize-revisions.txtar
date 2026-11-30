@@ -1,0 +1,75 @@
+GNU RCS masters and exact checkouts for timestamp normalization.
+-- a.rcs.base64 --
+aGVhZAkyLjI7CmJyYW5jaAkyLjEuMjsKYWNjZXNzOwpzeW1ib2xzCglORVNURUQ6Mi4xLjIuMS40
+LjEKCUJSOjIuMS4yCglMSVZFOjIuMjsKbG9ja3MKCXRlc3RlcjoyLjI7IHN0cmljdDsKY29tbWVu
+dAlAIyBAOwoKCjIuMgpkYXRlCTIwMjAuMDEuMDQuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0
+YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMi4xOwoKMi4xCmRhdGUJMjAyMC4wMS4wMi4wMC4wMC4w
+MDsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMi4xLjIuMTsKbmV4dAk7Cgoy
+LjEuMi4xCmRhdGUJMjAyMC4wMS4wMy4wMS4wMC4wMDsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhw
+OwpicmFuY2hlcwoJMi4xLjIuMS40LjE7Cm5leHQJOwoKMi4xLjIuMS40LjEKZGF0ZQkyMDIwLjAx
+LjAzLjAyLjAwLjAwOwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsK
+CgpkZXNjCkBACgoKMi4yCmxvZwpAYS1zZWNvbmQKQAp0ZXh0CkBuZXcgdHJ1bmsgQEAKY29tbW9u
+CgpACgoKMi4xCmxvZwpAYS1maXJzdApACnRleHQKQGQxIDEKYTEgMQpvbGQgdHJ1bmsgQEAKZDMg
+MQpACgoKMi4xLjIuMQpsb2cKQGJyYW5jaApACnRleHQKQGQxIDEKYTEgMQpicmFuY2ggQEAKQAoK
+CjIuMS4yLjEuNC4xCmxvZwpAbmVzdGVkCkAKdGV4dApAZDEgMQphMSAxCm5lc3RlZCBAQApACg==
+-- a-2.2.txt.base64 --
+bmV3IHRydW5rIEAKY29tbW9uCgo=
+-- a-2.1.txt.base64 --
+b2xkIHRydW5rIEAKY29tbW9uCg==
+-- a-2.1.2.1.txt.base64 --
+YnJhbmNoIEAKY29tbW9uCg==
+-- a-2.1.2.1.4.1.txt.base64 --
+bmVzdGVkIEAKY29tbW9uCg==
+-- b.rcs.base64 --
+aGVhZAkxLjM7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMwpkYXRlCTIwMjAuMDEuMDUuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyMC4wMS4wMy4wMC4wMC4wMDsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDIwLjAx
+LjAxLjAwLjAwLjAwOwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsK
+CgpkZXNjCkBACgoKMS4zCmxvZwpAYi1sYXRlc3QKQAp0ZXh0CkBvdGhlciBsYXRlc3QKQAoKCjEu
+Mgpsb2cKQGItbWlkZGxlCkAKdGV4dApAZDEgMQphMSAxCm90aGVyIG1pZGRsZQpACgoKMS4xCmxv
+ZwpAYi1maXJzdApACnRleHQKQGQxIDEKYTEgMQpvdGhlciBmaXJzdApACg==
+-- b-1.3.txt.base64 --
+b3RoZXIgbGF0ZXN0Cg==
+-- b-1.2.txt.base64 --
+b3RoZXIgbWlkZGxlCg==
+-- b-1.1.txt.base64 --
+b3RoZXIgZmlyc3QK
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'old trunk @\ncommon\n' > a.txt
+ci -q -i -l -r2.1 -ma-first -wtester -d2020-01-02T00:00:00Z a.txt
+printf 'new trunk @\ncommon\n\n' > a.txt
+ci -q -u -ma-second -wtester -d2020-01-04T00:00:00Z a.txt
+co -q -f -l2.1 a.txt
+printf 'branch @\ncommon\n' > a.txt
+ci -q -u -r2.1.2 -mbranch -wtester -d2020-01-03T01:00:00Z a.txt
+co -q -f -l2.1.2.1 a.txt
+printf 'nested @\ncommon\n' > a.txt
+ci -q -u -r2.1.2.1.4 -mnested -wtester -d2020-01-03T02:00:00Z a.txt
+rcs -q -nLIVE:2.2 -nBR:2.1.2 -nNESTED:2.1.2.1.4.1 -b2.1.2 -l2.2 a.txt
+
+printf 'other first\n' > b.txt
+ci -q -i -l -mb-first -wtester -d2020-01-01T00:00:00Z b.txt
+printf 'other middle\n' > b.txt
+ci -q -l -mb-middle -wtester -d2020-01-03T00:00:00Z b.txt
+printf 'other latest\n' > b.txt
+ci -q -u -mb-latest -wtester -d2020-01-05T00:00:00Z b.txt
+
+printf '%s\n' 'GNU RCS masters and exact checkouts for timestamp normalization.'
+for name in a b; do
+    printf '%s\n' "-- $name.rcs.base64 --"
+    base64 < "$name.txt,v"
+    rlog "$name.txt,v" | awk '$1 == "revision" {print $2}' | while read -r revision; do
+        co -q -p -ko "-r$revision" "$name.txt,v" > expected.txt
+        printf '%s\n' "-- $name-$revision.txt.base64 --"
+        base64 < expected.txt
+    done
+done
