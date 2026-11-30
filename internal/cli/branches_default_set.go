@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// BranchesDefaultSet is a subcommand `gorcs branches default set`
+// BranchesDefaultSet is a subcommand `gorcs branches default set` -- Set the default branch
 //
 // Flags:
 //
