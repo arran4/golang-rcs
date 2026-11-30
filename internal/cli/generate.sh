@@ -12,6 +12,13 @@ go run "$generator" template export --output "$temp_dir/templates"
 overlay="$temp_dir/overlay"
 mkdir -p "$overlay/cmd/cli-parsers"
 awk '
+    /^[[:space:]]*dashDashSeen = true$/ {
+        print "{{- if not .IsAppRoot }}"
+        print
+        print "{{- end }}"
+        delimiters++
+        next
+    }
     /^[[:space:]]*if strings.HasPrefix\(arg, "--"\) \{$/ {
         print "\t\tif strings.HasPrefix(arg, \"-\") && !strings.HasPrefix(arg, \"--\") && arg != \"-\" {"
         print "\t\t\tname, _, assigned := strings.Cut(arg[1:], \"=\")"
@@ -50,8 +57,22 @@ awk '
         next
     }
     { print }
-    END { if (longFlags != 1 || longNames != 2 || positionals != 1) exit 1 }
+    END { if (delimiters != 1 || longFlags != 1 || longNames != 2 || positionals != 1) exit 1 }
 ' "$temp_dir/templates/cmd/cli-parsers/gnu.gotmpl" > "$overlay/cmd/cli-parsers/gnu.gotmpl"
+
+# Before regeneration, errors parsing the application's own flags used
+# flag.ExitOnError (status 2). Subcommand failures kept status 1.
+awk '
+    /errors.Is\(err, cmd.ErrUsage\)/ {
+        print "\tvar usage *cmd.UsageError"
+        print "\tif errors.As(err, &usage) && usage.CommandPath == \"gorcs\" && usage.Kind != cmd.UsageUnknownCommand {"
+        print "\t\treturn 2"
+        print "\t}"
+        replacements++
+    }
+    { print }
+    END { if (replacements != 1) exit 1 }
+' "$temp_dir/templates/cmd/process.go.gotmpl" > "$overlay/cmd/process.go.gotmpl"
 
 go run "$generator" generate --dir ../.. --path internal/cli --clean --force \
     --emit-go-generate=false --timestamp=false --project-provenance=false \

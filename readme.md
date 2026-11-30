@@ -176,6 +176,10 @@ This repository includes a utility program `gorcs` with subcommands.
 Use `gorcs help <command> [subcommand ...]` for command-specific help and
 `gorcs help -deep` for the full command tree.
 
+Use `gorcs -- <command>` to end root option parsing explicitly.
+Invalid root flags exit with status 2. An unknown command or invalid
+subcommand flag exits with status 1.
+
 Regenerate the command tree from the declarations in `internal/cli` with
 `go generate ./internal/cli`. The pinned generator uses Go 1.26. The application
 still builds with Go 1.24.
