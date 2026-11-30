@@ -1,0 +1,15 @@
+-- input1.txt --
+old first
+shared
+old last
+-- input2.txt --
+new first
+shared
+new last
+-- expected.diff --
+d1 1
+a1 1
+new first
+d3 1
+a3 1
+new last
