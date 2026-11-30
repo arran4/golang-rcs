@@ -2,8 +2,8 @@ package rcs
 
 import (
 	"bufio"
-	"bytes"
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -66,20 +66,39 @@ func TestTxtarFiles(t *testing.T) {
 	}
 }
 
+// readFixtureParts leaves plain entries untouched. Encoded entries allow payloads
+// with bytes that a text archive or Git checkout cannot represent verbatim.
+func readFixtureParts(content []byte) (map[string]string, error) {
+	parts := make(map[string]string)
+	for _, entry := range txtar.Parse(content).Files {
+		name, encoded := strings.CutSuffix(entry.Name, ".base64")
+		if name == "" {
+			return nil, fmt.Errorf("missing name for %q", entry.Name)
+		}
+		if _, exists := parts[name]; exists {
+			return nil, fmt.Errorf("duplicate entry %q", name)
+		}
+		data := entry.Data
+		if encoded {
+			decoded, err := base64.StdEncoding.DecodeString(string(data))
+			if err != nil {
+				return nil, fmt.Errorf("decode %q: %w", entry.Name, err)
+			}
+			data = decoded
+		}
+		parts[name] = string(data)
+	}
+	return parts, nil
+}
+
 func runTest(t *testing.T, fsys fs.FS, filename string) {
 	content, err := fs.ReadFile(fsys, filename)
 	if err != nil {
 		t.Fatalf("ReadFile error: %v", err)
 	}
-	// TDOO find a better work around
-	// Windows compatibility: txtar.Parse expects LF line endings.
-	// If the file was checked out with CRLF, we need to normalize it.
-	content = bytes.ReplaceAll(content, []byte("\r\n"), []byte("\n"))
-
-	archive := txtar.Parse(content)
-	parts := make(map[string]string)
-	for _, f := range archive.Files {
-		parts[f.Name] = string(f.Data)
+	parts, err := readFixtureParts(content)
+	if err != nil {
+		t.Fatalf("invalid TXTAR fixture: %v", err)
 	}
 
 	// description.txt check
@@ -752,7 +771,7 @@ func testCO(t *testing.T, parts map[string]string, _ map[string]bool, args []str
 		}
 
 		if expectedWorking, ok := parts["expected.txt"]; ok {
-			if diff := cmp.Diff(strings.TrimSpace(expectedWorking), strings.TrimSpace(verdict.Content)); diff != "" {
+			if diff := cmp.Diff(expectedWorking, verdict.Content); diff != "" {
 				t.Fatalf("working file mismatch (-want +got):\n%s", diff)
 			}
 		}

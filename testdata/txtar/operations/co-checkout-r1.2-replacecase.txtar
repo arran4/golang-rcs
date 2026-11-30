@@ -52,10 +52,8 @@ OLD2
 -- tests.txt --
 co
 
--- expected.txt --
-NEW
-NEW2
-NEW3
+-- expected.txt.base64 --
+TkVXCk5FVzIKTkVXMwo=
 
 -- generator.sh --
 # 07-co-checkout-r1.2-replacecase.sh
@@ -95,6 +93,6 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt --
-$(cat file.txt)
+# -- expected.txt.base64 --
+$(base64 < file.txt)
 EOF
