@@ -74,6 +74,17 @@ func replaceArchive(path string, data []byte) error {
 	return replaceStagedFile(temp, target)
 }
 
+func regularFileInfo(path string) (os.FileInfo, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", path)
+	}
+	return info, nil
+}
+
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
 	file, err := os.CreateTemp(filepath.Dir(target), ".gorcs-*")
 	if err != nil {
