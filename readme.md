@@ -601,6 +601,7 @@ gorcs log message list file.v
 > **Note:** File modifications are beta.
 
 Sets the state for a revision in one or more RCS files.
+The state must be an RCS identifier. The edit preserves the rest of the archive.
 
 **Usage:**
 
