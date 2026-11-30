@@ -4,6 +4,7 @@ head	1.2;
 branch	1.1.2;
 access;
 symbols
+	TAG:1.2
 	BR:1.1.2;
 locks; strict;
 comment	@# @;
@@ -85,6 +86,90 @@ branch two
 branch one
 -- date.txt --
 branch one
+-- branch-revision.txt --
+branch one
+-- modified.txt --
+locally modified
+-- locked.rcs --
+head	1.2;
+branch	1.1.2;
+access;
+symbols
+	TAG:1.2
+	BR:1.1.2;
+locks
+	tester:1.1.2.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1.2.2;
+
+1.1.2.2
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@two
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one
+@
+
+
+1.1.2.1
+log
+@branchone
+@
+text
+@d1 1
+a1 1
+branch one
+@
+
+
+1.1.2.2
+log
+@branchtwo
+@
+text
+@d1 1
+a1 1
+branch two
+@
+-- locked.txt --
+branch two
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -103,7 +188,8 @@ printf 'branch one\n' > branch.txt
 ci -q -r1.1.2 -l -sRel -mbranchone -wtester -d2026-01-04T03:04:05Z branch.txt
 printf 'branch two\n' > branch.txt
 ci -q -r1.1.2 -u -sExp -mbranchtwo -wtester -d2026-01-05T03:04:05Z branch.txt
-rcs -q -nBR:1.1.2 -b1.1.2 branch.txt
+rcs -q -nBR:1.1.2 -nTAG:1.2 -b1.1.2 branch.txt
+cp branch.txt,v input.rcs
 
 printf '%s\n' 'GNU RCS checkout from trunk and the default branch.' '-- input.rcs --'
 cat branch.txt,v
@@ -117,3 +203,39 @@ printf '%s\n' '-- state.txt --'
 co -q -p -sRel branch.txt
 printf '%s\n' '-- date.txt --'
 co -q -p -d2026-01-04T23:59:00Z branch.txt
+
+owner_write_bit() {
+    local mode
+    mode=$(stat -c %a branch.txt)
+    (( (8#$mode & 8#200) == $1 ))
+}
+co -q -r1.1.2.1 branch.txt
+owner_write_bit 0
+cp branch.txt branch-revision.txt
+printf '%s\n' '-- branch-revision.txt --'
+cat branch-revision.txt
+printf 'locally modified\n' > modified.txt
+printf '%s\n' '-- modified.txt --'
+cat modified.txt
+
+install_modified() {
+    chmod u+w branch.txt
+    cp modified.txt branch.txt
+}
+install_modified
+co -q -f1.1.2.1 branch.txt
+owner_write_bit 0
+cmp branch-revision.txt branch.txt
+cmp input.rcs branch.txt,v
+install_modified
+co -q -fTAG branch.txt
+owner_write_bit 0
+cmp <(co -q -p1.2 branch.txt) branch.txt
+cmp input.rcs branch.txt,v
+install_modified
+co -q -f -l branch.txt
+owner_write_bit 8#200
+printf '%s\n' '-- locked.rcs --'
+cat branch.txt,v
+printf '%s\n' '-- locked.txt --'
+cat branch.txt
