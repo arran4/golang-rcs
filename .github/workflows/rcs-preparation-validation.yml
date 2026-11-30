@@ -36,3 +36,28 @@ jobs:
           go generate ./internal/cli
           git diff --exit-code
           test -z "$(git status --porcelain)"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rcs
+          rcs --version
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import subprocess
+
+          fixtures = (
+              "testdata/txtar/operations/co-checkout-exact-binary.txtar",
+              "testdata/co/checkout-keywords.txtar",
+              "cmd/gorcs/testdata/checkout-force.txtar",
+              "cmd/gorcs/testdata/checkout-branch.txtar",
+              "cmd/gorcs/testdata/rcsclean.txtar",
+              "cmd/gorcs/testdata/comment-leader.txtar",
+              "cmd/gorcs/testdata/access-edit.txtar",
+          )
+          for name in fixtures:
+              snapshot, generator = Path(name).read_bytes().split(b"-- generator.sh --\n", 1)
+              actual = subprocess.check_output(["bash"], input=generator)
+              if snapshot != actual:
+                  raise SystemExit(f"GNU RCS output changed for {name}")
+              print(name)
+          PYTHON
