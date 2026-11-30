@@ -213,7 +213,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		defer func() { _ = removeStagedFile(staged) }()
 		install = func() error {
 			if workingInfo == nil {
-				return os.Link(staged, working)
+				return installNewWorkingFile(staged, working, verdict.Content, mode)
 			}
 			if err := checkUnchanged(working, workingInfo); err != nil {
 				return err
@@ -237,6 +237,16 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		FileModified: verdict.FileModified, LockSet: verdict.LockSet,
 		LockCleared: verdict.LockCleared, CheckedOutLen: len(verdict.Content),
 	}, nil
+}
+
+func installNewWorkingFile(staged, destination, content string, mode os.FileMode) error {
+	err := os.Link(staged, destination)
+	if err == nil || errors.Is(err, os.ErrExist) {
+		return err
+	}
+	// Filesystems without hard links can still install a new file
+	// exclusively. A concurrent creator keeps the destination.
+	return writeFileExclusive(destination, []byte(content), mode)
 }
 
 func checkWorkingFile(working string, archiveInfo os.FileInfo, force bool) (os.FileInfo, error) {
