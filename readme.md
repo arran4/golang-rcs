@@ -185,6 +185,7 @@ still builds with Go 1.24.
 > **Note:** File modifications are beta.
 
 Sets the default branch header in one or more RCS files. Provide the branch revision (for example `1.1.1.1`), and `gorcs` stores the default branch form (`1.1.1`).
+Use unsigned numeric components. The edit preserves the rest of the archive.
 
 **Usage:**
 
