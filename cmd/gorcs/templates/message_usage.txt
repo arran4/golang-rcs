@@ -14,4 +14,4 @@ Subcommands:
 
 `log` Flags:
     {{formatFlagRow 21 0 "--filter, -F string" "" "filter string"}}
-    {{formatFlagRow 21 0 "-s string" "" "state filters"}}
+    {{formatFlagRow 21 0 "-s string" "" "Filter by state and use GNU rlog output"}}
