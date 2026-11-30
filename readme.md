@@ -546,6 +546,8 @@ gorcs access-list append -from new_users.txt,v file1.txt,v
 > **Note:** File modifications are beta.
 
 Changes the log message for a specific revision in one or more RCS files.
+The new message is stored as supplied. Bytes outside the selected log field
+retain their original formatting.
 
 **Usage:**
 
