@@ -31,7 +31,7 @@ type accessListSpan struct {
 // the existing access field. It leaves the input slice unchanged.
 func EditAccessList(archive []byte, edits ...any) ([]byte, error) {
 	var span accessListSpan
-	file, err := parseFile(bytes.NewReader(archive), &span, nil)
+	file, err := parseFile(bytes.NewReader(archive), archiveSpans{access: &span})
 	if err != nil {
 		return nil, err
 	}
@@ -82,10 +82,7 @@ func validateAccessUsers(users []string) error {
 }
 
 func (s accessListSpan) patch(archive []byte, before, after *File) []byte {
-	nl := "\n"
-	if end := bytes.IndexByte(archive, '\n'); end > 0 && archive[end-1] == '\r' {
-		nl = "\r\n"
-	}
+	nl := archiveLineEnding(archive)
 	start, end := s.start, s.end
 	var field string
 	if !before.Access {
@@ -108,6 +105,13 @@ func (s accessListSpan) patch(archive []byte, before, after *File) []byte {
 	updated = append(updated, archive[:start]...)
 	updated = append(updated, field...)
 	return append(updated, archive[end:]...)
+}
+
+func archiveLineEnding(archive []byte) string {
+	if end := bytes.IndexByte(archive, '\n'); end > 0 && archive[end-1] == '\r' {
+		return "\r\n"
+	}
+	return "\n"
 }
 
 func formatAccessList(users []string, previous, nl string) string {
