@@ -423,6 +423,19 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-d DATE] [-
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+### `gorcs clean`
+
+Remove working files that match the selected revision byte for byte after
+keyword substitution. With no filenames, inspect the current directory.
+
+```shell
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-q] [file ...]
+```
+
+Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
+held by the current user. Modified files and files locked by another user are
+preserved. `gorcs locks clean` only unlocks and preserves the working file.
+
 ### `gorcs locks`
 
 > **Note:** File modifications are beta.
