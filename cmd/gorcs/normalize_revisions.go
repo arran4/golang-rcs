@@ -198,7 +198,7 @@ func (c *RootCmd) NewNormalizeRevisions() *NormalizeRevisions {
 
 	v.CommandAction = func(c *NormalizeRevisions) error {
 
-		err := cli.NormalizeRevisions(c.padCommits, c.useMmap, c.files...)
+		err := cli.NormalizeRevisionsCommand(c.padCommits, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

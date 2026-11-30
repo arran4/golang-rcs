@@ -236,7 +236,7 @@ func (c *RootCmd) NewValidate() *Validate {
 
 	v.CommandAction = func(c *Validate) error {
 
-		err := cli.Validate(c.output, c.force, c.useMmap, c.files...)
+		err := cli.ValidateCommand(c.output, c.force, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

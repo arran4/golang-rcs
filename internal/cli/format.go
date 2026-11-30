@@ -7,15 +7,20 @@ import (
 	"os"
 )
 
-// Format is a subcommand `gorcs format` -- Format an RCS archive
+// FormatCommand is a subcommand `gorcs format` -- Format an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
 //	keepTruncatedYears: --keep-truncated-years Keep truncated years (do not expand to 4 digits)
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
+func FormatCommand(output string, force, keepTruncatedYears, useMmap, globalMmap bool, files ...string) error {
+	return Format(output, force, keepTruncatedYears, useMmap || globalMmap, files...)
+}
+
 func Format(output string, force, keepTruncatedYears, useMmap bool, files ...string) error {
 	var err error
 	if files, err = ensureFiles(files); err != nil {
