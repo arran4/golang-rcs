@@ -70,7 +70,7 @@ func runFormat(stdin io.Reader, stdout io.Writer, output string, force, overwrit
 			if fn == "-" {
 				return fmt.Errorf("cannot overwrite stdin")
 			}
-			if err := os.WriteFile(fn, []byte(content), 0644); err != nil {
+			if err := replaceArchive(fn, []byte(content)); err != nil {
 				return fmt.Errorf("error writing file %s: %w", fn, err)
 			}
 		} else if output != "" && output != "-" {

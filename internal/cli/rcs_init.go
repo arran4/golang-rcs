@@ -33,12 +33,6 @@ func initFile(description, workingFile string) error {
 		rcsFile += ",v"
 	}
 
-	if _, err := os.Stat(rcsFile); err == nil {
-		return fmt.Errorf("file %s already exists", rcsFile)
-	} else if !os.IsNotExist(err) {
-		return fmt.Errorf("stat %s: %w", rcsFile, err)
-	}
-
 	f := rcs.NewFile()
 	if description != "" {
 		f.Description = description
@@ -51,7 +45,9 @@ func initFile(description, workingFile string) error {
 		}
 	}
 
-	if err := os.WriteFile(rcsFile, []byte(f.String()), mode); err != nil {
+	if err := writeFileExclusive(rcsFile, []byte(f.String()), mode); os.IsExist(err) {
+		return fmt.Errorf("file %s already exists", rcsFile)
+	} else if err != nil {
 		return fmt.Errorf("write %s: %w", rcsFile, err)
 	}
 
