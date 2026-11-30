@@ -87,6 +87,8 @@ var dateLayouts = []dateLayout{
 	{time.RFC3339, FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond | FieldZone},
 	{"2006-01-02 15:04:05-07", FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond | FieldZone},
 	{"2006-01-02 15:04:05-0700", FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond | FieldZone},
+	{"2006-01-02 15:04:05Z07:00", FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond | FieldZone},
+	{"2006-01-02 15:04:05 -0700", FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond | FieldZone},
 	{"2006-01-02 15:04:05", FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond},
 
 	// Traditional RCS format
