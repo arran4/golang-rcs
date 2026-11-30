@@ -422,6 +422,11 @@ the current directory. Supply both arguments to choose the working path.
 With strict locking, a checkout without `-l` creates a read-only file, even
 when the caller already holds the lock. An existing lock can be released by
 its owner with `-u`.
+Without an explicit revision, `-l` and `-u` select the caller's sole
+locked revision when they have one. A new lock preserves any existing
+lock on a different revision. If the caller already holds multiple
+locks, checkout rejects lock changes before writing content. A lock edit
+preserves the surrounding archive bytes.
 
 ```bash
 gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
@@ -499,8 +504,11 @@ gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-q] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
-held by the current user. Modified files and files locked by another user are
-preserved. `gorcs locks clean` only unlocks and preserves the working file.
+held by the current user. Without a revision, `-u` selects the caller's sole
+lock when they have one. Specify a revision if the caller holds multiple locks.
+Unlocking preserves the surrounding archive bytes. Modified files and files
+locked by another user are preserved. `gorcs locks clean` only unlocks and
+preserves the working file.
 
 ### `gorcs locks`
 
