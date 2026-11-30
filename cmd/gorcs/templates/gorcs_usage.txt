@@ -5,8 +5,11 @@ Subcommands:
 {{ $maxSize := 19 }}{{ if .Recursive }}{{ $maxSize = 20 }}{{ end }}
     {{formatHelpRow $maxSize "access-list" ""}}
 {{- if .Recursive}}
+    {{formatHelpRow $maxSize "access-list add" "Grant access to users"}}
     {{formatHelpRow $maxSize "access-list append" "Append access list from one file to others"}}
     {{formatHelpRow $maxSize "access-list copy" "Copy access list from one file to others"}}
+    {{formatHelpRow $maxSize "access-list remove" "Remove users or clear the access list"}}
+    {{formatHelpRow $maxSize "access-list show" "Print permitted users"}}
 {{- end}}
     {{formatHelpRow $maxSize "branches" ""}}
 {{- if .Recursive}}
