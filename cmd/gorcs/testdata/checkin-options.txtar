@@ -1,0 +1,246 @@
+GNU RCS check-in dates, states, and exact final newlines.
+-- explicit-zone/options.json --
+{"args": ["-q", "-i", "-u", "-mr1", "-wtester", "-d2022-02-02 12:00:00-08:00"], "local_offset": null, "error": ""}
+-- explicit-zone/input.txt.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- explicit-zone/expected.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjIuMDIuMDIuMjAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByMQpACnRleHQKQEEgY2xvY2sg
+dW53aW5kcyBpdHMgc2hhZG93IGludG8gcmFpbiwKV2hpbGUgc2lsdmVyIGVjaG9lcyBmb2xkIGEg
+cGFwZXIgc2t5OwpACg==
+-- explicit-zone/expected.txt.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- explicit-zone/revision-1.1.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- local-zone/options.json --
+{"args": ["-q", "-i", "-u", "-mr1", "-wtester", "-zLT", "-d2022-04-04 12:00:00"], "local_offset": -18000, "error": ""}
+-- local-zone/input.txt.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- local-zone/expected.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjIuMDQuMDQuMTcuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByMQpACnRleHQKQEEgY2xvY2sg
+dW53aW5kcyBpdHMgc2hhZG93IGludG8gcmFpbiwKV2hpbGUgc2lsdmVyIGVjaG9lcyBmb2xkIGEg
+cGFwZXIgc2t5OwpACg==
+-- local-zone/expected.txt.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- local-zone/revision-1.1.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- offset-option/options.json --
+{"args": ["-q", "-i", "-u", "-mr1", "-wtester", "-z-0500", "-d2022-03-03 12:00:00"], "local_offset": null, "error": ""}
+-- offset-option/input.txt.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- offset-option/expected.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjIuMDMuMDMuMTcuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByMQpACnRleHQKQEEgY2xvY2sg
+dW53aW5kcyBpdHMgc2hhZG93IGludG8gcmFpbiwKV2hpbGUgc2lsdmVyIGVjaG9lcyBmb2xkIGEg
+cGFwZXIgc2t5OwpACg==
+-- offset-option/expected.txt.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- offset-option/revision-1.1.base64 --
+QSBjbG9jayB1bndpbmRzIGl0cyBzaGFkb3cgaW50byByYWluLApXaGlsZSBzaWx2ZXIgZWNob2Vz
+IGZvbGQgYSBwYXBlciBza3k7Cg==
+-- state/options.json --
+{"args": ["-q", "-sProd", "-mnew", "-wtester", "-d2020-01-02 00:00:00Z"], "local_offset": null, "error": ""}
+-- state/input.txt.base64 --
+TmV3IGNvbnRlbnQK
+-- state/input.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBpbml0aWFs
+CkAKdGV4dApASW5pdGlhbCBjb250ZW50CkAK
+-- state/expected.txt,v.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjAuMDEuMDIuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFByb2Q7
+CmJyYW5jaGVzOwpuZXh0CTEuMTsKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhv
+ciB0ZXN0ZXI7CXN0YXRlIFJlbDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjIKbG9n
+CkBuZXcKQAp0ZXh0CkBOZXcgY29udGVudApACgoKMS4xCmxvZwpAaW5pdGlhbApACnRleHQKQGQx
+IDEKYTEgMQpJbml0aWFsIGNvbnRlbnQKQAo=
+-- state/revision-1.2.base64 --
+TmV3IGNvbnRlbnQK
+-- state/revision-1.1.base64 --
+SW5pdGlhbCBjb250ZW50Cg==
+-- no-final-newline/options.json --
+{"args": ["-q", "-u", "-mno-final-newline-change", "-wtester", "-d2020-01-02 00:00:00Z"], "local_offset": null, "error": ""}
+-- no-final-newline/input.txt.base64 --
+TElORTEKTElORTJY
+-- no-final-newline/input.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7CmNvbW1lbnQJQCMgQDsKCgoxLjEKZGF0
+ZQkyMDIwLjAxLjAxLjAwLjAwLjAwOwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVz
+OwpuZXh0CTsKCgpkZXNjCkBACgoKMS4xCmxvZwpAcjEKQAp0ZXh0CkBMSU5FMQpMSU5FMkAK
+-- no-final-newline/expected.txt,v.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7CmNvbW1lbnQJQCMgQDsKCgoxLjIKZGF0
+ZQkyMDIwLjAxLjAyLjAwLjAwLjAwOwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVz
+OwpuZXh0CTEuMTsKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjIKbG9nCkBuby1maW5h
+bC1uZXdsaW5lLWNoYW5nZQpACnRleHQKQExJTkUxCkxJTkUyWEAKCgoxLjEKbG9nCkByMQpACnRl
+eHQKQGQyIDEKYTIgMQpMSU5FMkAK
+-- no-final-newline/expected.txt.base64 --
+TElORTEKTElORTJY
+-- no-final-newline/revision-1.2.base64 --
+TElORTEKTElORTJY
+-- no-final-newline/revision-1.1.base64 --
+TElORTEKTElORTI=
+-- extra-final-newlines/options.json --
+{"args": ["-q", "-u", "-mr2", "-wtester", "-d2020-01-02 00:00:00Z"], "local_offset": null, "error": ""}
+-- extra-final-newlines/input.txt.base64 --
+bGluZSBADQoKCg==
+-- extra-final-newlines/input.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByMQpACnRl
+eHQKQGxpbmUNCgpACg==
+-- extra-final-newlines/expected.txt,v.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjAuMDEuMDIuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyMC4wMS4wMS4wMC4wMC4wMDsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHIyCkAKdGV4dApAbGluZSBAQA0KCgpACgoKMS4xCmxvZwpAcjEKQAp0ZXh0CkBkMSAyCmEyIDEK
+bGluZQ0KQAo=
+-- extra-final-newlines/expected.txt.base64 --
+bGluZSBADQoKCg==
+-- extra-final-newlines/revision-1.2.base64 --
+bGluZSBADQoKCg==
+-- extra-final-newlines/revision-1.1.base64 --
+bGluZQ0KCg==
+-- invalid-date/options.json --
+{"args": ["-q", "-u", "-mchange", "-wtester", "-dnot-a-date"], "local_offset": null, "error": "invalid date"}
+-- invalid-date/input.txt.base64 --
+d29ya2luZyBjaGFuZ2UKCg==
+-- invalid-date/input.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByMQpACnRl
+eHQKQG9yaWdpbmFsCkAK
+-- invalid-date/expected.txt,v.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByMQpACnRl
+eHQKQG9yaWdpbmFsCkAK
+-- invalid-date/expected.txt.base64 --
+d29ya2luZyBjaGFuZ2UKCg==
+-- invalid-date/revision-1.1.base64 --
+b3JpZ2luYWwK
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+emit() {
+    printf '%s\n' "-- $1.base64 --"
+    base64 < "$2"
+}
+
+capture() (
+    local name=$1 local_offset=$2 error=$3
+    shift 3
+    printf '%s\n' "-- $name/options.json --"
+    python3 -c '
+import json, sys
+offset, error, *args = sys.argv[1:]
+print(json.dumps(dict(args=args, local_offset=int(offset) if offset else None, error=error)))
+' "$local_offset" "$error" "$@"
+
+    emit "$name/input.txt" input.txt
+    if [[ -f input.txt,v ]]; then
+        emit "$name/input.txt,v" input.txt,v
+    fi
+    if ci "$@" input.txt </dev/null >stdout.txt 2>stderr.txt; then
+        if [[ -n $error ]]; then
+            printf 'GNU RCS unexpectedly accepted case %s\n' "$name" >&2
+            exit 1
+        fi
+    elif [[ -z $error ]]; then
+        cat stderr.txt >&2
+        exit 1
+    fi
+    emit "$name/expected.txt,v" input.txt,v
+    if [[ -f input.txt ]]; then
+        emit "$name/expected.txt" input.txt
+    fi
+    rlog input.txt,v | awk '$1 == "revision" {print $2}' | while read -r revision; do
+        co -q -p -kb "-r$revision" input.txt,v > revision.txt
+        emit "$name/revision-$revision" revision.txt
+    done
+)
+
+working_sample() {
+    printf '%s\n' 'A clock unwinds its shadow into rain,' \
+        'While silver echoes fold a paper sky;' > input.txt
+}
+
+printf '%s\n' 'GNU RCS check-in dates, states, and exact final newlines.'
+
+mkdir explicit-zone
+(
+    cd explicit-zone
+    working_sample
+    capture explicit-zone '' '' -q -i -u -mr1 -wtester '-d2022-02-02 12:00:00-08:00'
+)
+
+mkdir local-zone
+(
+    cd local-zone
+    export TZ=EST5
+    working_sample
+    capture local-zone -18000 '' -q -i -u -mr1 -wtester -zLT '-d2022-04-04 12:00:00'
+)
+
+mkdir offset-option
+(
+    cd offset-option
+    working_sample
+    capture offset-option '' '' -q -i -u -mr1 -wtester -z-0500 '-d2022-03-03 12:00:00'
+)
+
+mkdir state
+(
+    cd state
+    printf '%s\n' 'Initial content' > input.txt
+    ci -q -i -l -sRel -t- -minitial -wtester '-d2020-01-01 00:00:00Z' input.txt </dev/null
+    printf '%s\n' 'New content' > input.txt
+    capture state '' '' -q -sProd -mnew -wtester '-d2020-01-02 00:00:00Z'
+)
+
+mkdir no-final-newline
+(
+    cd no-final-newline
+    printf 'LINE1\nLINE2' > input.txt
+    ci -q -i -u -mr1 -wtester '-d2020-01-01 00:00:00Z' input.txt </dev/null
+    rcs -q -U input.txt
+    chmod u+w input.txt
+    printf 'LINE1\nLINE2X' > input.txt
+    capture no-final-newline '' '' -q -u -mno-final-newline-change -wtester '-d2020-01-02 00:00:00Z'
+)
+
+mkdir extra-final-newlines
+(
+    cd extra-final-newlines
+    printf 'line\r\n\n' > input.txt
+    ci -q -i -l -mr1 -wtester '-d2020-01-01 00:00:00Z' input.txt </dev/null
+    printf 'line @\r\n\n\n' > input.txt
+    capture extra-final-newlines '' '' -q -u -mr2 -wtester '-d2020-01-02 00:00:00Z'
+)
+
+mkdir invalid-date
+(
+    cd invalid-date
+    printf 'original\n' > input.txt
+    ci -q -i -l -mr1 -wtester '-d2020-01-01 00:00:00Z' input.txt </dev/null
+    printf 'working change\n\n' > input.txt
+    capture invalid-date '' 'invalid date' -q -u -mchange -wtester -dnot-a-date
+)
