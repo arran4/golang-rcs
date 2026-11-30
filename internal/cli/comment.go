@@ -15,8 +15,16 @@ import (
 //
 //	files: ... RCS archives
 func CommentLeader(files ...string) error {
-	return visitCommentArchives(files, func(path string, f *rcs.File) error {
-		_, err := fmt.Fprintf(os.Stdout, "%s: %s\n", path, f.Comment)
+	return visitCommentArchivePaths(files, func(path string) error {
+		input, err := os.Open(path)
+		if err != nil {
+			return fmt.Errorf("open %s: %w", path, err)
+		}
+		archive, err := rcs.ParseFile(input)
+		if err := errors.Join(err, input.Close()); err != nil {
+			return fmt.Errorf("read %s: %w", path, err)
+		}
+		_, err = fmt.Fprintf(os.Stdout, "%s: %s\n", path, archive.Comment)
 		return err
 	})
 }
@@ -28,16 +36,10 @@ func CommentLeader(files ...string) error {
 //	leader: (required) --leader -c Comment leader, or an empty string to remove it
 //	files: ... RCS archives
 func CommentLeaderSet(leader string, files ...string) error {
-	return visitCommentArchives(files, func(path string, f *rcs.File) error {
-		f.Comment = leader
-		formatted, err := f.StringWithOptions(rcs.WithOmitEmptyComment(true))
-		if err != nil {
-			return err
-		}
-		if err := replaceArchive(path, []byte(formatted)); err != nil {
-			return fmt.Errorf("write %s: %w", path, err)
-		}
-		return nil
+	return visitCommentArchivePaths(files, func(path string) error {
+		return editArchiveFile(path, func(original []byte) ([]byte, error) {
+			return rcs.EditCommentLeader(original, leader)
+		})
 	})
 }
 
@@ -47,7 +49,7 @@ func CommentLeaderList() error {
 	return err
 }
 
-func visitCommentArchives(files []string, edit func(string, *rcs.File) error) error {
+func visitCommentArchivePaths(files []string, visit func(string) error) error {
 	if len(files) == 0 {
 		return fmt.Errorf("no files provided")
 	}
@@ -55,15 +57,7 @@ func visitCommentArchives(files []string, edit func(string, *rcs.File) error) er
 		if !strings.HasSuffix(path, ",v") {
 			path += ",v"
 		}
-		input, err := os.Open(path)
-		if err != nil {
-			return fmt.Errorf("open %s: %w", path, err)
-		}
-		archive, err := rcs.ParseFile(input)
-		if err := errors.Join(err, input.Close()); err != nil {
-			return fmt.Errorf("read %s: %w", path, err)
-		}
-		if err := edit(path, archive); err != nil {
+		if err := visit(path); err != nil {
 			return err
 		}
 	}
