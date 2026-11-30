@@ -174,6 +174,8 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 			testParseError(t, fullLine, parts, options)
 		case testName == "rcs access-list":
 			testAccessList(t, parts, options, optionArgs)
+		case testName == "state" || strings.HasPrefix(testName, "state ") || testName == "rcs state" || strings.HasPrefix(testName, "rcs state "):
+			testState(t, parts, options, optionArgs)
 		case testName == "rcs":
 			testRCS(t, parts, options, optionArgs)
 		case strings.HasPrefix(testName, "rcs "):
@@ -196,10 +198,6 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 			testRCSClean(t, parts, options)
 		case strings.HasPrefix(testName, "log message"):
 			testLogMessage(t, parts, options, optionArgs, optionMessage, optionSubCommand, optionRevision, optionFiles)
-		case strings.HasPrefix(testName, "state"):
-			testState(t, parts, options, optionArgs)
-		case strings.HasPrefix(testName, "rcs state"):
-			testState(t, parts, options, optionArgs)
 		case testName == "rlog":
 			testRLog(t, parts, options, optionArgs)
 		case testName == "rcs log":
