@@ -54,6 +54,10 @@ Subcommands:
 {{- end}}
     {{formatHelpRow $maxSize "merge" "Merge archived changes into a working file"}}
     {{formatHelpRow $maxSize "normalize-revisions" "Normalize revision numbers"}}
+    {{formatHelpRow $maxSize "revisions" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "revisions delete" "Delete revisions from an RCS archive"}}
+{{- end}}
     {{formatHelpRow $maxSize "state" ""}}
 {{- if .Recursive}}
     {{formatHelpRow $maxSize "state alter" "Change the state of a revision"}}

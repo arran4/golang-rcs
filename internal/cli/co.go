@@ -306,18 +306,6 @@ func checkWorkingFile(working string, archiveInfo os.FileInfo, force bool) (os.F
 	return info, nil
 }
 
-func checkUnchanged(path string, previous os.FileInfo) error {
-	current, err := os.Lstat(path)
-	if err != nil {
-		return fmt.Errorf("recheck %s: %w", path, err)
-	}
-	if !os.SameFile(current, previous) || current.Mode() != previous.Mode() ||
-		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
-		return fmt.Errorf("%s changed during checkout", path)
-	}
-	return nil
-}
-
 func readCheckoutArchive(path string, saveOriginal bool) (*rcs.File, []byte, error) {
 	if saveOriginal {
 		content, err := os.ReadFile(path)
