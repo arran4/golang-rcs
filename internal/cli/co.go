@@ -1,7 +1,10 @@
 package cli
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,123 +23,365 @@ type COVerdict struct {
 	CheckedOutLen int
 }
 
-// Co performs checkout operations over one or more working files.
+type checkoutOptions struct {
+	revision string
+	lock     rcs.WithLock
+	user     string
+	force    bool
+	quiet    bool
+	print    bool
+	date     string
+	zone     string
+	mode     string
+	native   bool
+}
+
+// CheckoutCommand is a subcommand `gorcs co` -- Check out an RCS revision
+// Aliases: checkout
 //
 // Flags:
 //
-//	revision: -r revision to check out
-//	lock: -l lock checked-out revision
-//	unlock: -u unlock checked-out revision
-//	user: -w user for lock operations
-//	quiet: -q suppress status output
-//	date: -d date to check out
-//	zone: -z zone for date parsing (e.g. "LT", "UTC", "-0700", "America/New_York")
-//	files: ... List of working files to process
+//	revision: -r Select a revision or symbolic name
+//	lock: (optional value) -l Lock the selected revision
+//	unlock: (optional value) -u Unlock the selected revision
+//	printRevision: (optional value) -p Print the revision to stdout
+//	user: -w User for lock operations
+//	force: -f --force Replace a writable working file
+//	quiet: -q --quiet Suppress status output
+//	date: -d Select the most recent revision at or before this date
+//	zone: -z Time zone for dates and keyword substitutions
+//	mode: -k Keyword mode (kv, kvl, k, o, b, or v)
+//	files: ... Working files or RCS archives
+func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force, quiet bool, date, zone, mode string, files ...string) error {
+	opts := checkoutOptions{
+		revision: revision, user: user, force: force, quiet: quiet, print: printRevision != nil,
+		date: date, zone: zone, mode: mode, native: true,
+	}
+	if lock != nil && unlock != nil {
+		return fmt.Errorf("cannot combine -l and -u")
+	}
+	if lock != nil {
+		opts.lock = rcs.WithSetLock
+	}
+	if unlock != nil {
+		opts.lock = rcs.WithClearLock
+	}
+	for _, rev := range []*string{lock, unlock, printRevision} {
+		if rev != nil && *rev != "" {
+			if opts.revision != "" && opts.revision != *rev {
+				return fmt.Errorf("conflicting checkout revisions %q and %q", opts.revision, *rev)
+			}
+			opts.revision = *rev
+		}
+	}
+	return runCheckout(opts, files)
+}
+
+// Co is the internal entry point used by existing callers. It retains raw
+// content and permits replacing a writable file, as before.
 func Co(revision string, lock, unlock bool, user string, quiet bool, checkoutDate, checkoutZone string, files ...string) error {
 	if lock && unlock {
 		return fmt.Errorf("cannot combine -l and -u")
 	}
-	if user == "" {
-		user = currentLoggedInUser()
+	opts := checkoutOptions{
+		revision: revision, user: user, quiet: quiet, force: true,
+		date: checkoutDate, zone: checkoutZone,
 	}
+	if lock {
+		opts.lock = rcs.WithSetLock
+	}
+	if unlock {
+		opts.lock = rcs.WithClearLock
+	}
+	return runCheckout(opts, files)
+}
+
+func runCheckout(opts checkoutOptions, files []string) error {
 	if len(files) == 0 {
 		return fmt.Errorf("no files provided")
 	}
-	for _, file := range files {
-		result, err := coFile(revision, lock, unlock, user, quiet, checkoutDate, checkoutZone, file)
+	if opts.user == "" {
+		opts.user = currentLoggedInUser()
+	}
+	for len(files) > 0 {
+		working, archive, tail, err := checkoutPaths(files)
 		if err != nil {
 			return err
 		}
-		if !quiet {
+		files = tail
+		result, err := checkoutFile(opts, working, archive)
+		if err != nil {
+			return err
+		}
+		if !opts.quiet && !opts.print {
 			fmt.Printf("co %s: rev=%s bytes=%d lock-set=%t lock-cleared=%t rcs-updated=%t\n",
-				filepath.Base(result.File),
-				result.Revision,
-				result.CheckedOutLen,
-				result.LockSet,
-				result.LockCleared,
-				result.FileModified,
-			)
+				filepath.Base(result.File), result.Revision, result.CheckedOutLen,
+				result.LockSet, result.LockCleared, result.FileModified)
 		}
 	}
 	return nil
 }
 
-func coFile(revision string, lock, unlock bool, user string, quiet bool, checkoutDate, checkoutZone string, workingFile string) (COVerdict, error) {
-	rcsFile := workingFile
-	if !strings.HasSuffix(rcsFile, ",v") {
-		rcsFile += ",v"
-	}
-	f, err := os.Open(rcsFile)
-	if err != nil {
-		return COVerdict{}, fmt.Errorf("open %s: %w", rcsFile, err)
-	}
-	defer func() { _ = f.Close() }()
-
-	rcsStat, err := os.Stat(rcsFile)
-	if err != nil {
-		return COVerdict{}, fmt.Errorf("stat %s: %w", rcsFile, err)
-	}
-	rcsMode := rcsStat.Mode()
-
-	parsed, err := rcs.ParseFile(f)
-	if err != nil {
-		return COVerdict{}, fmt.Errorf("parse %s: %w", rcsFile, err)
-	}
-
-	ops := make([]any, 0, 3)
-	if revision != "" {
-		ops = append(ops, rcs.WithRevision(revision))
-	}
-	if checkoutDate != "" {
-		zone, err := rcs.ParseZone(checkoutZone)
-		if err != nil {
-			return COVerdict{}, fmt.Errorf("invalid zone %q: %w", checkoutZone, err)
+func checkoutPaths(files []string) (working, archive string, tail []string, err error) {
+	first := files[0]
+	firstArchive := strings.HasSuffix(first, ",v")
+	if len(files) > 1 && firstArchive != strings.HasSuffix(files[1], ",v") {
+		archive, working := first, files[1]
+		if !firstArchive {
+			archive, working = working, archive
 		}
-		t, err := rcs.ParseDate(checkoutDate, time.Now(), zone)
-		if err != nil {
-			return COVerdict{}, fmt.Errorf("invalid date %q: %w", checkoutDate, err)
+		if strings.TrimSuffix(filepath.Base(archive), ",v") == filepath.Base(working) {
+			return working, archive, files[2:], nil
 		}
-		ops = append(ops, rcs.WithDate(t))
 	}
-	if lock {
-		ops = append(ops, rcs.WithSetLock)
-	} else if unlock {
-		ops = append(ops, rcs.WithClearLock)
+	if firstArchive {
+		return strings.TrimSuffix(filepath.Base(first), ",v"), first, files[1:], nil
 	}
+	archive = filepath.Join(filepath.Dir(first), "RCS", filepath.Base(first)+",v")
+	if _, err := os.Lstat(archive); err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			return "", "", nil, fmt.Errorf("access %s: %w", archive, err)
+		}
+		archive = first + ",v"
+	}
+	return first, archive, files[1:], nil
+}
 
-	verdict, err := parsed.Checkout(user, ops...)
+func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, error) {
+	target, err := filepath.EvalSymlinks(archive)
 	if err != nil {
-		return COVerdict{}, fmt.Errorf("co %s: %w", rcsFile, err)
+		return COVerdict{}, fmt.Errorf("open %s: %w", archive, err)
+	}
+	archiveInfo, err := os.Stat(target)
+	if err != nil {
+		return COVerdict{}, fmt.Errorf("stat %s: %w", archive, err)
+	}
+	if !archiveInfo.Mode().IsRegular() {
+		return COVerdict{}, fmt.Errorf("archive %s is not a regular file", archive)
 	}
 
-	perm := rcsMode.Perm()
-	if isLockedBy(parsed, user, verdict.Revision) {
-		perm |= 0200
+	var workingInfo os.FileInfo
+	if !opts.print {
+		workingInfo, err = checkWorkingFile(working, archiveInfo, opts.force)
+		if err != nil {
+			return COVerdict{}, err
+		}
+	}
+	parsed, original, err := readCheckoutArchive(target, opts.lock != rcs.WithNoLockChange)
+	if err != nil {
+		return COVerdict{}, fmt.Errorf("parse %s: %w", archive, err)
+	}
+	ops, err := opts.checkoutArgs(archive, parsed.Expand)
+	if err != nil {
+		return COVerdict{}, err
+	}
+	// Inspect locks before Checkout mutates its in-memory copy.
+	var otherLocks []*rcs.Lock
+	if opts.lock == rcs.WithSetLock {
+		for _, entry := range parsed.Locks {
+			if entry.User != opts.user {
+				otherLocks = append(otherLocks, entry)
+			}
+		}
+	}
+	verdict, err := parsed.Checkout(opts.user, ops...)
+	if err != nil {
+		return COVerdict{}, fmt.Errorf("co %s: %w", archive, err)
+	}
+	for _, entry := range otherLocks {
+		if entry.Revision == verdict.Revision {
+			return COVerdict{}, fmt.Errorf("revision %s is already locked by %s", entry.Revision, entry.User)
+		}
+	}
+
+	var install func() error
+	if opts.print {
+		install = func() error {
+			_, err := io.WriteString(os.Stdout, verdict.Content)
+			return err
+		}
 	} else {
-		perm &= ^os.FileMode(0222)
-	}
-
-	if err := os.WriteFile(workingFile, []byte(verdict.Content), perm); err != nil {
-		return COVerdict{}, fmt.Errorf("write %s: %w", workingFile, err)
-	}
-	if err := os.Chmod(workingFile, perm); err != nil {
-		return COVerdict{}, fmt.Errorf("chmod %s: %w", workingFile, err)
-	}
-
-	if verdict.FileModified {
-		if err := os.WriteFile(rcsFile, []byte(parsed.String()), rcsMode.Perm()); err != nil {
-			return COVerdict{}, fmt.Errorf("write %s: %w", rcsFile, err)
+		mode := archiveInfo.Mode().Perm() &^ 0222
+		valueOnly := opts.mode == "v" || (opts.mode == "" && parsed.Expand == "v")
+		if !valueOnly && (isLockedBy(parsed, opts.user, verdict.Revision) || (opts.native && !parsed.Strict)) {
+			mode |= 0200
 		}
+		if workingInfo == nil {
+			install = func() error {
+				return installNewWorkingFile(working, verdict.Content, mode)
+			}
+		} else {
+			staged, err := stageContents(working, mode, verdict.Content)
+			if err != nil {
+				return COVerdict{}, fmt.Errorf("stage %s: %w", working, err)
+			}
+			defer func() { _ = removeStagedFile(staged) }()
+			install = func() error {
+				if err := checkUnchanged(working, workingInfo); err != nil {
+					return err
+				}
+				return replaceStagedFile(staged, working)
+			}
+		}
+	}
+	if err := checkUnchanged(target, archiveInfo); err != nil {
+		return COVerdict{}, err
+	}
+	if verdict.FileModified {
+		err = commitCheckout(target, archiveInfo, original, parsed.String(), install)
+	} else {
+		err = install()
+	}
+	if err != nil {
+		return COVerdict{}, fmt.Errorf("write checkout %s: %w", working, err)
 	}
 	return COVerdict{
-		File:          workingFile,
-		RCSFile:       rcsFile,
-		Revision:      verdict.Revision,
-		FileModified:  verdict.FileModified,
-		LockSet:       verdict.LockSet,
-		LockCleared:   verdict.LockCleared,
-		CheckedOutLen: len(verdict.Content),
+		File: working, RCSFile: archive, Revision: verdict.Revision,
+		FileModified: verdict.FileModified, LockSet: verdict.LockSet,
+		LockCleared: verdict.LockCleared, CheckedOutLen: len(verdict.Content),
 	}, nil
+}
+
+func installNewWorkingFile(destination, content string, mode os.FileMode) error {
+	file, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	err = finishFileWrite(file, mode, func(w io.Writer) error {
+		_, err := io.WriteString(w, content)
+		return err
+	})
+	if err != nil {
+		return errors.Join(err, removeStagedFile(destination))
+	}
+	return nil
+}
+
+func checkWorkingFile(working string, archiveInfo os.FileInfo, force bool) (os.FileInfo, error) {
+	info, err := os.Lstat(working)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("stat %s: %w", working, err)
+	}
+	if !info.Mode().IsRegular() || os.SameFile(info, archiveInfo) {
+		return nil, fmt.Errorf("refusing to replace %s: not a separate regular working file", working)
+	}
+	if !force && info.Mode().Perm()&0222 != 0 {
+		return nil, fmt.Errorf("writable %s exists; use -f to replace it", working)
+	}
+	return info, nil
+}
+
+func checkUnchanged(path string, previous os.FileInfo) error {
+	current, err := os.Lstat(path)
+	if err != nil {
+		return fmt.Errorf("recheck %s: %w", path, err)
+	}
+	if !os.SameFile(current, previous) || current.Mode() != previous.Mode() ||
+		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+		return fmt.Errorf("%s changed during checkout", path)
+	}
+	return nil
+}
+
+func readCheckoutArchive(path string, saveOriginal bool) (*rcs.File, []byte, error) {
+	if saveOriginal {
+		content, err := os.ReadFile(path)
+		if err != nil {
+			return nil, nil, err
+		}
+		parsed, err := rcs.ParseFile(bytes.NewReader(content))
+		return parsed, content, err
+	}
+	input, err := os.Open(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	parsed, err := rcs.ParseFile(input)
+	return parsed, nil, errors.Join(err, input.Close())
+}
+
+func (opts checkoutOptions) checkoutArgs(archive, archiveMode string) ([]any, error) {
+	ops := []any{opts.lock}
+	if opts.revision != "" {
+		ops = append(ops, rcs.WithRevision(opts.revision))
+	}
+	zone, err := rcs.ParseZone(opts.zone)
+	if err != nil {
+		return nil, fmt.Errorf("invalid zone %q: %w", opts.zone, err)
+	}
+	if opts.date != "" {
+		date, err := rcs.ParseDate(opts.date, time.Now(), zone)
+		if err != nil {
+			return nil, fmt.Errorf("invalid date %q: %w", opts.date, err)
+		}
+		ops = append(ops, rcs.WithDate(date))
+	}
+	if opts.native {
+		source, err := filepath.Abs(archive)
+		if err != nil {
+			return nil, err
+		}
+		mode := opts.mode
+		if mode == "" {
+			mode = archiveMode
+		}
+		ops = append(ops, rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source))
+		if opts.zone != "" {
+			ops = append(ops, rcs.WithKeywordZone{Location: zone})
+		}
+	}
+	return ops, nil
+}
+
+func stageContents(path string, mode os.FileMode, content string) (string, error) {
+	return stageFile(path, mode, func(w io.Writer) error {
+		_, err := io.WriteString(w, content)
+		return err
+	})
+}
+
+func commitCheckout(archive string, previous os.FileInfo, original []byte, updated string, install func() error) error {
+	mode := previous.Mode().Perm()
+	pending, err := stageContents(archive, mode, updated)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = removeStagedFile(pending) }()
+	backup, err := stageFile(archive, mode, func(w io.Writer) error {
+		_, err := w.Write(original)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	keepBackup := false
+	defer func() {
+		if !keepBackup {
+			_ = removeStagedFile(backup)
+		}
+	}()
+	if err := checkUnchanged(archive, previous); err != nil {
+		return err
+	}
+	if err := replaceStagedFile(pending, archive); err != nil {
+		return err
+	}
+	if err := install(); err != nil {
+		current, readErr := os.ReadFile(archive)
+		if readErr != nil || string(current) != updated {
+			keepBackup = true
+			return errors.Join(err, readErr, fmt.Errorf("archive changed during checkout; original kept at %s", backup))
+		}
+		if restoreErr := replaceStagedFile(backup, archive); restoreErr != nil {
+			keepBackup = true
+			return errors.Join(err, fmt.Errorf("restore archive from %s: %w", backup, restoreErr))
+		}
+		return err
+	}
+	return nil
 }
 
 func isLockedBy(f *rcs.File, user, revision string) bool {

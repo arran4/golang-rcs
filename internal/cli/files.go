@@ -54,17 +54,21 @@ func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (st
 		return "", err
 	}
 	temp := file.Name()
-	writeErr := write(file)
-	if writeErr == nil {
-		writeErr = file.Chmod(mode)
-	}
-	if writeErr == nil {
-		writeErr = file.Sync()
-	}
-	if err := errors.Join(writeErr, file.Close()); err != nil {
+	if err := finishFileWrite(file, mode, write); err != nil {
 		return "", errors.Join(err, removeStagedFile(temp))
 	}
 	return temp, nil
+}
+
+func finishFileWrite(file *os.File, mode os.FileMode, write func(io.Writer) error) error {
+	err := write(file)
+	if err == nil {
+		err = file.Chmod(mode)
+	}
+	if err == nil {
+		err = file.Sync()
+	}
+	return errors.Join(err, file.Close())
 }
 
 func replaceStagedFile(temp, target string) error {

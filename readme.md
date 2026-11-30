@@ -402,23 +402,26 @@ Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
 `rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
 `rcs.WithKeyword("Author")` adds to that selection.
 
-### `gorcs co`
+### `gorcs co` (alias `checkout`)
 
-> **Note:** File modifications are beta.
-
-Checks out a revision from an RCS file and optionally updates lock state.
+Check out a revision and optionally update its lock. A working filename
+searches for its archive in the sibling `RCS` directory before trying the
+same directory. An explicit archive alone checks out its basename in
+the current directory. Supply both arguments to choose the working path.
 
 ```bash
-gorcs co [-q] [-r <REV>] [-l[REV]] [-u[REV]] [-d <DATE>] [-z <ZONE>] [-w <USER>] [file ...]
+gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-r <REV>`: Check out a specific revision.
-- `-l[REV]`: Check out and lock the given revision (or head when omitted).
-- `-u[REV]`: Check out and unlock the given revision (or head when omitted).
-- `-d <DATE>`: Check out the latest revision on the default branch (or trunk) that is on or before the specified date.
-- `-z <ZONE>`: Specify the timezone for the date parsing (e.g., "LT", "UTC", "-0700", "America/New_York"). Defaults to UTC. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for valid zone names.
-- `-w <USER>`: User to apply lock changes for (defaults to current logged in user).
-- `-q`: Quiet mode.
+- `-f`, `--force`: Replace a writable working file.
+- `-r REV`: Select a revision or symbolic name.
+- `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
+- `-p[REV]`: Print the revision to stdout without replacing the working file.
+- `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
+- `-d DATE`: Select the most recent matching revision at or before the date.
+- `-z ZONE`: Set the time zone for date parsing and keyword output.
+- `-w USER`: Apply lock operations as the given user.
+- `-q`: Suppress status output.
 
 ### `gorcs locks`
 
