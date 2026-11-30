@@ -408,6 +408,9 @@ Check out a revision and optionally update its lock. A working filename
 searches for its archive in the sibling `RCS` directory before trying the
 same directory. An explicit archive alone checks out its basename in
 the current directory. Supply both arguments to choose the working path.
+With strict locking, a checkout without `-l` creates a read-only file, even
+when the caller already holds the lock. An existing lock can be released by
+its owner with `-u`.
 
 ```bash
 gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...

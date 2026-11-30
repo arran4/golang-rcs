@@ -182,7 +182,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	}
 	// Inspect locks before Checkout mutates its in-memory copy.
 	var otherLocks []*rcs.Lock
-	if opts.lock == rcs.WithSetLock {
+	if opts.lock == rcs.WithSetLock || (opts.native && opts.lock == rcs.WithClearLock) {
 		for _, entry := range parsed.Locks {
 			if entry.User != opts.user {
 				otherLocks = append(otherLocks, entry)
@@ -208,7 +208,11 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	} else {
 		mode := archiveInfo.Mode().Perm() &^ 0222
 		valueOnly := opts.mode == "v" || (opts.mode == "" && parsed.Expand == "v")
-		if !valueOnly && (isLockedBy(parsed, opts.user, verdict.Revision) || (opts.native && !parsed.Strict)) {
+		writable := isLockedBy(parsed, opts.user, verdict.Revision)
+		if opts.native {
+			writable = !parsed.Strict || opts.lock == rcs.WithSetLock
+		}
+		if !valueOnly && writable {
 			mode |= 0200
 		}
 		if workingInfo == nil {
