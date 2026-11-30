@@ -11,14 +11,18 @@ import (
 )
 
 func editArchiveFile(path string, edit func([]byte) ([]byte, error)) error {
-	info, err := os.Stat(path)
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return fmt.Errorf("resolve %s: %w", path, err)
+	}
+	info, err := os.Stat(target)
 	if err != nil {
 		return fmt.Errorf("stat %s: %w", path, err)
 	}
 	if !info.Mode().IsRegular() {
 		return fmt.Errorf("%s is not a regular archive", path)
 	}
-	original, err := os.ReadFile(path)
+	original, err := os.ReadFile(target)
 	if err != nil {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
@@ -29,7 +33,7 @@ func editArchiveFile(path string, edit func([]byte) ([]byte, error)) error {
 	if bytes.Equal(original, updated) {
 		return nil
 	}
-	if err := replaceArchive(path, updated); err != nil {
+	if err := replaceArchiveFromSnapshot(target, info, updated); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
@@ -62,7 +66,10 @@ func replaceArchive(path string, data []byte) error {
 	if !info.Mode().IsRegular() {
 		return fmt.Errorf("%s is not a regular file", path)
 	}
+	return replaceArchiveFromSnapshot(target, info, data)
+}
 
+func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte) error {
 	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
 		_, err := w.Write(data)
 		return err
@@ -71,7 +78,22 @@ func replaceArchive(path string, data []byte) error {
 		return err
 	}
 	defer func() { _ = removeStagedFile(temp) }()
+	if err := checkUnchanged(target, info); err != nil {
+		return err
+	}
 	return replaceStagedFile(temp, target)
+}
+
+func checkUnchanged(path string, previous os.FileInfo) error {
+	current, err := os.Lstat(path)
+	if err != nil {
+		return fmt.Errorf("recheck %s: %w", path, err)
+	}
+	if !os.SameFile(current, previous) || current.Mode() != previous.Mode() ||
+		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+		return fmt.Errorf("%s changed while preparing the update", path)
+	}
+	return nil
 }
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
