@@ -31,6 +31,7 @@ type checkoutOptions struct {
 	quiet    bool
 	print    bool
 	date     string
+	state    string
 	zone     string
 	mode     string
 	native   bool
@@ -48,14 +49,15 @@ type checkoutOptions struct {
 //	user: -w User for lock operations
 //	force: -f --force Replace a writable working file
 //	quiet: -q --quiet Suppress status output
+//	state: -s Select revisions with this state
 //	date: -d Select the most recent revision at or before this date
 //	zone: -z Time zone for dates and keyword substitutions
 //	mode: -k Keyword mode (kv, kvl, k, o, b, or v)
 //	files: ... Working files or RCS archives
-func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force, quiet bool, date, zone, mode string, files ...string) error {
+func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force, quiet bool, date, zone, mode, state string, files ...string) error {
 	opts := checkoutOptions{
 		revision: revision, user: user, force: force, quiet: quiet, print: printRevision != nil,
-		date: date, zone: zone, mode: mode, native: true,
+		date: date, zone: zone, mode: mode, state: state, native: true,
 	}
 	if lock != nil && unlock != nil {
 		return fmt.Errorf("cannot combine -l and -u")
@@ -170,6 +172,9 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	parsed, original, err := readCheckoutArchive(target, opts.lock != rcs.WithNoLockChange)
 	if err != nil {
 		return COVerdict{}, fmt.Errorf("parse %s: %w", archive, err)
+	}
+	if opts.native && opts.revision == "" {
+		opts.revision = parsed.Branch
 	}
 	ops, err := opts.checkoutArgs(archive, parsed.Expand)
 	if err != nil {
@@ -311,6 +316,9 @@ func (opts checkoutOptions) checkoutArgs(archive, archiveMode string) ([]any, er
 	zone, err := rcs.ParseZone(opts.zone)
 	if err != nil {
 		return nil, fmt.Errorf("invalid zone %q: %w", opts.zone, err)
+	}
+	if opts.state != "" {
+		ops = append(ops, rcs.WithState(opts.state))
 	}
 	if opts.date != "" {
 		date, err := rcs.ParseDate(opts.date, time.Now(), zone)
