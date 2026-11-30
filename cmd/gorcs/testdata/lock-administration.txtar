@@ -1,0 +1,430 @@
+GNU RCS administrative revision locking and strictness.
+-- empty.rcs --
+head	1.3;
+access;
+symbols
+	release:1.2;
+locks; strict;
+comment	@ * @;
+
+
+1.3
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first
+@
+-- tip.work --
+tip
+-- modified.work --
+locally modified
+-- single.rcs --
+head	1.3;
+access;
+symbols
+	release:1.2;
+locks
+	tester:1.1; strict;
+comment	@ * @;
+
+
+1.3
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first
+@
+-- keep.rcs --
+head	1.3;
+access;
+symbols
+	release:1.2;
+locks
+	tester:1.3
+	tester:1.1; strict;
+comment	@ * @;
+
+
+1.3
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first
+@
+-- input.rcs --
+head	1.3;
+access;
+symbols
+	release:1.2;
+locks
+	tester:1.1
+	alice:1.2; strict;
+comment	@ * @;
+
+
+1.3
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first
+@
+-- move.rcs --
+head	1.3;
+access;
+symbols
+	release:1.2;
+locks
+	tester:1.3
+	alice:1.2; strict;
+comment	@ * @;
+
+
+1.3
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first
+@
+-- nonstrict.rcs --
+head	1.3;
+access;
+symbols
+	release:1.2;
+locks
+	tester:1.1;
+comment	@ * @;
+
+
+1.3
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first\n' > work.c
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z work.c
+printf 'second\n' > work.c
+ci -q -l -msecond -wtester -d2026-01-03T03:04:05Z work.c
+printf 'tip\n' > work.c
+ci -q -u -mtip -wtester -d2026-01-04T03:04:05Z work.c
+rcs -q -nrelease:1.2 work.c
+
+printf '%s\n' 'GNU RCS administrative revision locking and strictness.'
+snapshot() {
+    cp work.c,v "$1.rcs"
+    printf '%s\n' "-- $1.rcs --"
+    cat "$1.rcs"
+}
+restore() {
+    cp "$1.rcs" restore,v
+    mv -f restore,v work.c,v
+}
+snapshot empty
+printf '%s\n' '-- tip.work --'
+co -q -p1.3 work.c
+printf '%s\n' '-- modified.work --'
+printf 'locally modified\n'
+
+rcs -q -l1.1 work.c
+snapshot single
+rcs -q -l1.3 work.c
+snapshot keep
+rcs -q -l1.3 work.c
+cmp keep.rcs work.c,v
+
+rcs -q -u1.3 work.c
+cmp single.rcs work.c,v
+
+LOGNAME=alice USER=alice rcs -q -l1.2 work.c
+rcs -q -u1.1 work.c
+rcs -q -l1.1 work.c
+snapshot input
+
+# The historical gorcs lock command moves the first lock held by its caller.
+# Use GNU unlock and lock operations to generate the equivalent archive.
+rcs -q -u1.1 work.c
+rcs -q -l1.3 work.c
+snapshot move
+
+restore input
+if rcs -q -l9.9 work.c 2>/dev/null; then exit 1; fi
+cmp input.rcs work.c,v
+if rcs -q -l1.2 work.c 2>/dev/null; then exit 1; fi
+cmp input.rcs work.c,v
+
+restore single
+rcs -q -U work.c
+snapshot nonstrict
+rcs -q -U work.c
+cmp nonstrict.rcs work.c,v
+rcs -q -L work.c
+cmp single.rcs work.c,v
+rcs -q -L work.c
+cmp single.rcs work.c,v

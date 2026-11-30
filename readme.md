@@ -457,6 +457,11 @@ gorcs locks nonstrict file.txt
 gorcs locks clean file.txt
 ```
 
+`gorcs locks lock` moves your first lock to the requested revision by default.
+Pass `--keep-existing` to retain your other locks, as GNU RCS does.
+The revision must exist, and a lock held by another user stays in place.
+`gorcs locks clean` and its `clear` alias keep the working file.
+
 ### `gorcs init`
 
 > **Note:** File modifications are beta.
