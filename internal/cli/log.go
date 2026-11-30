@@ -23,26 +23,10 @@ func LogMessageChange(revision, message string, files ...string) error {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
-		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
-		}
-
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
-		}
-
-		if err := parsedFile.ChangeLogMessage(revision, message); err != nil {
-			return fmt.Errorf("change log message in %s: %w", rcsFile, err)
-		}
-
-		// Write back the file
-		if err := replaceArchive(rcsFile, []byte(parsedFile.String())); err != nil {
-			return fmt.Errorf("write %s: %w", rcsFile, err)
+		if err := editArchiveFile(rcsFile, func(original []byte) ([]byte, error) {
+			return rcs.EditLogMessage(original, revision, message)
+		}); err != nil {
+			return err
 		}
 	}
 	return nil
