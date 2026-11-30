@@ -2,11 +2,11 @@ package cli
 
 import (
 	"fmt"
-	rcs "github.com/arran4/golang-rcs"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	rcs "github.com/arran4/golang-rcs"
 )
 
 // BranchesDefaultSet is a subcommand `gorcs branches default set` -- Set the default branch
@@ -32,17 +32,10 @@ func BranchesDefaultSet(name string, files ...string) error {
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
-		b, err := os.ReadFile(rcsFile)
-		if err != nil {
-			return fmt.Errorf("read %s: %w", rcsFile, err)
-		}
-		parsed, err := rcs.ParseFile(strings.NewReader(string(b)))
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
-		}
-		parsed.Branch = defaultBranch
-		if err := replaceArchive(rcsFile, []byte(parsed.String())); err != nil {
-			return fmt.Errorf("write %s: %w", rcsFile, err)
+		if err := editArchiveFile(rcsFile, func(original []byte) ([]byte, error) {
+			return rcs.EditDefaultBranch(original, defaultBranch)
+		}); err != nil {
+			return err
 		}
 		fmt.Printf("set default branch for %s to %s\n", filepath.Base(file), defaultBranch)
 	}
@@ -55,7 +48,7 @@ func normalizeDefaultBranch(name string) (string, error) {
 		return "", fmt.Errorf("invalid default branch name: %q", name)
 	}
 	for _, p := range parts {
-		if p == "" {
+		if p == "" || p[0] == '+' || p[0] == '-' {
 			return "", fmt.Errorf("invalid default branch name: %q", name)
 		}
 		if _, err := strconv.Atoi(p); err != nil {

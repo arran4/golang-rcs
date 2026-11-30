@@ -34,6 +34,7 @@ type HeaderLocksParseResult struct {
 
 type archiveSpans struct {
 	access      *accessListSpan
+	branch      *defaultBranchSpan
 	comment     *commentLeaderSpan
 	description *quotedTextSpan
 	locks       *archiveLocksSpan
@@ -179,6 +180,9 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 	if access != nil {
 		access.insert = s.byteOffset
 	}
+	if spans.branch != nil {
+		spans.branch.insert = s.byteOffset
+	}
 	if symbols != nil {
 		symbols.insert = s.byteOffset
 	}
@@ -205,10 +209,15 @@ func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
 			}
 			continue
 		case "branch":
+			start := s.byteOffset
 			if branch, ws, err := ParseOptionalTokenWithSpacing(s, ScanTokenNum, WithPropertyName("branch"), WithConsumed(true), WithLine(true)); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				f.Branch = branch
+				if spans.branch != nil {
+					spans.branch.start = start + len(ws)
+					spans.branch.end = s.byteOffset - 1
+				}
 				if isSpacesOnly(ws) {
 					f.BranchSeparatorSpaces = len(ws)
 				}
