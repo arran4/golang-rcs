@@ -8,5 +8,5 @@ This is a modified test
 File
 -- expected.diff --
 d2 1
-a1 1
+a2 1
 This is a modified test
