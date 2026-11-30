@@ -26,8 +26,12 @@ jobs:
       - if: runner.os == 'Linux'
         run: go test -race -short ./...
       - if: runner.os == 'Linux'
+        env:
+          GOTOOLCHAIN: auto
         run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.10.1 run ./...
       - if: runner.os == 'Linux'
+        env:
+          GOTOOLCHAIN: auto
         run: |
           go generate ./internal/cli
           git diff --exit-code
