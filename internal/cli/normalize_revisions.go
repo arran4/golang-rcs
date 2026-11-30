@@ -24,13 +24,18 @@ func (d DateSorter) Swap(i, j int) {
 	d.dates[j], d.dates[i] = d.dates[i], d.dates[j]
 }
 
-// NormalizeRevisions is a subcommand `gorcs normalize-revisions` -- Normalize revision numbers
+// NormalizeRevisionsCommand is a subcommand `gorcs normalize-revisions` -- Normalize revision numbers
 //
 // Flags:
 //
 //	padCommits: -p --pad-commits pad commits with empty commits
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process
+func NormalizeRevisionsCommand(padCommits, useMmap, globalMmap bool, files ...string) error {
+	return NormalizeRevisions(padCommits, useMmap || globalMmap, files...)
+}
+
 func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 	var err error
 	if files, err = ensureFiles(files); err != nil {

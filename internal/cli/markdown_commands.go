@@ -112,14 +112,19 @@ func rcsFileToMarkdown(f *rcs.File) (string, error) {
 	return sb.String(), nil
 }
 
-// FromMarkdown is a subcommand `gorcs from-markdown` -- Convert Markdown to an RCS archive
+// FromMarkdownCommand is a subcommand `gorcs from-markdown` -- Convert Markdown to an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
+func FromMarkdownCommand(output string, force, useMmap, globalMmap bool, files ...string) error {
+	return FromMarkdown(output, force, useMmap || globalMmap, files...)
+}
+
 func FromMarkdown(output string, force, useMmap bool, files ...string) error {
 	var err error
 	if files, err = ensureFiles(files); err != nil {

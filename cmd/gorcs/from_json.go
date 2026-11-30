@@ -236,7 +236,7 @@ func (c *RootCmd) NewFromJson() *FromJson {
 
 	v.CommandAction = func(c *FromJson) error {
 
-		err := cli.FromJson(c.output, c.force, c.useMmap, c.files...)
+		err := cli.FromJsonCommand(c.output, c.force, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

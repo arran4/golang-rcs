@@ -8,15 +8,20 @@ import (
 	"strings"
 )
 
-// ToJson is a subcommand `gorcs to-json` -- Convert an RCS archive to JSON
+// ToJsonCommand is a subcommand `gorcs to-json` -- Convert an RCS archive to JSON
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
 //	indent: -I --indent Indent JSON output
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
+func ToJsonCommand(output string, force, indent, useMmap, globalMmap bool, files ...string) error {
+	return ToJson(output, force, indent, useMmap || globalMmap, files...)
+}
+
 func ToJson(output string, force, indent, useMmap bool, files ...string) error {
 	var err error
 	if files, err = ensureFiles(files); err != nil {
@@ -74,14 +79,19 @@ func processFileToJson(fn string, output string, force, indent, useMmap bool) er
 	return nil
 }
 
-// FromJson is a subcommand `gorcs from-json` -- Convert JSON to an RCS archive
+// FromJsonCommand is a subcommand `gorcs from-json` -- Convert JSON to an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
+func FromJsonCommand(output string, force, useMmap, globalMmap bool, files ...string) error {
+	return FromJson(output, force, useMmap || globalMmap, files...)
+}
+
 func FromJson(output string, force, useMmap bool, files ...string) error {
 	var err error
 	if files, err = ensureFiles(files); err != nil {
