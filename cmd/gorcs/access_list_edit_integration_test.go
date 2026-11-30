@@ -27,6 +27,7 @@ func TestAccessListEdits(t *testing.T) {
 		args   []string
 		before string
 		after  string
+		source string
 		status int
 	}{
 		{name: "add to empty", args: []string{"add", "-u", "alice", "-u", "bob"}, before: "empty.rcs", after: "input.rcs"},
@@ -34,14 +35,20 @@ func TestAccessListEdits(t *testing.T) {
 		{name: "remove", args: []string{"remove", "-u", "alice"}, before: "input.rcs", after: "remove.rcs"},
 		{name: "clear", args: []string{"remove", "--all"}, before: "input.rcs", after: "clear.rcs"},
 		{name: "append", args: []string{"append", "-from", source}, before: "empty.rcs", after: "input.rcs"},
+		{name: "append an empty list", args: []string{"append", "-from", source}, before: "input.rcs", after: "input.rcs", source: "empty-source.rcs"},
 		{name: "copy", args: []string{"copy", "-from", source}, before: "add.rcs", after: "input.rcs"},
+		{name: "copy an empty list", args: []string{"copy", "-from", source}, before: "input.rcs", after: "clear.rcs", source: "empty-source.rcs"},
 		{name: "invalid name", args: []string{"add", "-u", "invalid;user"}, before: "input.rcs", after: "input.rcs", status: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if err := os.WriteFile(path, fixture[tc.before], 0600); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(source, fixture["input.rcs"], 0600); err != nil {
+			sourceSnapshot := tc.source
+			if sourceSnapshot == "" {
+				sourceSnapshot = "input.rcs"
+			}
+			if err := os.WriteFile(source, fixture[sourceSnapshot], 0600); err != nil {
 				t.Fatal(err)
 			}
 			args := append([]string{"access-list"}, tc.args...)
@@ -56,6 +63,13 @@ func TestAccessListEdits(t *testing.T) {
 			}
 			if diff := cmp.Diff(string(fixture[tc.after]), string(result)); diff != "" {
 				t.Errorf("archive mismatch (-want +got):\n%s", diff)
+			}
+			gotSource, err := os.ReadFile(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(gotSource, fixture[sourceSnapshot]) {
+				t.Error("source archive was modified")
 			}
 		})
 	}
