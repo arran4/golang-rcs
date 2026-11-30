@@ -1,0 +1,103 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+)
+
+// writeFileExclusive writes a new file and removes it if writing fails.
+func writeFileExclusive(path string, data []byte, mode os.FileMode) error {
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	if err != nil {
+		return err
+	}
+	_, writeErr := file.Write(data)
+	if err := errors.Join(writeErr, file.Close()); err != nil {
+		return errors.Join(err, removeStagedFile(path))
+	}
+	return nil
+}
+
+// replaceArchive preserves archive permissions and follows existing symlinks.
+// Keep the original archive in place until its replacement is complete.
+func replaceArchive(path string, data []byte) error {
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return err
+	}
+	info, err := os.Stat(target)
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular file", path)
+	}
+
+	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
+		_, err := w.Write(data)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = removeStagedFile(temp) }()
+	return replaceStagedFile(temp, target)
+}
+
+func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
+	file, err := os.CreateTemp(filepath.Dir(target), ".gorcs-*")
+	if err != nil {
+		return "", err
+	}
+	temp := file.Name()
+	writeErr := write(file)
+	if writeErr == nil {
+		writeErr = file.Chmod(mode)
+	}
+	if writeErr == nil {
+		writeErr = file.Sync()
+	}
+	if err := errors.Join(writeErr, file.Close()); err != nil {
+		return "", errors.Join(err, removeStagedFile(temp))
+	}
+	return temp, nil
+}
+
+func replaceStagedFile(temp, target string) error {
+	err := os.Rename(temp, target)
+	if err == nil || runtime.GOOS != "windows" || !errors.Is(err, os.ErrPermission) {
+		return err
+	}
+
+	// Windows refuses replacement of a destination with the read-only
+	// attribute set. Keep its original mode if the retry fails.
+	info, statErr := os.Lstat(target)
+	if statErr != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0200 != 0 {
+		return err
+	}
+	if writableErr := os.Chmod(target, info.Mode().Perm()|0200); writableErr != nil {
+		return errors.Join(err, writableErr)
+	}
+	if err := os.Rename(temp, target); err != nil {
+		return errors.Join(err, os.Chmod(target, info.Mode().Perm()))
+	}
+	return nil
+}
+
+func removeStagedFile(path string) error {
+	err := os.Remove(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if runtime.GOOS == "windows" && errors.Is(err, os.ErrPermission) {
+		if chmodErr := os.Chmod(path, 0600); chmodErr != nil {
+			return errors.Join(err, chmodErr)
+		}
+		return os.Remove(path)
+	}
+	return err
+}

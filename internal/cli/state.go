@@ -47,7 +47,7 @@ func StateAlter(state string, revision string, files ...string) error {
 		}
 
 		// Write back the file
-		if err := os.WriteFile(rcsFile, []byte(parsedFile.String()), 0644); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsedFile.String())); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 	}
