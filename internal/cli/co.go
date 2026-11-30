@@ -42,9 +42,9 @@ type checkoutOptions struct {
 // Flags:
 //
 //	revision: -r Select a revision or symbolic name
-//	lock: -l (optional value) Lock the selected revision
-//	unlock: -u (optional value) Unlock the selected revision
-//	printRevision: -p (optional value) Print the revision to stdout
+//	lock: (optional value) -l Lock the selected revision
+//	unlock: (optional value) -u Unlock the selected revision
+//	printRevision: (optional value) -p Print the revision to stdout
 //	user: -w User for lock operations
 //	force: -f --force Replace a writable working file
 //	quiet: -q --quiet Suppress status output

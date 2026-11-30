@@ -109,39 +109,30 @@ func (c *Co) Execute(args []string) (err error) {
 
 			case "lock", "l":
 				if !hasValue {
-					if i+1 < len(args) {
-						value = args[i+1]
-						i++
-					} else {
-						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
-					}
+					var bare string = ""
+					c.lock = &bare
+				} else {
+					s := value
+					c.lock = &s
 				}
-				s := value
-				c.lock = &s
 
 			case "unlock", "u":
 				if !hasValue {
-					if i+1 < len(args) {
-						value = args[i+1]
-						i++
-					} else {
-						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
-					}
+					var bare string = ""
+					c.unlock = &bare
+				} else {
+					s := value
+					c.unlock = &s
 				}
-				s := value
-				c.unlock = &s
 
 			case "printRevision", "p":
 				if !hasValue {
-					if i+1 < len(args) {
-						value = args[i+1]
-						i++
-					} else {
-						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
-					}
+					var bare string = ""
+					c.printRevision = &bare
+				} else {
+					s := value
+					c.printRevision = &s
 				}
-				s := value
-				c.printRevision = &s
 
 			case "user", "w":
 				if !hasValue {
@@ -247,74 +238,65 @@ func (c *Co) Execute(args []string) (err error) {
 
 				if char == "l" {
 					found = true
-					// Value flag
 					value := ""
+					hasValue := false
 					if j+1 < len(shorts) {
-						// Value is the rest of the short flag
 						value = shorts[j+1:]
 						if strings.HasPrefix(value, "=") {
 							value = value[1:]
 						}
-						j = len(shorts) // break inner loop
-					} else {
-						// Value is the next arg
-						if i+1 < len(args) {
-							value = args[i+1]
-							i++
-						} else {
-							return c.usageError(cmd.UsageMissingFlagValue, char, nil, "flag -%s requires a value", char)
-						}
+						hasValue = true
+						j = len(shorts)
 					}
-					s := value
-					c.lock = &s
+					if !hasValue {
+						var bare string = ""
+						c.lock = &bare
+					} else {
+						s := value
+						c.lock = &s
+					}
 				}
 
 				if char == "u" {
 					found = true
-					// Value flag
 					value := ""
+					hasValue := false
 					if j+1 < len(shorts) {
-						// Value is the rest of the short flag
 						value = shorts[j+1:]
 						if strings.HasPrefix(value, "=") {
 							value = value[1:]
 						}
-						j = len(shorts) // break inner loop
-					} else {
-						// Value is the next arg
-						if i+1 < len(args) {
-							value = args[i+1]
-							i++
-						} else {
-							return c.usageError(cmd.UsageMissingFlagValue, char, nil, "flag -%s requires a value", char)
-						}
+						hasValue = true
+						j = len(shorts)
 					}
-					s := value
-					c.unlock = &s
+					if !hasValue {
+						var bare string = ""
+						c.unlock = &bare
+					} else {
+						s := value
+						c.unlock = &s
+					}
 				}
 
 				if char == "p" {
 					found = true
-					// Value flag
 					value := ""
+					hasValue := false
 					if j+1 < len(shorts) {
-						// Value is the rest of the short flag
 						value = shorts[j+1:]
 						if strings.HasPrefix(value, "=") {
 							value = value[1:]
 						}
-						j = len(shorts) // break inner loop
-					} else {
-						// Value is the next arg
-						if i+1 < len(args) {
-							value = args[i+1]
-							i++
-						} else {
-							return c.usageError(cmd.UsageMissingFlagValue, char, nil, "flag -%s requires a value", char)
-						}
+						hasValue = true
+						j = len(shorts)
 					}
-					s := value
-					c.printRevision = &s
+					if !hasValue {
+						var bare string = ""
+						c.printRevision = &bare
+					} else {
+						s := value
+						c.printRevision = &s
+					}
 				}
 
 				if char == "w" {
@@ -481,21 +463,6 @@ func (c *RootCmd) NewCo() *Co {
 	set.SetOutput(v.outputStderr())
 
 	set.StringVar(&v.revision, "r", "", "Select a revision or symbolic name")
-
-	set.Func("l", "(optional value) Lock the selected revision", func(s string) error {
-		v.lock = &s
-		return nil
-	})
-
-	set.Func("u", "(optional value) Unlock the selected revision", func(s string) error {
-		v.unlock = &s
-		return nil
-	})
-
-	set.Func("p", "(optional value) Print the revision to stdout", func(s string) error {
-		v.printRevision = &s
-		return nil
-	})
 
 	set.StringVar(&v.user, "w", "", "User for lock operations")
 
