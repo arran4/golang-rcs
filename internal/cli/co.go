@@ -47,16 +47,17 @@ type checkoutOptions struct {
 //	unlock: (optional value) -u Unlock the selected revision
 //	printRevision: (optional value) -p Print the revision to stdout
 //	user: -w User for lock operations
-//	force: -f --force Replace a writable working file
+//	forceRevision: (optional value) -f Replace a writable working file, optionally selecting a revision
+//	force: --force Replace a writable working file
 //	quiet: -q --quiet Suppress status output
 //	state: -s Select revisions with this state
 //	date: -d Select the most recent revision at or before this date
 //	zone: -z Time zone for dates and keyword substitutions
 //	mode: -k Keyword mode (kv, kvl, k, o, b, or v)
 //	files: ... Working files or RCS archives
-func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force, quiet bool, date, zone, mode, state string, files ...string) error {
+func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, forceRevision *string, force, quiet bool, date, zone, mode, state string, files ...string) error {
 	opts := checkoutOptions{
-		revision: revision, user: user, force: force, quiet: quiet, print: printRevision != nil,
+		revision: revision, user: user, force: force || forceRevision != nil, quiet: quiet, print: printRevision != nil,
 		date: date, zone: zone, mode: mode, state: state, native: true,
 	}
 	if lock != nil && unlock != nil {
@@ -68,7 +69,7 @@ func CheckoutCommand(revision string, lock, unlock, printRevision *string, user 
 	if unlock != nil {
 		opts.lock = rcs.WithClearLock
 	}
-	for _, rev := range []*string{lock, unlock, printRevision} {
+	for _, rev := range []*string{lock, unlock, printRevision, forceRevision} {
 		if rev != nil && *rev != "" {
 			if opts.revision != "" && opts.revision != *rev {
 				return fmt.Errorf("conflicting checkout revisions %q and %q", opts.revision, *rev)

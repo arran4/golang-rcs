@@ -45,6 +45,8 @@ first $Revision$
 locally modified
 -- forced.txt --
 second $Revision: 1.2 $
+-- force-revision.txt --
+first $Revision: 1.1 $
 -- printed.txt --
 first $Revision$
 -- generator.sh --
@@ -70,12 +72,25 @@ fi
 cmp original,v input.txt,v
 cp input.txt modified.txt
 co -q -f -rREL input.txt
+cp input.txt forced.txt
+chmod u+w input.txt
+cp modified.txt input.txt
+if co -q -f9.9 input.txt 2> denial.txt; then
+    echo 'native co accepted a missing revision' >&2
+    exit 1
+fi
+cmp modified.txt input.txt
+cmp original,v input.txt,v
+co -q -f1.1 input.txt
+cmp original,v input.txt,v
 co -q -p1.1 -kk input.txt > printed.txt
 printf '%s\n' 'GNU RCS checkout force, refusal and keyword selection.' '-- input.rcs --'
 cat original,v
 printf '%s\n' '-- modified.txt --'
 cat modified.txt
 printf '%s\n' '-- forced.txt --'
+cat forced.txt
+printf '%s\n' '-- force-revision.txt --'
 cat input.txt
 printf '%s\n' '-- printed.txt --'
 cat printed.txt
