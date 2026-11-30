@@ -229,8 +229,8 @@ func (c *Symbols) NewSymbolsSet() *SymbolsSet {
 
 	set.StringVar(&v.name, "name", "", "Symbolic name")
 
-	set.StringVar(&v.revision, "revision", "", "Revision, branch, or symbolic target (defaults to the latest revision on the default branch)")
-	set.StringVar(&v.revision, "r", "", "Revision, branch, or symbolic target (defaults to the latest revision on the default branch)")
+	set.StringVar(&v.revision, "revision", "", "Revision, branch, symbolic target, or $ for the working file revision (defaults to the latest revision on the default branch)")
+	set.StringVar(&v.revision, "r", "", "Revision, branch, symbolic target, or $ for the working file revision (defaults to the latest revision on the default branch)")
 
 	set.BoolVar(&v.replace, "replace", false, "Allow an existing name to move to a different target")
 	set.Usage = v.Usage
