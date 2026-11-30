@@ -271,6 +271,75 @@ text
 a1 1
 Branch second revision
 @
+-- revision.work.base64 --
+JFJldmlzaW9uOiAxLjIgJAo=
+-- revision.symbols --
+symbols
+	WORK:1.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- revision-binary.work.base64 --
+ACRSZXZpc2lvbjoJMS4yICQNCg==
+-- revision-binary.symbols --
+symbols
+	WORK:1.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- id.work.base64 --
+JElkOiBpbnB1dC50eHQsdiAxLjEuMi4xIDIwMjYvMDEvMDQgMDM6MDQ6MDUgdGVzdGVyIEV4cCAk
+-- id.symbols --
+symbols
+	WORK:1.1.2.1
+	SIDE:1.1.2
+	ALT:1.2;
+-- header.work.base64 --
+JFJldmlzaW9uOiAxLjEgJA0KJEhlYWRlcjogL3NvbWUlMjBwYXRoL2lucHV0LnR4dCx2IDEuMS4y
+LjIgMjAyNi8wMS8wNSAwMzowNDowNSB0ZXN0ZXIgRXhwIExvY2tlcjogdGVzdGVyICQNCg==
+-- header.symbols --
+symbols
+	WORK:1.1.2.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- future-keyword.work.base64 --
+JFJldmlzaW9uOiAwOS4wOSAkCg==
+-- future-keyword.symbols --
+symbols
+	WORK:09.09
+	SIDE:1.1.2
+	ALT:1.2;
+-- replace-keyword.work.base64 --
+JFJldmlzaW9uOiAxLjEuMi4xICQK
+-- replace-keyword.symbols --
+symbols
+	SIDE:1.1.2
+	ALT:1.1.2.1;
+-- metadata.work.base64 --
+JE5hbWU6ICAkICRBdXRob3I6IHRlc3RlciAkICREYXRlOiAyMDI2LzAxLzAzIDAzOjA0OjA1ICQg
+JExvY2tlcjogICQgJFN0YXRlOiBFeHAgJCAkUmV2aXNpb246IDEuMiAkICRSZXZpc2lvbiQK
+-- metadata.symbols --
+symbols
+	WORK:1.2
+	SIDE:1.1.2
+	ALT:1.2;
+-- unexpanded.work.base64 --
+JFJldmlzaW9uJAo=
+-- no-colon-space.work.base64 --
+JFJldmlzaW9uOjEuMiQK
+-- branch-keyword.work.base64 --
+JFJldmlzaW9uOiAxLjEgJCAkUmV2aXNpb246IDEuMS4yICQK
+-- truncated-id.work.base64 --
+JElkOiBpbnB1dC50eHQsdiAxLjIgJAo=
+-- unterminated.work.base64 --
+JFJldmlzaW9uOiAxLjIg
+-- malformed-state.work.base64 --
+JFJldmlzaW9uOiAxLjIgJCAkU3RhdGU6IDsgJAo=
+-- empty-keyword.work.base64 --
+JFJldmlzaW9uOiAxLjIgJCAkUmV2aXNpb246ICAkCg==
+-- rcsdir.symbols --
+symbols
+	WORK:1.2
+	SIDE:1.1.2
+	ALT:1.2;
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -371,3 +440,59 @@ fi
 cmp dangling.rcs input.txt,v
 printf '%s\n' '-- dangling.rcs --'
 cat dangling.rcs
+
+record_working_selector() {
+    local name=$1 operation=$2 expected=$3 payload=$4
+    restore
+    printf '%b' "$payload" > revision.txt
+    cp revision.txt working.tmp
+    mv -f working.tmp input.txt
+    printf '%s\n' "-- $name.work.base64 --"
+    base64 revision.txt
+    if rcs -q "$operation" input.txt,v 2>/dev/null; then
+        test "$expected" != reject
+    else
+        test "$expected" = reject
+    fi
+    cmp revision.txt input.txt
+    if [[ $expected == update ]]; then
+        cmp <(outside_symbols input.rcs) <(outside_symbols input.txt,v)
+        printf '%s\n' "-- $name.symbols --"
+        symbols input.txt,v
+    else
+        cmp input.rcs input.txt,v
+    fi
+}
+
+record_working_selector revision '-nWORK:$' update '$Revision: 1.2 $\n'
+record_working_selector revision-binary '-nWORK:$' update '\0$Revision:\t1.2 $\r\n'
+record_working_selector id '-nWORK:$' update '$Id: input.txt,v 1.1.2.1 2026/01/04 03:04:05 tester Exp $'
+record_working_selector header '-nWORK:$' update '$Revision: 1.1 $\r\n$Header: /some%20path/input.txt,v 1.1.2.2 2026/01/05 03:04:05 tester Exp Locker: tester $\r\n'
+record_working_selector future-keyword '-nWORK:$' update '$Revision: 09.09 $\n'
+record_working_selector replace-keyword '-NALT:$' update '$Revision: 1.1.2.1 $\n'
+record_working_selector metadata '-nWORK:$' update '$Name:  $ $Author: tester $ $Date: 2026/01/03 03:04:05 $ $Locker:  $ $State: Exp $ $Revision: 1.2 $ $Revision$\n'
+record_working_selector unexpanded '-nWORK:$' reject '$Revision$\n'
+record_working_selector no-colon-space '-nWORK:$' reject '$Revision:1.2$\n'
+record_working_selector branch-keyword '-nWORK:$' reject '$Revision: 1.1 $ $Revision: 1.1.2 $\n'
+record_working_selector truncated-id '-nWORK:$' reject '$Id: input.txt,v 1.2 $\n'
+record_working_selector unterminated '-nWORK:$' reject '$Revision: 1.2 '
+record_working_selector malformed-state '-nWORK:$' reject '$Revision: 1.2 $ $State: ; $\n'
+record_working_selector empty-keyword '-nWORK:$' noop '$Revision: 1.2 $ $Revision:  $\n'
+
+restore
+mv -f input.txt previous.txt
+if rcs -q '-nWORK:$' input.txt,v 2>/dev/null; then exit 1; fi
+cmp input.rcs input.txt,v
+test ! -e input.txt
+
+mkdir RCS
+mv -f input.txt,v RCS/input.txt,v
+printf '$Revision: 1.2 $\n' > input.txt
+rcs -q '-nWORK:$' RCS/input.txt,v
+cmp <(outside_symbols input.rcs) <(outside_symbols RCS/input.txt,v)
+printf '%s\n' '-- rcsdir.symbols --'
+symbols RCS/input.txt,v
+mv -f RCS/input.txt,v rcsdir-expected,v
+cp input.rcs RCS/input.txt
+rcs -q '-nWORK:$' RCS/input.txt
+cmp rcsdir-expected,v RCS/input.txt
