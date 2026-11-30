@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"strings"
@@ -17,9 +18,10 @@ import (
 // Flags:
 //
 //	revision: --revision --rev Revision to operate on
+//	keepExisting: --keep-existing Keep other revisions locked by this user
 //	files: ... Working files
-func LocksLock(revision string, files ...string) error {
-	return runLocks("lock", revision, files)
+func LocksLock(revision string, keepExisting bool, files ...string) error {
+	return runLocks("lock", revision, keepExisting, files)
 }
 
 // LocksUnlock is a subcommand `gorcs locks unlock` -- Unlock a revision
@@ -30,7 +32,7 @@ func LocksLock(revision string, files ...string) error {
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
 func LocksUnlock(revision string, files ...string) error {
-	return runLocks("unlock", revision, files)
+	return runLocks("unlock", revision, false, files)
 }
 
 // LocksClean is a subcommand `gorcs locks clean` -- Unlock an unmodified working file
@@ -43,7 +45,7 @@ func LocksUnlock(revision string, files ...string) error {
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
 func LocksClean(revision string, files ...string) error {
-	return runLocks("clean", revision, files)
+	return runLocks("clean", revision, false, files)
 }
 
 // LocksStrict is a subcommand `gorcs locks strict` -- Enable strict locking
@@ -54,7 +56,7 @@ func LocksClean(revision string, files ...string) error {
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
 func LocksStrict(revision string, files ...string) error {
-	return runLocks("strict", revision, files)
+	return runLocks("strict", revision, false, files)
 }
 
 // LocksNonstrict is a subcommand `gorcs locks nonstrict` -- Disable strict locking
@@ -65,99 +67,73 @@ func LocksStrict(revision string, files ...string) error {
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
 func LocksNonstrict(revision string, files ...string) error {
-	return runLocks("nonstrict", revision, files)
+	return runLocks("nonstrict", revision, false, files)
 }
 
-func runLocks(subCommand, revision string, files []string) error {
+func runLocks(subCommand, revision string, keepExisting bool, files []string) error {
 	if len(files) == 0 {
 		return fmt.Errorf("no files provided")
 	}
-	return Locks(subCommand, revision, files...)
+	return editLocks(subCommand, revision, keepExisting, files)
 }
 
 func Locks(subCommand, revision string, files ...string) error {
+	return editLocks(subCommand, revision, false, files)
+}
+
+func editLocks(subCommand, revision string, keepExisting bool, files []string) error {
 	for _, file := range files {
-		if err := locksFile(subCommand, revision, file); err != nil {
+		if err := locksFile(subCommand, revision, keepExisting, file); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func locksFile(subCommand, revision string, workingFile string) error {
+func locksFile(subCommand, revision string, keepExisting bool, workingFile string) error {
 	rcsFile := workingFile
 	if !strings.HasSuffix(rcsFile, ",v") {
 		rcsFile += ",v"
 	}
-	b, err := os.ReadFile(rcsFile)
-	if err != nil {
-		return fmt.Errorf("read %s: %w", rcsFile, err)
-	}
-	parsed, err := rcs.ParseFile(strings.NewReader(string(b)))
-	if err != nil {
-		return fmt.Errorf("parse %s: %w", rcsFile, err)
-	}
-
-	changed := false
 	user := currentLoggedInUser()
 
-	switch subCommand {
-	case "lock":
-		if revision == "" {
-			return fmt.Errorf("lock requires revision")
-		}
-		if parsed.SetLock(user, revision) {
-			changed = true
-		}
-	case "unlock":
-		if revision == "" {
-			return fmt.Errorf("unlock requires revision")
-		}
-		if parsed.ClearLock(user, revision) {
-			changed = true
-		}
-	case "strict":
-		if !parsed.Strict {
-			parsed.Strict = true
-			changed = true
-		}
-	case "nonstrict":
-		if parsed.Strict {
-			parsed.Strict = false
-			changed = true
-		}
-	case "clean", "clear":
-		wb, err := os.ReadFile(workingFile)
-		if err != nil {
-			return fmt.Errorf("read working file %s: %w", workingFile, err)
-		}
-
-		targetRev := revision
-		if targetRev == "" {
-			targetRev = parsed.Head
-		}
-
-		verdict, err := parsed.Checkout(user, rcs.WithRevision(targetRev))
-		if err != nil {
-			return fmt.Errorf("checkout for clean check: %w", err)
-		}
-
-		if string(wb) == verdict.Content {
-			if parsed.ClearLock(user, targetRev) {
-				changed = true
-			}
-		} else {
-			return fmt.Errorf("working file %s is modified", workingFile)
-		}
-
-	default:
-		return fmt.Errorf("unknown subcommand: %s", subCommand)
+	if revision == "" && (subCommand == "lock" || subCommand == "unlock") {
+		return fmt.Errorf("%s requires revision", subCommand)
 	}
-
-	if changed {
-		if err := replaceArchive(rcsFile, []byte(parsed.String())); err != nil {
-			return fmt.Errorf("write %s: %w", rcsFile, err)
+	return editArchiveFile(rcsFile, func(archive []byte) ([]byte, error) {
+		switch subCommand {
+		case "lock":
+			return rcs.EditArchiveLocks(archive, rcs.LockRevision{User: user, Revision: revision, KeepExisting: keepExisting})
+		case "unlock":
+			return rcs.EditArchiveLocks(archive, rcs.UnlockRevision{User: user, Revision: revision})
+		case "strict", "nonstrict":
+			return rcs.EditArchiveLocks(archive, rcs.SetStrictLocking(subCommand == "strict"))
+		case "clean", "clear":
+			return unlockUnmodified(archive, user, revision, workingFile)
+		default:
+			return nil, fmt.Errorf("unknown subcommand: %s", subCommand)
 		}
+	})
+}
+
+func unlockUnmodified(archive []byte, user, revision, workingFile string) ([]byte, error) {
+	parsed, err := rcs.ParseFile(bytes.NewReader(archive))
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	working, err := os.ReadFile(workingFile)
+	if err != nil {
+		return nil, fmt.Errorf("read working file %s: %w", workingFile, err)
+	}
+	if revision == "" {
+		revision = parsed.Head
+	}
+	verdict, err := parsed.Checkout(user, rcs.WithRevision(revision))
+	if err != nil {
+		return nil, fmt.Errorf("checkout for clean check: %w", err)
+	}
+	if string(working) != verdict.Content {
+		return nil, fmt.Errorf("working file %s is modified", workingFile)
+	}
+	return rcs.EditArchiveLocks(archive, rcs.UnlockRevision{User: user, Revision: revision})
 }
