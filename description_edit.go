@@ -12,7 +12,7 @@ type descriptionSpan struct {
 // including any leading or trailing whitespace. It leaves the input slice unchanged.
 func EditDescription(archive []byte, description string) ([]byte, error) {
 	var span descriptionSpan
-	file, err := parseFile(bytes.NewReader(archive), nil, &span)
+	file, err := parseFile(bytes.NewReader(archive), archiveSpans{description: &span})
 	if err != nil {
 		return nil, err
 	}

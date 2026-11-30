@@ -225,6 +225,12 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewSymbols() })
+		c.Commands["symbols"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewToJson() })
 		c.Commands["to-json"] = subCmd
 
