@@ -43,6 +43,7 @@ jobs:
           rcs --version
           RCS_ORACLE_REQUIRED=1 go test . -run '^TestGNUOracle' -count=1 -v
           RCS_ORACLE_REQUIRED=1 go test ./cmd/gorcs -run '^TestNormalizeRevisionsNativeHistories$' -count=1 -v
+          go test ./internal/cli -run '^TestMarkdownArchiveHeaders$' -count=1 -v
           python3 - <<'PYTHON'
           from pathlib import Path
           import subprocess

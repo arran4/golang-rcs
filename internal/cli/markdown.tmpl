@@ -12,9 +12,9 @@
 {{range .Symbols}}: `{{.Name}}`: `{{.Revision}}`
 {{end}}{{end}}{{if .Locks}}Locks
 {{range .Locks}}: `{{.User}}`: `{{.Revision}}`
-{{end}}{{end}}{{if .Strict}}Strict
-: true
-{{end}}{{if .Comment}}Comment
+{{end}}{{end}}Strict
+: {{.Strict}}
+{{if .Comment}}Comment
 {{quote .Comment}}{{end}}{{if .Expand}}Expand
 : {{.Expand}}
 {{end}}

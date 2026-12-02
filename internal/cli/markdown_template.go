@@ -9,6 +9,7 @@ import (
 //go:embed markdown.tmpl
 var markdownTmpl string
 
+// Normalize the template's line endings before inserting archive content.
 var markdownTemplate = template.Must(template.New("markdown").Funcs(template.FuncMap{
 	"quote": func(content string) string {
 		var sb strings.Builder
@@ -20,4 +21,4 @@ var markdownTemplate = template.Must(template.New("markdown").Funcs(template.Fun
 		}
 		return sb.String()
 	},
-}).Parse(markdownTmpl))
+}).Parse(strings.ReplaceAll(markdownTmpl, "\r\n", "\n")))
