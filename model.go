@@ -98,13 +98,11 @@ func (h *RevisionHead) StringWithNewLine(nl string) string {
 	}
 
 	writePhrase := func(key string, values PhraseValues) {
-		if len(values) == 0 {
-			return
-		}
 		sb.WriteString(key)
-		sb.WriteString("\t")
 		for i, v := range values {
-			if i > 0 {
+			if i == 0 {
+				sb.WriteByte('\t')
+			} else {
 				sb.WriteString(" ")
 			}
 			sb.WriteString(v.String())
@@ -113,15 +111,20 @@ func (h *RevisionHead) StringWithNewLine(nl string) string {
 		sb.WriteString(nl)
 	}
 
-	writePhrase("owner", h.Owner)
-	writePhrase("group", h.Group)
-	writePhrase("permissions", h.Permissions)
-	writePhrase("hardlinks", h.Hardlinks)
-	writePhrase("deltatype", h.Deltatype)
-	writePhrase("kopt", h.Kopt)
-	writePhrase("mergepoint", h.Mergepoint)
-	writePhrase("filename", h.Filename)
-	writePhrase("username", h.Username)
+	writeKnownPhrase := func(key string, values PhraseValues) {
+		if values != nil {
+			writePhrase(key, values)
+		}
+	}
+	writeKnownPhrase("owner", h.Owner)
+	writeKnownPhrase("group", h.Group)
+	writeKnownPhrase("permissions", h.Permissions)
+	writeKnownPhrase("hardlinks", h.Hardlinks)
+	writeKnownPhrase("deltatype", h.Deltatype)
+	writeKnownPhrase("kopt", h.Kopt)
+	writeKnownPhrase("mergepoint", h.Mergepoint)
+	writeKnownPhrase("filename", h.Filename)
+	writeKnownPhrase("username", h.Username)
 
 	for _, phrase := range h.NewPhrases {
 		writePhrase(phrase.Key.String(), phrase.Value)
@@ -250,6 +253,9 @@ func (f *File) SwitchLineEnding(nl string) {
 		return strings.ReplaceAll(s, oldNL, nl)
 	}
 	replaceSlice := func(strs PhraseValues) PhraseValues {
+		if len(strs) == 0 {
+			return strs
+		}
 		out := make(PhraseValues, len(strs))
 		for i, s := range strs {
 			newS := replace(s.Raw())

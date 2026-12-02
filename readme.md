@@ -343,13 +343,14 @@ stores the phrase values without their original quoting.
 
 Parses one or more RCS files and outputs their contents as a simplified Markdown representation.
 
-Blockquotes hold the comment leader, description, revision logs, and revision
-text. Each source line gets a `> ` prefix. A final empty quote line records a
-final LF. Keep the original quote whitespace and line endings when editing the
-document.
+Blockquotes hold the integrity value, comment leader, description, revision
+logs, and revision text. Each source line gets a `> ` prefix. A final empty
+quote line records a final LF. Keep the original quote whitespace and line
+endings when editing the document.
 
-The Markdown format omits integrity values and CVS revision phrases. It records
-strict locking as either `true` or `false`.
+Revisions with CVS or other extension phrases have a `Phrases` blockquote with
+semicolon-terminated RCS phrases. For example, `hardlinks @file name@;` preserves
+the quoted filename. Strict locking is recorded as either `true` or `false`.
 
 **Usage:**
 
