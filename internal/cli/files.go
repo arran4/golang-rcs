@@ -55,18 +55,26 @@ func writeFileExclusive(path string, data []byte, mode os.FileMode) error {
 // replaceArchive preserves archive permissions and follows existing symlinks.
 // Keep the original archive in place until its replacement is complete.
 func replaceArchive(path string, data []byte) error {
-	target, err := filepath.EvalSymlinks(path)
+	target, info, err := archiveSnapshot(path)
 	if err != nil {
 		return err
+	}
+	return replaceArchiveFromSnapshot(target, info, data)
+}
+
+func archiveSnapshot(path string) (string, os.FileInfo, error) {
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return "", nil, err
 	}
 	info, err := os.Stat(target)
 	if err != nil {
-		return err
+		return "", nil, err
 	}
 	if !info.Mode().IsRegular() {
-		return fmt.Errorf("%s is not a regular file", path)
+		return "", nil, fmt.Errorf("%s is not a regular file", path)
 	}
-	return replaceArchiveFromSnapshot(target, info, data)
+	return target, info, nil
 }
 
 func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte) error {
