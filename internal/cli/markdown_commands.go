@@ -186,6 +186,7 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 	reader := bufio.NewReader(r)
 
 	f := rcs.NewFile()
+	f.Access = true
 	var state = stateStart
 	var subState string // "Access", "Symbols", "Locks", "Comment"
 
@@ -327,14 +328,16 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 			case "Branch":
 				f.Branch = unquote(val)
 			case "Strict":
-				if val == "true" {
+				switch val {
+				case "true":
 					f.Strict = true
+				case "false":
+					f.Strict = false
 				}
 			case "Expand":
 				f.Expand = unquote(val)
 			case "Access":
 				f.AccessUsers = append(f.AccessUsers, unquote(val))
-				f.Access = true
 			case "Symbols":
 				parts := strings.SplitN(val, ":", 2)
 				if len(parts) == 2 {
