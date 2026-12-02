@@ -11,6 +11,7 @@ var markdownTmpl string
 
 // Normalize the template's line endings before inserting archive content.
 var markdownTemplate = template.Must(template.New("markdown").Funcs(template.FuncMap{
+	"phrases": markdownRevisionPhrases,
 	"quote": func(content string) string {
 		var sb strings.Builder
 		// A final empty quote represents the line after a trailing LF.
