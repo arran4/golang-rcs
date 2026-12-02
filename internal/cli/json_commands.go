@@ -1,11 +1,14 @@
 package cli
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+	"unicode/utf8"
 
 	rcs "github.com/arran4/golang-rcs"
 )
@@ -47,15 +50,27 @@ func processFileToJson(stdin io.Reader, stdout io.Writer, fn string, output stri
 	defer func() {
 		_ = f.Close()
 	}()
-	r, err := rcs.ParseFile(f)
+	input, err := io.ReadAll(f)
+	if err != nil {
+		return fmt.Errorf("error reading %s: %w", fn, err)
+	}
+	archive, err := rcs.ParseFile(bytes.NewReader(input))
 	if err != nil {
 		return fmt.Errorf("error parsing %s: %w", fn, err)
 	}
+	var document any = archive
+	if !utf8.Valid(input) {
+		// JSON strings cannot carry arbitrary bytes. Keep the source archive
+		// intact, including any formatting that the parser normalizes.
+		document = struct {
+			Archive []byte `json:"$gorcs_archive_v1"`
+		}{Archive: input}
+	}
 	var b []byte
 	if indent {
-		b, err = json.MarshalIndent(r, "", "  ")
+		b, err = json.MarshalIndent(document, "", "  ")
 	} else {
-		b, err = json.Marshal(r)
+		b, err = json.Marshal(document)
 	}
 	if err != nil {
 		return fmt.Errorf("error serializing %s: %w", fn, err)
@@ -107,13 +122,13 @@ func processFileFromJson(stdin io.Reader, stdout io.Writer, fn string, output st
 	defer func() {
 		_ = f.Close()
 	}()
-	var r rcs.File
-	if err := json.NewDecoder(f).Decode(&r); err != nil {
+	data, err := readArchiveJSON(f)
+	if err != nil {
 		return fmt.Errorf("error parsing %s: %w", fn, err)
 	}
 
 	if output == "-" || (output == "" && fn == "-") {
-		_, err := io.WriteString(stdout, r.String())
+		_, err := stdout.Write(data)
 		return err
 	}
 	if output == "" {
@@ -122,7 +137,40 @@ func processFileFromJson(stdin io.Reader, stdout io.Writer, fn string, output st
 			output += ",v"
 		}
 	}
-	return writeOutput(output, []byte(r.String()), force)
+	return writeOutput(output, data, force)
+}
+
+func readArchiveJSON(input io.Reader) ([]byte, error) {
+	var document struct {
+		rcs.File
+		Archive json.RawMessage `json:"$gorcs_archive_v1"`
+	}
+	decoder := json.NewDecoder(input)
+	if err := decoder.Decode(&document); err != nil {
+		return nil, err
+	}
+	if document.Archive == nil {
+		return []byte(document.File.String()), nil
+	}
+	var trailing json.RawMessage
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		return nil, fmt.Errorf("unexpected data after binary archive JSON")
+	}
+	var encoded string
+	if err := json.Unmarshal(document.Archive, &encoded); err != nil {
+		return nil, fmt.Errorf("binary archive must be a Base64 string: %w", err)
+	}
+	if encoded == "" {
+		return nil, fmt.Errorf("binary archive is empty")
+	}
+	archive, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		return nil, fmt.Errorf("invalid Base64 archive: %w", err)
+	}
+	if _, err := rcs.ParseFile(bytes.NewReader(archive)); err != nil {
+		return nil, fmt.Errorf("invalid RCS archive: %w", err)
+	}
+	return archive, nil
 }
 
 func openJSONInput(stdin io.Reader, filename string, useMmap bool) (io.ReadCloser, error) {
