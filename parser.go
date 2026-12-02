@@ -92,6 +92,9 @@ func parseFile(r io.Reader, spans archiveSpans) (*File, error) {
 		f.RevisionContents = rcs
 		f.EndOfFileNewLineOffset = offset
 	}
+	if err := s.Err(); err != nil {
+		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
+	}
 	if !shouldPreserveParsedSpacing(f) && !shouldPreserveEmptyMasterHeaderSpacing(f) {
 		clearParsedSpacing(f)
 	}
