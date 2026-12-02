@@ -265,7 +265,7 @@ func (f *File) SwitchLineEnding(nl string) {
 				valid := true
 				if len(newS) == 0 {
 					valid = false
-				} else {
+				} else if newS != ":" {
 					for _, r := range newS {
 						if !isIdChar(r) && r != '.' {
 							valid = false
