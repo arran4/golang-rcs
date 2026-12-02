@@ -5,12 +5,38 @@ import (
 	"embed"
 	"errors"
 	"fmt"
-	"github.com/google/go-cmp/cmp"
+	"io"
 	"io/fs"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
+
+	"github.com/google/go-cmp/cmp"
 )
+
+func TestParseFileReportsLateReadFailure(t *testing.T) {
+	t.Parallel()
+	for _, sample := range []struct {
+		name  string
+		input []byte
+	}{
+		{"final LF", testinputv},
+		{"no final LF", testinputv1},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			if _, err := ParseFile(bytes.NewReader(sample.input)); err != nil {
+				t.Fatalf("test archive did not parse at EOF: %v", err)
+			}
+			readErr := errors.New("archive input failed")
+			input := io.MultiReader(bytes.NewReader(sample.input), iotest.ErrReader(readErr))
+			file, err := ParseFile(input)
+			if !errors.Is(err, readErr) || file != nil {
+				t.Fatalf("ParseFile returned archive = %t, error = %v, want %v", file != nil, err, readErr)
+			}
+		})
+	}
+}
 
 var (
 	//go:embed "testdata/testinput.go,v"
