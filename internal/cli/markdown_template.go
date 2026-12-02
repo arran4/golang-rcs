@@ -21,4 +21,5 @@ var markdownTemplate = template.Must(template.New("markdown").Funcs(template.Fun
 		}
 		return sb.String()
 	},
+	"tableCell": escapeMarkdownTableCell,
 }).Parse(strings.ReplaceAll(markdownTmpl, "\r\n", "\n")))
