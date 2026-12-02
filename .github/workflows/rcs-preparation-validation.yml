@@ -50,6 +50,7 @@ jobs:
 
           fixtures = (
               "testdata/txtar/operations/co-checkout-exact-binary.txtar",
+              "diff/testdata/native/eddiff-streams.txtar",
               "testdata/co/checkout-keywords.txtar",
               "cmd/gorcs/testdata/checkin-options.txtar",
               "cmd/gorcs/testdata/checkout-force.txtar",
