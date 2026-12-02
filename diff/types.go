@@ -2,6 +2,7 @@ package diff
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -18,12 +19,23 @@ func (ed EdDiff) String() string {
 	return sb.String()
 }
 
+// ParseEdDiff reads a line-oriented RCS edit script. An added line retains its
+// literal bytes apart from the LF separator.
 func ParseEdDiff(r io.Reader) (EdDiff, error) {
-	scanner := bufio.NewScanner(r)
+	reader := bufio.NewReader(r)
 	var commands []EdDiffCommand
 
-	for scanner.Scan() {
-		line := scanner.Text()
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				return nil, fmt.Errorf("read edit command: %w", err)
+			}
+			if line == "" {
+				return commands, nil
+			}
+		}
+		line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 		if line == "" {
 			continue
 		}
@@ -45,22 +57,24 @@ func ParseEdDiff(r io.Reader) (EdDiff, error) {
 		case 'a':
 			var lines []string
 			for i := 0; i < count; i++ {
-				if !scanner.Scan() {
-					return nil, fmt.Errorf("unexpected EOF reading add lines for command %s", line)
+				payload, err := reader.ReadString('\n')
+				if errors.Is(err, io.EOF) {
+					if payload == "" {
+						err = io.ErrUnexpectedEOF
+					} else {
+						err = nil
+					}
 				}
-				lines = append(lines, scanner.Text())
+				if err != nil {
+					return nil, fmt.Errorf("read add lines for command %s: %w", line, err)
+				}
+				lines = append(lines, strings.TrimSuffix(payload, "\n"))
 			}
 			commands = append(commands, Add{Lines: lines, LineStart: start})
 		default:
 			return nil, fmt.Errorf("unknown command type: %c", cmdType)
 		}
 	}
-
-	if err := scanner.Err(); err != nil {
-		return nil, err
-	}
-
-	return commands, nil
 }
 
 var _ fmt.Stringer = (EdDiff)(nil)
