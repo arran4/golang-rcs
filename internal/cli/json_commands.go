@@ -150,7 +150,7 @@ func readArchiveJSON(input io.Reader) ([]byte, error) {
 		return nil, err
 	}
 	if document.Archive == nil {
-		return []byte(document.File.String()), nil
+		return []byte(document.String()), nil
 	}
 	var trailing json.RawMessage
 	if err := decoder.Decode(&trailing); err != io.EOF {
