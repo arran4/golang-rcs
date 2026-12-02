@@ -2291,3 +2291,21 @@ newfield	value1 @value 2@;
 		t.Errorf("String() mismatch (-got +want):\n%s", diff)
 	}
 }
+
+func TestSwitchLineEndingPreservesPhraseColon(t *testing.T) {
+	t.Parallel()
+	input := bytes.Replace(testinputv, []byte("next\t1.5;\n"), []byte("next\t1.5;\nextra\tleft : right @:@;\n"), 1)
+	file, err := ParseFile(bytes.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.ReplaceAll(string(input), "\n", "\r\n")
+	file.SwitchLineEnding("\r\n")
+	if diff := cmp.Diff(want, file.String()); diff != "" {
+		t.Errorf("line-ending conversion changed a revision phrase (-want +got):\n%s", diff)
+	}
+	file.SwitchLineEnding("\n")
+	if diff := cmp.Diff(string(input), file.String()); diff != "" {
+		t.Errorf("conversion back to LF changed a revision phrase (-want +got):\n%s", diff)
+	}
+}
