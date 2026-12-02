@@ -1,0 +1,66 @@
+-- description.txt --
+Structured JSON keeps the values of known and unknown revision phrases.
+-- tests.txt --
+rcs to json
+rcs to rcs
+-- input.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2024.01.01.00.00.00;	author user;	state Exp;
+branches;
+next	;
+owner	640;
+hardlinks	@two words@ @literal @@ sign@;
+extra	word : @with space@ @@;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@content
+@
+-- expected.json --
+{
+  "EndOfFileNewLineOffset": -1,
+  "Head": "1.1",
+  "Branch": "",
+  "Description": "",
+  "Comment": "# ",
+  "Access": true,
+  "Symbols": [],
+  "AccessUsers": null,
+  "Locks": [],
+  "Strict": true,
+  "Integrity": "",
+  "Expand": "",
+  "NewLine": "\n",
+  "RevisionHeads": [
+    {
+      "Revision": "1.1",
+      "Date": "2024.01.01.00.00.00",
+      "Author": "user",
+      "State": "Exp",
+      "Branches": [],
+      "NextRevision": "",
+      "CommitID": "",
+      "Owner": ["640"],
+      "Hardlinks": ["two words", "literal @ sign"],
+      "NewPhrases": [{"Key": "extra", "Value": ["word", ":", "with space", ""]}]
+    }
+  ],
+  "RevisionContents": [
+    {"Revision": "1.1", "Log": "initial\n", "Text": "content\n"}
+  ]
+}
