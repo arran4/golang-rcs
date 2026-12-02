@@ -477,6 +477,10 @@ markers. A missing working file or an attempt to overwrite a read-only one
 also exits `1`. Archive and staged-write failures exit `2`. The working file
 is replaced only after the result is staged.
 
+Repeated lines can admit several valid alignments. In those cases, the merge
+can choose different conflict boundaries or an exit status different from GNU
+`rcsmerge`.
+
 ### `gorcs clean`
 
 Remove working files that match the selected revision byte for byte after

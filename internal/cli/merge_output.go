@@ -12,12 +12,81 @@ type mergeLabels struct {
 	working, base, incoming string
 }
 
+type mergeHunk struct {
+	baseStart, baseEnd       int
+	changedStart, changedEnd int
+}
+
+func (h mergeHunk) insertion() bool { return h.baseStart == h.baseEnd }
+
+func (h mergeHunk) deletion() bool { return h.changedStart == h.changedEnd }
+
+func (h *mergeHunk) shift(lines int) {
+	h.baseStart += lines
+	h.baseEnd += lines
+	h.changedStart += lines
+	h.changedEnd += lines
+}
+
+func mergeHunks(base, changed []string) []mergeHunk {
+	hunks := linediff.Hunks(base, changed, linediff.Context(0))
+	result := make([]mergeHunk, 0, len(hunks))
+	for i, hunk := range hunks {
+		edit := mergeHunk{hunk.PosX, hunk.EndX, hunk.PosY, hunk.EndY}
+		precedingReplacement := false
+		if len(result) != 0 {
+			previous := &result[len(result)-1]
+			left := edit
+			for left.baseStart > previous.baseEnd &&
+				((left.insertion() && changed[left.changedStart-1] == changed[left.changedEnd-1]) ||
+					(left.deletion() && base[left.baseStart-1] == base[left.baseEnd-1])) {
+				left.shift(-1)
+			}
+			if left.baseStart == previous.baseEnd {
+				previous.baseEnd = left.baseEnd
+				previous.changedEnd = left.changedEnd
+				continue
+			}
+			// Fold the deletion prefix into the earlier insertion when the
+			// identical context between them can serve as either match.
+			gap := edit.baseStart - previous.baseEnd
+			if previous.insertion() && edit.deletion() &&
+				edit.baseEnd-edit.baseStart > gap &&
+				slices.Equal(base[previous.baseEnd:edit.baseStart], base[edit.baseStart:edit.baseStart+gap]) {
+				previous.baseEnd += gap
+				edit.baseStart += gap
+			}
+			precedingReplacement = !previous.insertion() && !previous.deletion()
+		}
+		hasNext := i+1 < len(hunks)
+		limit := len(base)
+		if hasNext {
+			limit = hunks[i+1].PosX
+		}
+		shifted := edit
+		// An insertion or deletion can rotate past an identical following
+		// line without changing either input. Slide it before testing overlap.
+		for shifted.baseEnd < limit &&
+			((shifted.insertion() && changed[shifted.changedStart] == changed[shifted.changedEnd]) ||
+				(shifted.deletion() && base[shifted.baseStart] == base[shifted.baseEnd])) {
+			shifted.shift(1)
+		}
+		// Preserve the left alignment of a deletion after a replacement
+		// unless moving it joins the next change.
+		if edit.insertion() || !precedingReplacement || hasNext && shifted.baseEnd == limit {
+			edit = shifted
+		}
+		result = append(result, edit)
+	}
+	return result
+}
+
 func mergeContents(working, base, incoming string, labels mergeLabels, showBase bool) (string, bool) {
 	baseLines := slices.Collect(strings.Lines(base))
 	workingLines := slices.Collect(strings.Lines(working))
 	incomingLines := slices.Collect(strings.Lines(incoming))
-	local := linediff.Hunks(baseLines, workingLines, linediff.Context(0))
-	remote := linediff.Hunks(baseLines, incomingLines, linediff.Context(0))
+	local := mergeHunks(baseLines, workingLines)
+	remote := mergeHunks(baseLines, incomingLines)
 	var out strings.Builder
 	conflict := false
 	end := 0
@@ -54,24 +123,24 @@ func mergeContents(working, base, incoming string, labels mergeLabels, showBase 
 	return out.String(), conflict
 }
 
-func nextMergeStart(local, remote []linediff.Hunk[string]) int {
-	if len(remote) == 0 || len(local) != 0 && local[0].PosX <= remote[0].PosX {
-		return local[0].PosX
+func nextMergeStart(local, remote []mergeHunk) int {
+	if len(remote) == 0 || len(local) != 0 && local[0].baseStart <= remote[0].baseStart {
+		return local[0].baseStart
 	}
-	return remote[0].PosX
+	return remote[0].baseStart
 }
 
 // A region includes touching changes as well as changes sharing base lines.
-func mergeRegion(local, remote []linediff.Hunk[string], start int) (int, int, int) {
+func mergeRegion(local, remote []mergeHunk, start int) (int, int, int) {
 	l, r, end := 0, 0, start
 	for {
 		before := end
-		for l < len(local) && local[l].PosX <= end {
-			end = max(end, local[l].EndX)
+		for l < len(local) && local[l].baseStart <= end {
+			end = max(end, local[l].baseEnd)
 			l++
 		}
-		for r < len(remote) && remote[r].PosX <= end {
-			end = max(end, remote[r].EndX)
+		for r < len(remote) && remote[r].baseStart <= end {
+			end = max(end, remote[r].baseEnd)
 			r++
 		}
 		if end == before {
@@ -80,12 +149,12 @@ func mergeRegion(local, remote []linediff.Hunk[string], start int) (int, int, in
 	}
 }
 
-func mergeSide(base, changed []string, hunks []linediff.Hunk[string], start, end int) string {
+func mergeSide(base, changed []string, hunks []mergeHunk, start, end int) string {
 	var out strings.Builder
 	for _, hunk := range hunks {
-		appendMergeLines(&out, base[start:hunk.PosX])
-		appendMergeLines(&out, changed[hunk.PosY:hunk.EndY])
-		start = hunk.EndX
+		appendMergeLines(&out, base[start:hunk.baseStart])
+		appendMergeLines(&out, changed[hunk.changedStart:hunk.changedEnd])
+		start = hunk.baseEnd
 	}
 	appendMergeLines(&out, base[start:end])
 	return out.String()

@@ -310,6 +310,299 @@ YmFzZQokUmV2aXNpb24kCg==
 -- keyword-mode.out.base64 --
 cmVtb3RlCiRSZXZpc2lvbiQK
 -- keyword-mode.err.base64 --
+-- repeat-conflict.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 1
+line 2
+line 0
+line 1
+line 2
+line 3
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a3 1
+line 3
+a7 1
+line 0
+d13 1
+@
+-- repeat-conflict.txt.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwps
+aW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSA1Cg==
+-- repeat-conflict-A.status --
+1
+-- repeat-conflict-A.out.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMQps
+aW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCjw8PDw8PDwgaW5wdXQudHh0CmxpbmUg
+NQp8fHx8fHx8IDEuMQpsaW5lIDMKPT09PT09PQpsaW5lIDIKbGluZSAzCj4+Pj4+Pj4gMS4yCg==
+-- repeat-conflict-A.err.base64 --
+-- repeat-conflict-E.status --
+1
+-- repeat-conflict-E.out.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMQps
+aW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCjw8PDw8PDwgaW5wdXQudHh0CmxpbmUg
+NQo9PT09PT09CmxpbmUgMgpsaW5lIDMKPj4+Pj4+PiAxLjIK
+-- repeat-conflict-E.err.base64 --
+-- repeat-conflict-write.working.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMQps
+aW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCjw8PDw8PDwgaW5wdXQudHh0CmxpbmUg
+NQp8fHx8fHx8IDEuMQpsaW5lIDMKPT09PT09PQpsaW5lIDIKbGluZSAzCj4+Pj4+Pj4gMS4yCg==
+-- repeat-conflict-write.status --
+1
+-- repeat-conflict-write.out.base64 --
+-- repeat-conflict-write.err.base64 --
+-- repeat-clean.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 1
+line 0
+line 1
+line 3
+line 0
+line 1
+line 2
+line 3
+line 0
+line 0
+line 1
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a2 2
+line 2
+line 3
+a4 1
+line 2
+d10 1
+@
+-- repeat-clean.txt.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwps
+aW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAwCmxpbmUgMQpsaW5lIDMK
+-- repeat-clean-A.status --
+0
+-- repeat-clean-A.out.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDAKbGluZSAxCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAzCg==
+-- repeat-clean-A.err.base64 --
+-- repeat-clean-E.status --
+0
+-- repeat-clean-E.out.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDAKbGluZSAxCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAzCg==
+-- repeat-clean-E.err.base64 --
+-- repeat-replacement.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+line 1
+line 0
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d2 1
+a2 1
+line 1
+d9 1
+@
+-- repeat-replacement.txt.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMwps
+aW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAwCmxp
+bmUgMwo=
+-- repeat-replacement-A.status --
+0
+-- repeat-replacement-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMwps
+aW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxp
+bmUgMApsaW5lIDMK
+-- repeat-replacement-A.err.base64 --
+-- repeat-replacement-E.status --
+0
+-- repeat-replacement-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMwps
+aW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxp
+bmUgMApsaW5lIDMK
+-- repeat-replacement-E.err.base64 --
+-- repeat-run.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a14 2
+line 3
+line 3
+@
+-- repeat-run.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- repeat-run.status --
+0
+-- repeat-run.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- repeat-run.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -424,3 +717,55 @@ cat keyword.rcs
 printf '%s\n' '-- keyword.txt.base64 --'
 base64 keyword.txt
 record keyword-mode keyword.rcs keyword.txt no -q -p1.1 -kk
+
+repeat_base=(0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3)
+repeat_conflict_local=(0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 5)
+repeat_conflict_incoming=(0 1 2 0 1 2 3 1 2 3 0 1 2 2 3)
+repeat_clean_local=(0 1 2 3 0 1 2 3 0 1 1 2 0 1 3)
+repeat_clean_incoming=(0 1 0 1 3 0 1 2 3 0 0 1 2 3)
+repeat_replacement_local=(0 1 2 3 0 1 3 3 0 1 2 3 0 1 2 0 3)
+repeat_replacement_incoming=(0 0 2 3 0 1 2 3 1 0 1 2 3 0 1 2 3)
+
+repeat_archive() {
+    local archive=$1
+    shift
+    rm -f input.txt input.txt,v
+    printf 'line %s\n' "${repeat_base[@]}" > input.txt
+    ci -q -i -l -mbase -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+    printf 'line %s\n' "$@" > input.txt
+    ci -q -u -mremote -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+    cp input.txt,v "$archive"
+    printf '%s\n' "-- $archive --"
+    cat "$archive"
+}
+
+repeat_archive repeat-conflict.rcs "${repeat_conflict_incoming[@]}"
+printf 'line %s\n' "${repeat_conflict_local[@]}" > repeat-conflict.txt
+printf '%s\n' '-- repeat-conflict.txt.base64 --'
+base64 repeat-conflict.txt
+record repeat-conflict-A repeat-conflict.rcs repeat-conflict.txt no -q -A -p1.1
+record repeat-conflict-E repeat-conflict.rcs repeat-conflict.txt no -q -E -p1.1
+record repeat-conflict-write repeat-conflict.rcs repeat-conflict.txt yes -q -A -r1.1 -r1.2
+
+repeat_archive repeat-clean.rcs "${repeat_clean_incoming[@]}"
+printf 'line %s\n' "${repeat_clean_local[@]}" > repeat-clean.txt
+printf '%s\n' '-- repeat-clean.txt.base64 --'
+base64 repeat-clean.txt
+record repeat-clean-A repeat-clean.rcs repeat-clean.txt no -q -A -p1.1
+record repeat-clean-E repeat-clean.rcs repeat-clean.txt no -q -E -p1.1
+
+repeat_archive repeat-replacement.rcs "${repeat_replacement_incoming[@]}"
+printf 'line %s\n' "${repeat_replacement_local[@]}" > repeat-replacement.txt
+printf '%s\n' '-- repeat-replacement.txt.base64 --'
+base64 repeat-replacement.txt
+record repeat-replacement-A repeat-replacement.rcs repeat-replacement.txt no -q -A -p1.1
+record repeat-replacement-E repeat-replacement.rcs repeat-replacement.txt no -q -E -p1.1
+
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+repeat_run_local=(0 0 0 0 1 1 3 1 2 2 3 3 3 3 3)
+repeat_run_incoming=(0 0 0 0 1 1 1 1 2 2 2 2 3 3)
+repeat_archive repeat-run.rcs "${repeat_run_incoming[@]}"
+printf 'line %s\n' "${repeat_run_local[@]}" > repeat-run.txt
+printf '%s\n' '-- repeat-run.txt.base64 --'
+base64 repeat-run.txt
+record repeat-run repeat-run.rcs repeat-run.txt no -q -A -p1.1

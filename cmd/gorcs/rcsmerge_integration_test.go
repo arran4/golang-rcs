@@ -70,6 +70,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "rcsdir", working: "clean.txt", archive: "rcsdir", args: []string{"-q", "-pBASE"}},
 		{name: "default-branch", working: "clean.txt", archive: "branch.rcs", args: []string{"-q", "-pBASE"}},
 		{name: "keyword-mode", working: "keyword.txt", archive: "keyword.rcs", args: []string{"-q", "-p1.1", "-kk"}},
+		{name: "repeat-conflict-A", working: "repeat-conflict.txt", archive: "repeat-conflict.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "repeat-conflict-E", working: "repeat-conflict.txt", archive: "repeat-conflict.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "repeat-conflict-write", working: "repeat-conflict.txt", archive: "repeat-conflict.rcs", args: []string{"-q", "-A", "-r1.1", "-r1.2"}, write: true},
+		{name: "repeat-clean-A", working: "repeat-clean.txt", archive: "repeat-clean.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "repeat-clean-E", working: "repeat-clean.txt", archive: "repeat-clean.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "repeat-replacement-A", working: "repeat-replacement.txt", archive: "repeat-replacement.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "repeat-replacement-E", working: "repeat-replacement.txt", archive: "repeat-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "repeat-run", working: "repeat-run.txt", archive: "repeat-run.rcs", args: []string{"-q", "-A", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -82,8 +90,10 @@ func TestMergeCommand(t *testing.T) {
 				if err := os.Mkdir(filepath.Dir(archive), 0700); err != nil {
 					t.Fatal(err)
 				}
-			case "branch.rcs", "keyword.rcs":
-				archiveFixture = tc.archive
+			default:
+				if strings.HasSuffix(tc.archive, ".rcs") {
+					archiveFixture = tc.archive
+				}
 			}
 			var originalArchive, originalWorking []byte
 			if tc.archive != "missing" {
