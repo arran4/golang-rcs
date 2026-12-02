@@ -380,6 +380,9 @@ Bytes before that separator in a quote belong to the archived field.
 Import restores an empty access list when the document lists no users. Older
 documents without a `Strict` field import with strict locking.
 
+In revision tables, escape a literal pipe with a backslash, as in
+`Exp\|Review`.
+
 **Usage:**
 
 ```shell

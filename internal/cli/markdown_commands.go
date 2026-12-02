@@ -393,14 +393,12 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 		}
 
 		if state == stateRevisions && strings.HasPrefix(trimmed, "|") {
-			parts := strings.Split(trimmed, "|")
-			if len(parts) < 8 {
+			cols := splitMarkdownTableRow(trimmed)
+			if len(cols) < 8 {
 				continue
 			}
-
-			cols := make([]string, 0, len(parts))
-			for _, p := range parts {
-				cols = append(cols, strings.TrimSpace(p))
+			if len(cols) > 9 || (len(cols) == 9 && cols[8] != "") {
+				return nil, errors.New("too many revision table columns")
 			}
 
 			// Clean column 1: `[`1.2`](#1.2)` or `1.2` or `[1.2](#1.2)`
