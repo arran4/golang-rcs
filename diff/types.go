@@ -65,58 +65,6 @@ func ParseEdDiff(r io.Reader) (EdDiff, error) {
 
 var _ fmt.Stringer = (EdDiff)(nil)
 
-func (ed EdDiff) Apply(onto LineReader, into LineWriter) error {
-	adds := make(map[int][]Add)
-	dels := make(map[int]Delete)
-
-	for _, cmd := range ed {
-		switch c := cmd.(type) {
-		case Add:
-			adds[c.LineStart] = append(adds[c.LineStart], c)
-		case Delete:
-			dels[c.StartLine()] = c
-		}
-	}
-
-	linesRead := 0
-	for {
-		// 1. Process Adds (insertions after current line)
-		if cmds, ok := adds[linesRead]; ok {
-			for _, cmd := range cmds {
-				if _, err := cmd.Apply(onto, into); err != nil {
-					return err
-				}
-			}
-			delete(adds, linesRead)
-		}
-
-		// 2. Process Deletes (starting at next line)
-		if cmd, ok := dels[linesRead+1]; ok {
-			n, err := cmd.Apply(onto, into)
-			if err != nil {
-				return err
-			}
-			linesRead += n
-			continue
-		}
-
-		// 3. Read/Write one line
-		line, err := onto.ReadLine()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return err
-		}
-		if err := into.WriteLine(line); err != nil {
-			return err
-		}
-		linesRead++
-	}
-
-	return nil
-}
-
 type EdDiffCommand interface {
 	fmt.Stringer
 	StartLine() int
