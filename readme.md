@@ -286,7 +286,8 @@ gorcs to-json [-o output_file] [-f] [file1,v ...]
 
 - **Output:** By default, creates a `.json` file for each input file (e.g., `file.v` -> `file.v.json`).
 - `-o`: Specify output file (only valid with a single input file).
-- `-f`: Force overwrite if output file exists.
+- `-f`: Allow replacing an existing output. The command checks whether the
+  destination changed or appeared while conversion was in progress.
 - `-` as input file reads from stdin (outputs to stdout unless `-o` is used).
 
 Example:
@@ -311,7 +312,8 @@ gorcs from-json [-o output_file] [-f] [file1.json ...]
 
 - **Output:** By default, removes the `.json` extension (e.g., `file.v.json` -> `file.v`).
 - `-o`: Specify output file (only valid with a single input file).
-- `-f`: Force overwrite if output file exists.
+- `-f`: Allow replacing an existing output. The command checks whether the
+  destination changed or appeared while conversion was in progress.
 - `-` as input file reads from stdin (outputs to stdout unless `-o` is used).
 
 Example:

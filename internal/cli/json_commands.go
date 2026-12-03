@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -43,15 +44,22 @@ func runToJSON(stdin io.Reader, stdout io.Writer, output string, force, indent, 
 }
 
 func processFileToJson(stdin io.Reader, stdout io.Writer, fn string, output string, force, indent, useMmap bool) error {
+	if output == "" {
+		output = "-"
+		if fn != "-" {
+			output = fn + ".json"
+		}
+	}
+	write, err := prepareConversionOutput(output, stdout, force)
+	if err != nil {
+		return err
+	}
 	f, err := openJSONInput(stdin, fn, useMmap)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
-	defer func() {
-		_ = f.Close()
-	}()
 	input, err := io.ReadAll(f)
-	if err != nil {
+	if err := errors.Join(err, f.Close()); err != nil {
 		return fmt.Errorf("error reading %s: %w", fn, err)
 	}
 	archive, err := rcs.ParseFile(bytes.NewReader(input))
@@ -76,14 +84,7 @@ func processFileToJson(stdin io.Reader, stdout io.Writer, fn string, output stri
 		return fmt.Errorf("error serializing %s: %w", fn, err)
 	}
 
-	if output == "-" || (output == "" && fn == "-") {
-		_, err := stdout.Write(b)
-		return err
-	}
-	if output == "" {
-		output = fn + ".json"
-	}
-	return writeOutput(output, b, force)
+	return write(b)
 }
 
 // FromJson is a subcommand `gorcs from-json` -- Convert JSON to an RCS archive
@@ -115,29 +116,29 @@ func runFromJSON(stdin io.Reader, stdout io.Writer, output string, force, useMma
 }
 
 func processFileFromJson(stdin io.Reader, stdout io.Writer, fn string, output string, force, useMmap bool) error {
+	if output == "" {
+		output = "-"
+		if fn != "-" {
+			output = strings.TrimSuffix(fn, ".json")
+			if !strings.HasSuffix(output, ",v") {
+				output += ",v"
+			}
+		}
+	}
+	write, err := prepareConversionOutput(output, stdout, force)
+	if err != nil {
+		return err
+	}
 	f, err := openJSONInput(stdin, fn, useMmap)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
-	defer func() {
-		_ = f.Close()
-	}()
 	data, err := readArchiveJSON(f)
-	if err != nil {
+	if err := errors.Join(err, f.Close()); err != nil {
 		return fmt.Errorf("error parsing %s: %w", fn, err)
 	}
 
-	if output == "-" || (output == "" && fn == "-") {
-		_, err := stdout.Write(data)
-		return err
-	}
-	if output == "" {
-		output = strings.TrimSuffix(fn, ".json")
-		if !strings.HasSuffix(output, ",v") {
-			output += ",v"
-		}
-	}
-	return writeOutput(output, data, force)
+	return write(data)
 }
 
 func readArchiveJSON(input io.Reader) ([]byte, error) {
