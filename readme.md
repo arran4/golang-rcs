@@ -563,9 +563,10 @@ anchor a deletion after a replacement. A deletion can join an earlier deletion
 across repeated context while preserving the intervening lines. A two-line
 deletion spanning different runs can also separate into edits on either side
 of the repeated context. An insertion split from a replacement can stay at the
-start of the next run. Matching insertions can reveal separate replacements
-around repeated context. Some conflict boundaries and exit statuses still
-differ from GNU `rcsmerge`.
+start of the next run or join a nearby deletion when it duplicates the
+intervening line. Matching insertions can reveal separate replacements around
+repeated context. Some conflict boundaries and exit statuses still differ from
+GNU `rcsmerge`.
 
 ### `gorcs clean`
 

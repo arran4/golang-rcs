@@ -96,6 +96,16 @@ func mergeHunks(base, changed []string) []mergeHunk {
 					edit.changedStart = edit.changedEnd
 				}
 			}
+			if previous.baseEnd-previous.baseStart == 1 &&
+				previous.changedEnd-previous.changedStart == 1 &&
+				edit.deletion() && edit.baseEnd-edit.baseStart == 1 &&
+				edit.baseStart-previous.baseEnd == 1 &&
+				changed[previous.changedStart] == base[previous.baseEnd] {
+				// The earlier inserted line can match the intervening
+				// context. Assign the extra copy to the later deletion.
+				previous.changedEnd--
+				edit.changedStart--
+			}
 			if edit.deletion() && !previous.insertion() && !previous.deletion() {
 				anchor := unchangedRunStart(base, edit.baseStart, previous.baseEnd)
 				added := changed[previous.changedEnd-1]
@@ -194,13 +204,15 @@ func foldRepeatedDeletionPrefix(base, changed []string, previous, edit *mergeHun
 // foldDeletionBetweenEdits lets the two lines of a grouped deletion join
 // the edits on either side when repeated context supports both moves.
 func foldDeletionBetweenEdits(base, changed []string, previous, edit *mergeHunk, following []linediff.Hunk[string]) {
-	if !previous.insertion() || previous.changedEnd-previous.changedStart != 1 ||
-		!edit.deletion() || edit.baseEnd-edit.baseStart != 2 || len(following) == 0 {
+	priorInsertion := previous.insertion() && previous.changedEnd-previous.changedStart == 1
+	priorDeletion := previous.deletion() && previous.baseEnd-previous.baseStart == 2 &&
+		base[previous.baseStart] == base[previous.baseStart+1]
+	if !priorInsertion && !priorDeletion || !edit.deletion() || edit.baseEnd-edit.baseStart != 2 || len(following) == 0 {
 		return
 	}
 	prefix, suffix := base[edit.baseStart], base[edit.baseStart+1]
 	next := following[0]
-	if prefix == suffix ||
+	if prefix == suffix || priorDeletion && base[previous.baseStart] == prefix ||
 		slices.ContainsFunc(base[previous.baseEnd:edit.baseStart], func(line string) bool { return line != prefix }) ||
 		slices.ContainsFunc(base[edit.baseStart+1:next.PosX], func(line string) bool { return line != suffix }) {
 		return
@@ -222,7 +234,7 @@ func foldDeletionBetweenEdits(base, changed []string, previous, edit *mergeHunk,
 	} else {
 		// The final deletion begins another run and leaves a copy there.
 		// The earlier insertion copies a line from before the first run.
-		if len(following) != 1 || next.PosY != next.EndY || next.EndX-next.PosX != 1 ||
+		if !priorInsertion || len(following) != 1 || next.PosY != next.EndY || next.EndX-next.PosX != 1 ||
 			next.EndX == len(base) || base[next.PosX] == suffix || base[next.PosX] != base[next.EndX] {
 			return
 		}

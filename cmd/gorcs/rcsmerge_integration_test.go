@@ -133,6 +133,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "between-edits-clean-write", working: "between-edits-clean.txt", archive: "between-edits-clean.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "between-edits-new-line-E", working: "between-edits-new-line.txt", archive: "between-edits-new-line.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "between-edits-following-copy-A", working: "between-edits-following-copy.txt", archive: "between-edits-following-copy.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "edit-boundary-repeat-A", working: "edit-boundary-repeat.txt", archive: "edit-boundary-repeat.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "edit-boundary-repeat-E", working: "edit-boundary-repeat.txt", archive: "edit-boundary-repeat.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "edit-boundary-repeat-write", working: "edit-boundary-repeat.txt", archive: "edit-boundary-repeat.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "edit-boundary-delete-A", working: "edit-boundary-delete.txt", archive: "edit-boundary-delete.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "edit-boundary-delete-E", working: "edit-boundary-delete.txt", archive: "edit-boundary-delete.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "edit-boundary-delete-write", working: "edit-boundary-delete.txt", archive: "edit-boundary-delete.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "edit-boundary-distinct-E", working: "edit-boundary-distinct.txt", archive: "edit-boundary-distinct.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "edit-boundary-different-insertion-E", working: "edit-boundary-different-insertion.txt", archive: "edit-boundary-different-insertion.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
