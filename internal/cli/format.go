@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -116,6 +117,7 @@ type formatOutput struct {
 	path   string
 	target string
 	before os.FileInfo
+	digest *[sha256.Size]byte
 }
 
 func prepareFormatOutput(path string) (formatOutput, error) {
@@ -125,7 +127,21 @@ func prepareFormatOutput(path string) (formatOutput, error) {
 		return formatOutput{}, err
 	}
 	target, before, err := archiveSnapshot(path)
-	return formatOutput{path: path, target: target, before: before}, err
+	if err != nil {
+		return formatOutput{}, err
+	}
+	output := formatOutput{path: path, target: target, before: before}
+	digest, err := readFileDigest(target, before)
+	var openErr *os.PathError
+	if errors.As(err, &openErr) && openErr.Op == "open" && errors.Is(err, os.ErrPermission) {
+		// Directory permissions may allow replacement of a write-only file.
+		return output, nil
+	}
+	if err != nil {
+		return formatOutput{}, err
+	}
+	output.digest = &digest
+	return output, nil
 }
 
 func (output formatOutput) write(data []byte) error {
@@ -136,6 +152,10 @@ func (output formatOutput) write(data []byte) error {
 		}
 		return err
 	}
+	return stageArchiveReplacement(output.target, output.before.Mode().Perm(), data, output.recheck)
+}
+
+func (output formatOutput) recheck() error {
 	target, err := filepath.EvalSymlinks(output.path)
 	if err != nil {
 		return err
@@ -143,7 +163,17 @@ func (output formatOutput) write(data []byte) error {
 	if target != output.target {
 		return fmt.Errorf("output target changed while preparing the update")
 	}
-	return replaceArchiveFromSnapshot(target, output.before, data)
+	if output.digest == nil {
+		return checkUnchanged(target, output.before)
+	}
+	current, err := readFileDigest(target, output.before)
+	if err != nil {
+		return err
+	}
+	if current != *output.digest {
+		return fmt.Errorf("%s changed while preparing the update", output.path)
+	}
+	return nil
 }
 
 func processReader(r io.Reader, keepTruncatedYears bool) (string, error) {
