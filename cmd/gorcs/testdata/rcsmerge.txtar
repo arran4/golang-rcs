@@ -902,6 +902,161 @@ aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwo=
 bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
 aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwo=
 -- trailing-deletions-E.err.base64 --
+-- split-replacement.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 3
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d5 1
+a8 2
+line 1
+line 2
+d12 1
+@
+-- split-replacement.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- split-replacement-A.status --
+0
+-- split-replacement-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- split-replacement-A.err.base64 --
+-- split-replacement-E.status --
+0
+-- split-replacement-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- split-replacement-E.err.base64 --
+-- split-replacement-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- split-replacement-write.status --
+0
+-- split-replacement-write.out.base64 --
+-- split-replacement-write.err.base64 --
+-- unequal-insertions.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 0
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d6 1
+a8 2
+line 1
+line 2
+@
+-- unequal-insertions.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAxCmxpbmUgMwps
+aW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxp
+bmUgMQpsaW5lIDIKbGluZSAzCg==
+-- unequal-insertions-A.status --
+1
+-- unequal-insertions-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAxCjw8PDw8PDwg
+aW5wdXQudHh0CmxpbmUgMwp8fHx8fHx8IDEuMQpsaW5lIDEKPT09PT09PQpsaW5lIDAKbGluZSAx
+Cj4+Pj4+Pj4gMS4yCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxp
+bmUgMQpsaW5lIDIKbGluZSAzCg==
+-- unequal-insertions-A.err.base64 --
+-- unequal-insertions-E.status --
+1
+-- unequal-insertions-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAxCjw8PDw8PDwg
+aW5wdXQudHh0CmxpbmUgMwo9PT09PT09CmxpbmUgMApsaW5lIDEKPj4+Pj4+PiAxLjIKbGluZSAx
+CmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- unequal-insertions-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1101,3 +1256,22 @@ printf '%s\n' '-- trailing-deletions.txt.base64 --'
 base64 trailing-deletions.txt
 record trailing-deletions-A trailing-deletions.rcs trailing-deletions.txt no -q -A -p1.1
 record trailing-deletions-E trailing-deletions.rcs trailing-deletions.txt no -q -E -p1.1
+
+split_replacement_local=(0 0 0 0 1 1 1 2 2 2 2 3 3 3 3)
+split_replacement_incoming=(0 0 0 0 3 1 1 1 2 2 2 3 3 3 3 3)
+repeat_archive split-replacement.rcs "${split_replacement_incoming[@]}"
+printf 'line %s\n' "${split_replacement_local[@]}" > split-replacement.txt
+printf '%s\n' '-- split-replacement.txt.base64 --'
+base64 split-replacement.txt
+record split-replacement-A split-replacement.rcs split-replacement.txt no -q -A -p1.1
+record split-replacement-E split-replacement.rcs split-replacement.txt no -q -E -p1.1
+record split-replacement-write split-replacement.rcs split-replacement.txt yes -q -E -r1.1 -r1.2
+
+unequal_insertions_local=(0 0 1 0 0 3 1 3 1 1 2 2 2 2 3 3 1 2 3)
+unequal_insertions_incoming=(0 0 0 0 1 0 1 1 2 2 2 3 3 3 3)
+repeat_archive unequal-insertions.rcs "${unequal_insertions_incoming[@]}"
+printf 'line %s\n' "${unequal_insertions_local[@]}" > unequal-insertions.txt
+printf '%s\n' '-- unequal-insertions.txt.base64 --'
+base64 unequal-insertions.txt
+record unequal-insertions-A unequal-insertions.rcs unequal-insertions.txt no -q -A -p1.1
+record unequal-insertions-E unequal-insertions.rcs unequal-insertions.txt no -q -E -p1.1

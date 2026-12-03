@@ -555,10 +555,10 @@ also exits `1`. Archive and staged-write failures exit `2`. The working file
 is replaced only after the result is staged.
 
 Repeated lines can admit several valid alignments. A deletion may align with a
-later identical line and overlap an edit on that line. Equal deletions within
-a repeated run can count as a shared edit when a different line follows the run.
-The merge can choose different conflict boundaries or an exit status different
-from GNU `rcsmerge`.
+later identical line and overlap an edit on that line. A different line after a
+repeated run can anchor a shared deletion. Matching insertions can reveal
+separate replacements around repeated context. Some conflict boundaries and
+exit statuses still differ from GNU `rcsmerge`.
 
 ### `gorcs clean`
 
