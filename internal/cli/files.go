@@ -48,7 +48,13 @@ func archiveSnapshot(path string) (string, os.FileInfo, error) {
 }
 
 func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte) error {
-	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
+	return stageArchiveReplacement(target, info.Mode().Perm(), data, func() error {
+		return checkUnchanged(target, info)
+	})
+}
+
+func stageArchiveReplacement(target string, mode os.FileMode, data []byte, recheck func() error) error {
+	temp, err := stageFile(target, mode, func(w io.Writer) error {
 		_, err := w.Write(data)
 		return err
 	})
@@ -56,7 +62,7 @@ func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte) er
 		return err
 	}
 	defer func() { _ = removeStagedFile(temp) }()
-	if err := checkUnchanged(target, info); err != nil {
+	if err := recheck(); err != nil {
 		return err
 	}
 	return replaceStagedFile(temp, target)

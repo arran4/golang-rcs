@@ -364,8 +364,9 @@ gorcs format [-o OUTPUT] [-f] [--keep-truncated-years] [file1,v ...]
   With `-o OUTPUT`, `-f` permits replacing that output.
 - Use `-` as the input to read stdin. A stdin input defaults to stdout.
 - Use `--keep-truncated-years` to retain two-digit years.
-- For a forced write, the command leaves the output in place if it detects
-  a change while preparing the replacement.
+- For a forced write, the command checks readable destinations by contents and
+  file metadata. It uses file metadata for write-only destinations. If it detects
+  a change while preparing the replacement, it preserves the destination.
 
 ### `gorcs validate`
 
