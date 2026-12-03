@@ -142,3 +142,22 @@ func TestEditArchiveDetectsChangeWithSameSizeAndTime(t *testing.T) {
 		t.Fatalf("archive directory after refused edit = %v, %v", entries, err)
 	}
 }
+
+func TestEditArchiveDoesNotRecreateRemovedFile(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "archive,v")
+	if err := os.WriteFile(path, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	err := editArchiveFile(path, func([]byte) ([]byte, error) {
+		return []byte("stale result"), os.Remove(path)
+	})
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("editArchiveFile error = %v, want the removed archive error", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 0 {
+		t.Errorf("archive directory after deletion = %v, %v", entries, err)
+	}
+}
