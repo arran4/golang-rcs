@@ -82,6 +82,11 @@ func TestMergeCommand(t *testing.T) {
 		{name: "repeat-boundary-E", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "repeat-boundary-write", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-A", "-r1.1", "-r1.2"}, write: true},
 		{name: "repeat-boundary-clean", working: "repeat-boundary.txt", archive: "repeat-boundary-clean.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "split-replacement-A", working: "split-replacement.txt", archive: "split-replacement.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "split-replacement-E", working: "split-replacement.txt", archive: "split-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "split-replacement-write", working: "split-replacement.txt", archive: "split-replacement.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "unequal-insertions-A", working: "unequal-insertions.txt", archive: "unequal-insertions.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "unequal-insertions-E", working: "unequal-insertions.txt", archive: "unequal-insertions.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
