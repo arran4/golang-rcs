@@ -39,6 +39,7 @@ func TestNativeRevisionCeiling(t *testing.T) {
 		name, command string
 		args          []string
 		bounded       bool
+		lockedArchive string
 	}{
 		{name: "trunk-gap", args: []string{"-p1.2"}},
 		{name: "trunk-above", args: []string{"-p1.9"}},
@@ -57,6 +58,22 @@ func TestNativeRevisionCeiling(t *testing.T) {
 		{name: "dangling-trunk", args: []string{"-pTRUNKGAP"}},
 		{name: "dangling-branch", args: []string{"-pBRANCHGAP"}},
 		{name: "branch-tag", args: []string{"-pSIDE"}},
+		{name: "compound-branch-floor", args: []string{"-pSIDE.2"}},
+		{name: "compound-branch-above", args: []string{"-pSIDE.8"}},
+		{name: "compound-branch-point", args: []string{"-pEXACT.2.4"}},
+		{name: "compound-nested-symbol", args: []string{"-pMAJOR.MAJOR"}},
+		{name: "compound-relative-trunk", args: []string{"-p.MAJOR"}},
+		{name: "compound-missing-symbol", args: []string{"-pUNKNOWN.1"}},
+		{name: "compound-relative-reset", args: []string{"-pEXACT..2"}},
+		{name: "compound-below", args: []string{"-pSIDE.0"}},
+		{name: "compound-branch-filter", args: []string{"-pEXACT.2", "-sExp"}},
+		{name: "compound-fixed-filter", args: []string{"-pSIDE.8", "-sExp"}},
+		{name: "compound-symbol-terminal", args: []string{"-pEXACT."}},
+		{name: "compound-branch-terminal", args: []string{"-pSIDE."}},
+		{name: "compound-numeric-terminal", args: []string{"-p1.1.2."}},
+		{name: "compound-invalid-terminal", args: []string{"-pEXACT.2."}},
+		{name: "compound-padded-terminal", args: []string{"-p01."}},
+		{name: "compound-cvs", args: []string{"-pMAGIC.2"}},
 		{name: "cvs-branch", args: []string{"-pMAGIC"}},
 		{name: "raw-trunk", args: []string{"-ko", "-p1.2"}},
 		{name: "exact-state", args: []string{"-p1.2", "-sExp"}},
@@ -64,6 +81,8 @@ func TestNativeRevisionCeiling(t *testing.T) {
 		{name: "rejected-date", args: []string{"-p1.9", "-d2026-01-02T03:04:05Z"}},
 		{name: "branch-state", args: []string{"-p1.1.2", "-sExp"}},
 		{name: "default-trunk-date", args: []string{"-p", "-d2026-01-02T03:04:05Z"}},
+		{name: "compound-diff", command: "diff", args: []string{"-rSIDE.2", "-rEXACT.2.4"}},
+		{name: "compound-diff-unknown", command: "diff", args: []string{"-rUNKNOWN.1"}},
 		{name: "diff-gap", command: "diff", args: []string{"-r1.2"}},
 		{name: "diff-two-dangling", command: "diff", args: []string{"-rTRUNKGAP", "-rBRANCHGAP"}},
 		{name: "diff-equal", command: "diff", args: []string{"-r1.9", "-r1.3"}},
@@ -73,7 +92,9 @@ func TestNativeRevisionCeiling(t *testing.T) {
 		{name: "relative-branch-tip", args: []string{"-p."}, bounded: true},
 		{name: "default-rejected-state", args: []string{"-p", "-sRel"}, bounded: true},
 		{name: "diff-default-ceiling", command: "diff", bounded: true},
-		{name: "lock", args: []string{"-p", "-l1.2", "-wtester"}},
+		{name: "compound-relative-default", args: []string{"-p.MAJOR"}, bounded: true},
+		{name: "lock", args: []string{"-p", "-l1.2", "-wtester"}, lockedArchive: "locked.rcs"},
+		{name: "compound-lock", args: []string{"-p", "-lSIDE.2", "-wtester"}, lockedArchive: "compound-locked.rcs"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -119,8 +140,8 @@ func TestNativeRevisionCeiling(t *testing.T) {
 			if !bytes.Equal(stdout.Bytes(), wantStdout) {
 				t.Errorf("stdout = %q, want %q", stdout.String(), wantStdout)
 			}
-			if tc.name == "lock" {
-				originalArchive = fixture(t, "locked.rcs")
+			if tc.lockedArchive != "" {
+				originalArchive = fixture(t, tc.lockedArchive)
 			}
 			assertDiffFile(t, archive, originalArchive, true)
 			assertDiffFile(t, working, originalWorking, true)

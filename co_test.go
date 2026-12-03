@@ -23,12 +23,21 @@ func TestCheckoutRevisionCeilingOptIn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, options := range [][]any{{WithRevision("1.9")}, {WithRevision("1.9"), WithRevisionCeiling(false)}} {
+	file.Symbols = append(file.Symbols, &Symbol{Name: "LINE", Revision: "1"})
+	for _, options := range [][]any{
+		{WithRevision("1.9")},
+		{WithRevision("1.9"), WithRevisionCeiling(false)},
+		{WithRevision("LINE.9")},
+	} {
 		if _, err := file.Checkout("", options...); err == nil {
 			t.Error("exact selection accepted a missing revision")
 		}
 	}
-	for _, options := range [][]any{{WithRevisionCeiling(true)}, {WithRevision("1.9"), WithRevisionCeiling(true)}} {
+	for _, options := range [][]any{
+		{WithRevisionCeiling(true)},
+		{WithRevision("1.9"), WithRevisionCeiling(true)},
+		{WithRevision("LINE.9"), WithRevisionCeiling(true)},
+	} {
 		got, err := file.Checkout("", options...)
 		if err != nil {
 			t.Fatal(err)
