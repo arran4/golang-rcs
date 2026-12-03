@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 //go:embed testdata/truncated_date.go,v
@@ -61,27 +62,39 @@ func TestFormatReportsStdoutWriteFailure(t *testing.T) {
 
 func TestFormatPreservesOutputChangedWhileReading(t *testing.T) {
 	for _, tc := range []struct {
-		name     string
-		existing bool
+		name        string
+		original    string
+		newer       string
+		restoreTime bool
 	}{
-		{name: "existing file", existing: true},
-		{name: "new file"},
+		{name: "existing file", original: "original output", newer: "longer output"},
+		{name: "new file", newer: "output appeared"},
+		{name: "same size and time", original: "before", newer: "edited", restoreTime: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			output := filepath.Join(t.TempDir(), "output,v")
-			if tc.existing {
-				if err := os.WriteFile(output, []byte("original output"), 0600); err != nil {
+			stamp := time.Unix(1700000000, 0)
+			write := func(content string) error {
+				if err := os.WriteFile(output, []byte(content), 0600); err != nil {
+					return err
+				}
+				if tc.restoreTime {
+					return os.Chtimes(output, stamp, stamp)
+				}
+				return nil
+			}
+			if tc.original != "" {
+				if err := write(tc.original); err != nil {
 					t.Fatal(err)
 				}
 			}
 
-			const newer = "written while the formatter reads the original"
 			input := bytes.NewReader(truncatedDateTestFile)
 			changed := false
 			stdin := formatReaderFunc(func(buf []byte) (int, error) {
 				if !changed {
 					changed = true
-					if err := os.WriteFile(output, []byte(newer), 0600); err != nil {
+					if err := write(tc.newer); err != nil {
 						return 0, err
 					}
 				}
@@ -89,15 +102,48 @@ func TestFormatPreservesOutputChangedWhileReading(t *testing.T) {
 			})
 
 			err := runFormat(stdin, io.Discard, output, true, false, false, false, false, "-")
-			if err == nil {
-				t.Error("format overwrote an output changed during input processing")
+			if err == nil || !strings.Contains(err.Error(), "while preparing the update") {
+				t.Errorf("format error = %v, want a destination change error", err)
 			}
-			data, err := os.ReadFile(output)
-			if err != nil || string(data) != newer {
-				t.Errorf("output = %q, %v, want %q", data, err, newer)
+			assertFileContent(t, output, tc.newer)
+			entries, err := os.ReadDir(filepath.Dir(output))
+			if err != nil || len(entries) != 1 {
+				t.Errorf("directory after refused format = %v, %v", entries, err)
 			}
 		})
 	}
+}
+
+func TestFormatCanReplaceWriteOnlyOutput(t *testing.T) {
+	output := filepath.Join(t.TempDir(), "output,v")
+	if err := os.WriteFile(output, []byte("before"), 0200); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(output)
+	if err == nil {
+		if err := f.Close(); err != nil {
+			t.Fatal(err)
+		}
+		t.Skip("test environment can read a write-only file")
+	}
+	if !errors.Is(err, os.ErrPermission) {
+		t.Fatal(err)
+	}
+
+	if err := runFormat(bytes.NewReader(truncatedDateTestFile), io.Discard, output, true, false, false, true, false, "-"); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0200 {
+		t.Errorf("output mode = %o, want 0200", got)
+	}
+	if err := os.Chmod(output, 0600); err != nil {
+		t.Fatal(err)
+	}
+	assertFileContent(t, output, string(truncatedDateTestFile))
 }
 
 type formatWriterFunc func([]byte) (int, error)
