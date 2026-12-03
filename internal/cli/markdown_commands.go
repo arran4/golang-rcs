@@ -40,15 +40,22 @@ func runToMarkdown(stdin io.Reader, stdout io.Writer, output string, force bool,
 }
 
 func processFileToMarkdown(stdin io.Reader, stdout io.Writer, fn string, output string, force bool) error {
+	if output == "" {
+		output = "-"
+		if fn != "-" {
+			output = fn + ".md"
+		}
+	}
+	write, err := prepareConversionOutput(output, stdout, force)
+	if err != nil {
+		return err
+	}
 	f, err := openMarkdownInput(stdin, fn, false)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
-	defer func() {
-		_ = f.Close()
-	}()
 	r, err := rcs.ParseFile(f)
-	if err != nil {
+	if err := errors.Join(err, f.Close()); err != nil {
 		return fmt.Errorf("error parsing %s: %w", fn, err)
 	}
 
@@ -56,14 +63,7 @@ func processFileToMarkdown(stdin io.Reader, stdout io.Writer, fn string, output 
 	if err != nil {
 		return fmt.Errorf("error converting %s to markdown: %w", fn, err)
 	}
-	if output == "-" || (output == "" && fn == "-") {
-		_, err := io.WriteString(stdout, outString)
-		return err
-	}
-	if output == "" {
-		output = fn + ".md"
-	}
-	return writeOutput(output, []byte(outString), force)
+	return write([]byte(outString))
 }
 
 func rcsFileToMarkdown(f *rcs.File) (string, error) {
@@ -143,31 +143,29 @@ func runFromMarkdown(stdin io.Reader, stdout io.Writer, output string, force, us
 }
 
 func processFileFromMarkdown(stdin io.Reader, stdout io.Writer, fn string, output string, force, useMmap bool) error {
+	if output == "" {
+		output = "-"
+		if fn != "-" {
+			output = strings.TrimSuffix(fn, ".md")
+			if !strings.HasSuffix(output, ",v") {
+				output += ",v"
+			}
+		}
+	}
+	write, err := prepareConversionOutput(output, stdout, force)
+	if err != nil {
+		return err
+	}
 	f, err := openMarkdownInput(stdin, fn, useMmap)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
-	defer func() {
-		_ = f.Close()
-	}()
-
 	r, err := parseMarkdownFile(f)
-	if err != nil {
+	if err := errors.Join(err, f.Close()); err != nil {
 		return fmt.Errorf("error parsing markdown %s: %w", fn, err)
 	}
 
-	archive := r.String()
-	if output == "-" || (output == "" && fn == "-") {
-		_, err := io.WriteString(stdout, archive)
-		return err
-	}
-	if output == "" {
-		output = strings.TrimSuffix(fn, ".md")
-		if !strings.HasSuffix(output, ",v") {
-			output += ",v"
-		}
-	}
-	return writeOutput(output, []byte(archive), force)
+	return write([]byte(r.String()))
 }
 
 func openMarkdownInput(stdin io.Reader, filename string, useMmap bool) (io.ReadCloser, error) {
