@@ -564,9 +564,10 @@ across repeated context while preserving the intervening lines. A two-line
 deletion spanning different runs can also separate into edits on either side
 of the repeated context. An insertion split from a replacement can stay at the
 start of the next run or join a nearby deletion when it duplicates the
-intervening line. Matching insertions can reveal separate replacements around
-repeated context. Some conflict boundaries and exit statuses still differ from
-GNU `rcsmerge`.
+intervening line. Extra copies of a repeated line can also join a later
+replacement when they cover the matching context. Matching insertions can
+reveal separate replacements around repeated context. Some conflict boundaries
+and exit statuses still differ from GNU `rcsmerge`.
 
 ### `gorcs clean`
 

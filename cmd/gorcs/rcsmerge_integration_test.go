@@ -141,6 +141,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "edit-boundary-delete-write", working: "edit-boundary-delete.txt", archive: "edit-boundary-delete.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "edit-boundary-distinct-E", working: "edit-boundary-distinct.txt", archive: "edit-boundary-distinct.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "edit-boundary-different-insertion-E", working: "edit-boundary-different-insertion.txt", archive: "edit-boundary-different-insertion.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-edit-final-deletion-A", working: "run-edit-final-deletion.txt", archive: "run-edit-final-deletion.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "run-edit-final-deletion-E", working: "run-edit-final-deletion.txt", archive: "run-edit-final-deletion.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-edit-final-deletion-write", working: "run-edit-final-deletion.txt", archive: "run-edit-final-deletion.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "run-edit-paired-replacements-A", working: "run-edit-paired-replacements.txt", archive: "run-edit-paired-replacements.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "run-edit-paired-replacements-E", working: "run-edit-paired-replacements.txt", archive: "run-edit-paired-replacements.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-edit-paired-replacements-write", working: "run-edit-paired-replacements.txt", archive: "run-edit-paired-replacements.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "run-edit-earlier-replacement-E", working: "run-edit-earlier-replacement.txt", archive: "run-edit-earlier-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-edit-unbalanced-context-E", working: "run-edit-unbalanced-context.txt", archive: "run-edit-unbalanced-context.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
