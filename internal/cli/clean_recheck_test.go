@@ -40,7 +40,7 @@ func TestRemoveCleanWorkingFileRechecksContents(t *testing.T) {
 func TestCheckoutTransactionRechecksArchiveContents(t *testing.T) {
 	t.Parallel()
 	path, previous := rewriteWithSameSizeAndTime(t, "before", "edited")
-	err := commitCheckout(path, previous, []byte("before"), []byte("stale"), func() error {
+	err := commitCheckout(path, previous, []byte("before"), []byte("stale"), false, func() error {
 		t.Error("checkout continued with a stale archive")
 		return nil
 	})
@@ -58,13 +58,24 @@ func TestCleanTransactionRestoresArchiveWhenWorkingFileChanges(t *testing.T) {
 	t.Parallel()
 	archive, archiveInfo := rewriteWithSameSizeAndTime(t, "locked", "locked")
 	working, workingInfo := rewriteWithSameSizeAndTime(t, "before", "edited")
-	err := commitCheckout(archive, archiveInfo, []byte("locked"), []byte("unlocked"), func() error {
+	err := commitCheckout(archive, archiveInfo, []byte("locked"), []byte("unlocked"), true, func() error {
+		assertFileContent(t, archive, "unlocked")
+		if info, err := os.Stat(archive); err != nil {
+			t.Fatal(err)
+		} else if !info.ModTime().Equal(archiveInfo.ModTime()) {
+			t.Errorf("archive mtime after publication = %v, want %v", info.ModTime(), archiveInfo.ModTime())
+		}
 		return removeCleanWorkingFile(working, workingInfo, []byte("before"))
 	})
 	if err == nil {
 		t.Error("clean accepted a modified working file")
 	}
 	assertFileContent(t, archive, "locked")
+	if info, err := os.Stat(archive); err != nil {
+		t.Fatal(err)
+	} else if !info.ModTime().Equal(archiveInfo.ModTime()) {
+		t.Errorf("archive mtime after rollback = %v, want %v", info.ModTime(), archiveInfo.ModTime())
+	}
 	assertFileContent(t, working, "edited")
 	entries, err := os.ReadDir(filepath.Dir(archive))
 	if err != nil || len(entries) != 1 {

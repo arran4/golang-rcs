@@ -26,18 +26,19 @@ type COVerdict struct {
 }
 
 type checkoutOptions struct {
-	revision string
-	lock     rcs.WithLock
-	user     string
-	force    bool
-	quiet    bool
-	print    bool
-	date     string
-	state    string
-	zone     string
-	mode     string
-	mtime    bool
-	native   bool
+	revision            string
+	lock                rcs.WithLock
+	user                string
+	force               bool
+	quiet               bool
+	print               bool
+	date                string
+	state               string
+	zone                string
+	mode                string
+	mtime               bool
+	preserveArchiveTime bool
+	native              bool
 }
 
 // CheckoutCommand is a subcommand `gorcs co` -- Check out an RCS revision
@@ -53,16 +54,18 @@ type checkoutOptions struct {
 //	forceRevision: (optional value) -f Replace a writable working file, optionally selecting a revision
 //	force: --force Replace a writable working file
 //	mtimeRevision: (optional value) -M Set the working file modification time to the selected revision
+//	preserveArchiveTime: -T Preserve the archive modification time
 //	quiet: -q --quiet Suppress status output
 //	state: -s Select revisions with this state
 //	date: -d Select the most recent revision at or before this date
 //	zone: -z Time zone for dates and keyword substitutions
 //	mode: -k Keyword mode (kv, kvl, k, o, b, or v)
 //	files: ... Working files or RCS archives
-func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, forceRevision *string, force bool, mtimeRevision *string, quiet bool, date, zone, mode, state string, files ...string) error {
+func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, forceRevision *string, force bool, mtimeRevision *string, preserveArchiveTime, quiet bool, date, zone, mode, state string, files ...string) error {
 	opts := checkoutOptions{
 		revision: revision, user: user, force: force || forceRevision != nil, quiet: quiet, print: printRevision != nil,
 		date: date, zone: zone, mode: mode, state: state, mtime: mtimeRevision != nil, native: true,
+		preserveArchiveTime: preserveArchiveTime,
 	}
 	if lock != nil && unlock != nil {
 		return fmt.Errorf("cannot combine -l and -u")
@@ -311,7 +314,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		return COVerdict{}, err
 	}
 	if archiveModified {
-		err = commitCheckout(target, archiveInfo, original, updated, install)
+		err = commitCheckout(target, archiveInfo, original, updated, opts.preserveArchiveTime, install)
 	} else {
 		err = install()
 	}
@@ -440,13 +443,17 @@ func stageContents(path string, mode os.FileMode, content string, modified ...ti
 	}, modified...)
 }
 
-func commitCheckout(archive string, previous os.FileInfo, original, updated []byte, install func() error) error {
+func commitCheckout(archive string, previous os.FileInfo, original, updated []byte, preserveArchiveTime bool, install func() error) error {
 	mode := previous.Mode().Perm()
+	var modified []time.Time
+	if preserveArchiveTime {
+		modified = append(modified, previous.ModTime())
+	}
 	stageArchive := func(content []byte) (string, error) {
 		return stageFile(archive, mode, func(w io.Writer) error {
 			_, err := w.Write(content)
 			return err
-		})
+		}, modified...)
 	}
 	pending, err := stageArchive(updated)
 	if err != nil {

@@ -487,7 +487,7 @@ locks, checkout rejects lock changes before writing content. A lock edit
 preserves the surrounding archive bytes.
 
 ```bash
-gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
+gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-T] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
 - `-f[REV]` and `--force` replace a writable working file. Attach a revision or symbolic name to `-f` to select it, as in `-f1.1`.
@@ -500,6 +500,7 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-k MOD
 - `-M[REV]`: Set the written working file's modification time to the selected
   revision's date. Attach a selector to `-M` or give the revision separately.
   Print mode preserves the working file's timestamp.
+- `-T`: Preserve the archive's modification time when changing its locks.
 - `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
 - `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
 - `-d DATE`: Select the most recent matching revision at or before the date.
@@ -583,7 +584,7 @@ Remove working files that match the selected revision byte for byte after
 keyword substitution. With no filenames, inspect the current directory.
 
 ```shell
-gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-q] [file ...]
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-T] [-q] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
@@ -592,7 +593,8 @@ lock when they have one. Specify a revision if the caller holds multiple locks.
 Use `-r'$'` to select the revision from expanded working-file keywords.
 The byte comparison also recognizes an intact checkout made with a
 symbolic name for the same revision.
-Unlocking preserves the surrounding archive bytes. Modified files and files
+Unlocking preserves the surrounding archive bytes. Use `-T` to preserve
+the archive's modification time when unlocking. Modified files and files
 locked by another user are preserved. `gorcs locks clean` only unlocks and
 preserves the working file.
 
