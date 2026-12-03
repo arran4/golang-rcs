@@ -20,7 +20,7 @@ func TestInstallMergeResultPreservesConcurrentEdit(t *testing.T) {
 	if err := os.WriteFile(working, []byte(edit), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := installMergeResult(working, info, "merged result"); err == nil {
+	if err := installMergeResult(working, info, []byte("original"), "merged result"); err == nil {
 		t.Fatal("merge accepted a stale input")
 	}
 	got, err := os.ReadFile(working)
