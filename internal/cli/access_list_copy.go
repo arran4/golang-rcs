@@ -103,18 +103,17 @@ func readAccessSource(path string) (*rcs.File, error) {
 
 func editAccessFiles(files []string, operation any) error {
 	for _, path := range files {
-		original, err := os.ReadFile(path)
+		changed := false
+		err := editArchiveFile(path, func(original []byte) ([]byte, error) {
+			updated, err := rcs.EditAccessList(original, operation)
+			changed = err == nil && !bytes.Equal(original, updated)
+			return updated, err
+		})
 		if err != nil {
-			return fmt.Errorf("read access list from %s: %w", path, err)
+			return err
 		}
-		updated, err := rcs.EditAccessList(original, operation)
-		if err != nil {
-			return fmt.Errorf("edit access list in %s: %w", path, err)
-		}
-		if !bytes.Equal(original, updated) {
-			if err := writeOutput(path, updated, true); err != nil {
-				return err
-			}
+		if changed {
+			fmt.Printf("Wrote: %s\n", path)
 		}
 	}
 	return nil
