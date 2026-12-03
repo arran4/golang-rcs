@@ -560,10 +560,12 @@ repeated run, or a wholly unchanged preceding run at EOF, can anchor a shared
 deletion. When a deletion crosses into the final run, the merge can separate
 its leading line from the deletion shared by both sides. An intact run can also
 anchor a deletion after a replacement. A deletion can join an earlier deletion
-across repeated context while preserving the intervening lines. An insertion
-split from a replacement can stay at the start of the next run. Matching
-insertions can reveal separate replacements around repeated context. Some
-conflict boundaries and exit statuses still differ from GNU `rcsmerge`.
+across repeated context while preserving the intervening lines. A two-line
+deletion spanning different runs can also separate into edits on either side
+of the repeated context. An insertion split from a replacement can stay at the
+start of the next run. Matching insertions can reveal separate replacements
+around repeated context. Some conflict boundaries and exit statuses still
+differ from GNU `rcsmerge`.
 
 ### `gorcs clean`
 
