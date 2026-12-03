@@ -33,7 +33,9 @@ func editArchiveFile(path string, edit func([]byte) ([]byte, error)) error {
 	if bytes.Equal(original, updated) {
 		return nil
 	}
-	if err := replaceArchiveFromSnapshot(target, info, updated); err != nil {
+	if err := stageArchiveReplacement(target, info.Mode().Perm(), updated, func() error {
+		return checkUnchangedContents(target, info, original)
+	}); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
@@ -78,7 +80,13 @@ func archiveSnapshot(path string) (string, os.FileInfo, error) {
 }
 
 func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte) error {
-	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
+	return stageArchiveReplacement(target, info.Mode().Perm(), data, func() error {
+		return checkUnchanged(target, info)
+	})
+}
+
+func stageArchiveReplacement(target string, mode os.FileMode, data []byte, recheck func() error) error {
+	temp, err := stageFile(target, mode, func(w io.Writer) error {
 		_, err := w.Write(data)
 		return err
 	})
@@ -86,7 +94,7 @@ func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte) er
 		return err
 	}
 	defer func() { _ = removeStagedFile(temp) }()
-	if err := checkUnchanged(target, info); err != nil {
+	if err := recheck(); err != nil {
 		return err
 	}
 	return replaceStagedFile(temp, target)
@@ -97,8 +105,7 @@ func checkUnchanged(path string, previous os.FileInfo) error {
 	if err != nil {
 		return fmt.Errorf("recheck %s: %w", path, err)
 	}
-	if !os.SameFile(current, previous) || current.Mode() != previous.Mode() ||
-		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+	if !sameFileSnapshot(current, previous) {
 		return fmt.Errorf("%s changed while preparing the update", path)
 	}
 	return nil
@@ -113,6 +120,11 @@ func regularFileInfo(path string) (os.FileInfo, error) {
 		return nil, fmt.Errorf("%s is not a regular file", path)
 	}
 	return info, nil
+}
+
+func sameFileSnapshot(current, previous os.FileInfo) bool {
+	return os.SameFile(current, previous) && current.Mode() == previous.Mode() &&
+		current.Size() == previous.Size() && current.ModTime().Equal(previous.ModTime())
 }
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
