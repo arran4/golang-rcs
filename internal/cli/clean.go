@@ -20,10 +20,11 @@ import (
 //	unlock: (optional value) -u Unlock the selected revision if owned by the current user
 //	preview: (optional value) -n Show what would be removed without changing anything
 //	mode: -k Keyword substitution mode for the comparison
+//	preserveArchiveTime: -T Preserve the archive modification time
 //	quiet: -q Suppress status output
 //	files: ... Working files or RCS archives (defaults to the current directory)
-func Clean(revision, unlock, preview *string, mode string, quiet bool, files ...string) error {
-	opts := cleanOptions{user: currentLoggedInUser(), mode: mode, unlock: unlock != nil, preview: preview != nil, quiet: quiet}
+func Clean(revision, unlock, preview *string, mode string, preserveArchiveTime, quiet bool, files ...string) error {
+	opts := cleanOptions{user: currentLoggedInUser(), mode: mode, unlock: unlock != nil, preview: preview != nil, quiet: quiet, preserveArchiveTime: preserveArchiveTime}
 	for _, rev := range []*string{revision, unlock, preview} {
 		if rev != nil && *rev != "" {
 			if opts.revision != "" && opts.revision != *rev {
@@ -36,12 +37,13 @@ func Clean(revision, unlock, preview *string, mode string, quiet bool, files ...
 }
 
 type cleanOptions struct {
-	user     string
-	revision string
-	mode     string
-	unlock   bool
-	preview  bool
-	quiet    bool
+	user                string
+	revision            string
+	mode                string
+	unlock              bool
+	preview             bool
+	quiet               bool
+	preserveArchiveTime bool
 }
 
 func runClean(out io.Writer, opts cleanOptions, files []string) error {
@@ -182,7 +184,7 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 			if editErr != nil {
 				return fmt.Errorf("edit locks in %s: %w", archive, editErr)
 			}
-			err = commitCheckout(target, archiveInfo, original, updated, remove)
+			err = commitCheckout(target, archiveInfo, original, updated, opts.preserveArchiveTime, remove)
 		} else {
 			if err := checkUnchangedContents(target, archiveInfo, original); err != nil {
 				return err

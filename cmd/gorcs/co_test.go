@@ -35,6 +35,7 @@ func TestCo_Execute(t *testing.T) {
 	args = append(args, "--force")
 	args = append(args, "-M")
 	args = append(args, "test")
+	args = append(args, "-T")
 	args = append(args, "--quiet")
 	args = append(args, "-d")
 	args = append(args, "test")
@@ -62,6 +63,9 @@ func TestCo_Execute(t *testing.T) {
 	}
 	if cmd.force != true {
 		t.Errorf("Expected force to be true, got '%v'", cmd.force)
+	}
+	if cmd.preserveArchiveTime != true {
+		t.Errorf("Expected preserveArchiveTime to be true, got '%v'", cmd.preserveArchiveTime)
 	}
 	if cmd.quiet != true {
 		t.Errorf("Expected quiet to be true, got '%v'", cmd.quiet)

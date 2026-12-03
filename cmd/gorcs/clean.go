@@ -19,15 +19,16 @@ var _ Cmd = (*Clean)(nil)
 
 type Clean struct {
 	*RootCmd
-	Flags         *flag.FlagSet
-	revision      *string
-	unlock        *string
-	preview       *string
-	mode          string
-	quiet         bool
-	files         []string
-	SubCommands   map[string]func() Cmd
-	CommandAction func(c *Clean) error
+	Flags               *flag.FlagSet
+	revision            *string
+	unlock              *string
+	preview             *string
+	mode                string
+	preserveArchiveTime bool
+	quiet               bool
+	files               []string
+	SubCommands         map[string]func() Cmd
+	CommandAction       func(c *Clean) error
 }
 
 type UsageDataClean struct {
@@ -68,7 +69,7 @@ func (c *Clean) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "quiet" || name == "q" {
+				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "preserveArchiveTime" || name == "T" || name == "quiet" || name == "q" {
 					arg = "-" + arg
 				}
 			}
@@ -128,6 +129,17 @@ func (c *Clean) Execute(args []string) (err error) {
 					}
 				}
 				c.mode = value
+
+			case "preserveArchiveTime", "T":
+				if hasValue {
+					b, err := strconv.ParseBool(value)
+					if err != nil {
+						return c.usageError(cmd.UsageInvalidValue, name, err, "invalid boolean value for flag %s: %s", name, value)
+					}
+					c.preserveArchiveTime = b
+				} else {
+					c.preserveArchiveTime = true
+				}
 
 			case "quiet", "q":
 				if hasValue {
@@ -239,6 +251,11 @@ func (c *Clean) Execute(args []string) (err error) {
 					c.mode = value
 				}
 
+				if char == "T" {
+					found = true
+					c.preserveArchiveTime = true
+				}
+
 				if char == "q" {
 					found = true
 					c.quiet = true
@@ -307,12 +324,14 @@ func (c *RootCmd) NewClean() *Clean {
 
 	set.StringVar(&v.mode, "k", "", "Keyword substitution mode for the comparison")
 
+	set.BoolVar(&v.preserveArchiveTime, "T", false, "Preserve the archive modification time")
+
 	set.BoolVar(&v.quiet, "q", false, "Suppress status output")
 	set.Usage = v.Usage
 
 	v.CommandAction = func(c *Clean) error {
 
-		err := cli.Clean(c.revision, c.unlock, c.preview, c.mode, c.quiet, c.files...)
+		err := cli.Clean(c.revision, c.unlock, c.preview, c.mode, c.preserveArchiveTime, c.quiet, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

@@ -30,6 +30,7 @@ func TestClean_Execute(t *testing.T) {
 	args = append(args, "test")
 	args = append(args, "-k")
 	args = append(args, "test")
+	args = append(args, "-T")
 	args = append(args, "-q")
 
 	err := cmd.Execute(args)
@@ -43,6 +44,9 @@ func TestClean_Execute(t *testing.T) {
 
 	if cmd.mode != "test" {
 		t.Errorf("Expected mode to be 'test', got '%v'", cmd.mode)
+	}
+	if cmd.preserveArchiveTime != true {
+		t.Errorf("Expected preserveArchiveTime to be true, got '%v'", cmd.preserveArchiveTime)
 	}
 	if cmd.quiet != true {
 		t.Errorf("Expected quiet to be true, got '%v'", cmd.quiet)
