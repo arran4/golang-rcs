@@ -42,7 +42,7 @@ func mergeHunks(base, changed []string) []mergeHunk {
 	result := make([]mergeHunk, 0, len(hunks))
 	for i, hunk := range hunks {
 		edit := mergeHunk{hunk.PosX, hunk.EndX, hunk.PosY, hunk.EndY}
-		preserveDeletionPosition := false
+		preserveEditPosition := false
 		if len(result) != 0 {
 			previous := &result[len(result)-1]
 			left := edit.leftmost(base, changed, previous.baseEnd)
@@ -62,7 +62,7 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				previous.changedEnd = left.changedEnd
 				continue
 			}
-			foldRepeatedDeletionPrefix(base, changed, previous, &edit, hunks[i+1:])
+			preserveEditPosition = foldRepeatedDeletionPrefix(base, changed, previous, &edit, hunks[i+1:])
 			// Fold the deletion prefix into the earlier insertion when the
 			// identical context between them can serve as either match.
 			gap := edit.baseStart - previous.baseEnd
@@ -97,10 +97,19 @@ func mergeHunks(base, changed []string) []mergeHunk {
 			}
 			if edit.deletion() && !previous.insertion() && !previous.deletion() {
 				anchor := unchangedRunStart(base, edit.baseStart, previous.baseEnd)
+				added := changed[previous.changedEnd-1]
 				// A replacement that adds to the start of the anchor run
 				// changes that run even if its base lines are still present.
-				preserveDeletionPosition = anchor < 0 || anchor == previous.baseEnd &&
-					changed[previous.changedEnd-1] == base[anchor]
+				preserveEditPosition = anchor < 0 || anchor == previous.baseEnd && added == base[anchor]
+				// A shorter replacement at the start can anchor a single
+				// deletion in the next run when another edit follows it.
+				if anchor < 0 && i+1 < len(hunks) && previous.baseStart == 0 &&
+					edit.baseEnd-edit.baseStart == 1 &&
+					previous.baseEnd > previous.changedEnd-previous.changedStart &&
+					base[0] != base[edit.baseStart] && added != base[0] && added != base[edit.baseStart] &&
+					!slices.ContainsFunc(base[:edit.baseStart], func(line string) bool { return line != base[0] }) {
+					preserveEditPosition = false
+				}
 			}
 		}
 		hasNext := i+1 < len(hunks)
@@ -116,9 +125,9 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				(shifted.deletion() && base[shifted.baseStart] == base[shifted.baseEnd])) {
 			shifted.shift(1)
 		}
-		// Preserve the alignment after a nearby replacement unless moving
-		// the deletion joins the next change.
-		if !preserveDeletionPosition || hasNext && shifted.baseEnd == limit {
+		// Keep an insertion at the run it extends. A deletion can still
+		// move to join the next change.
+		if !preserveEditPosition || edit.deletion() && hasNext && shifted.baseEnd == limit {
 			edit = shifted
 		}
 		result = append(result, edit)
@@ -127,16 +136,18 @@ func mergeHunks(base, changed []string) []mergeHunk {
 }
 
 // foldRepeatedDeletionPrefix moves a deletion across identical context to
-// join an earlier deletion while leaving the matched lines intact.
-func foldRepeatedDeletionPrefix(base, changed []string, previous, edit *mergeHunk, following []linediff.Hunk[string]) {
+// join an earlier deletion while leaving the matched lines intact. It reports
+// whether the remaining insertion belongs at the start of the next run.
+func foldRepeatedDeletionPrefix(base, changed []string, previous, edit *mergeHunk, following []linediff.Hunk[string]) bool {
 	if !previous.deletion() || edit.insertion() {
-		return
+		return false
 	}
 	repeated := base[edit.baseStart]
 	if base[previous.baseEnd-1] == repeated ||
 		slices.ContainsFunc(base[previous.baseEnd:edit.baseStart], func(line string) bool { return line != repeated }) {
-		return
+		return false
 	}
+	anchorInsertion := false
 	prefixEnd := edit.baseStart
 	for prefixEnd < edit.baseEnd && base[prefixEnd] == repeated {
 		prefixEnd++
@@ -146,30 +157,37 @@ func foldRepeatedDeletionPrefix(base, changed []string, previous, edit *mergeHun
 		// inside the next run.
 		if prefixEnd == edit.baseEnd || prefixEnd-edit.baseStart != 1 ||
 			previous.baseEnd-previous.baseStart != 1 || len(following) == 0 {
-			return
+			return false
 		}
 		next := following[0]
 		suffixLine := base[prefixEnd]
 		if next.PosX != next.EndX || next.PosX == len(base) || base[next.PosX] != suffixLine ||
 			slices.ContainsFunc(base[prefixEnd:next.PosX], func(line string) bool { return line != suffixLine }) {
-			return
+			return false
 		}
 	} else {
-		// Keep a replacement together unless it lies inside the same run.
-		if prefixEnd != edit.baseEnd || edit.baseEnd == len(base) || base[edit.baseEnd] != repeated ||
-			changed[edit.changedEnd-1] == repeated {
-			return
+		// A replacement can split inside a run or add copies to the next
+		// run at the boundary.
+		if prefixEnd != edit.baseEnd || edit.baseEnd == len(base) || changed[edit.changedEnd-1] == repeated {
+			return false
+		}
+		followingLine := base[edit.baseEnd]
+		anchorInsertion = followingLine != repeated &&
+			!slices.ContainsFunc(changed[edit.changedStart:edit.changedEnd], func(line string) bool { return line != followingLine })
+		if followingLine != repeated && !anchorInsertion {
+			return false
 		}
 		// A nearby deletion uses the replacement as an alignment boundary.
 		if len(following) != 0 {
 			next := following[0]
 			if next.PosY == next.EndY && unchangedRunStart(base, next.PosX, edit.baseEnd) < 0 {
-				return
+				return false
 			}
 		}
 	}
 	previous.baseEnd += prefixEnd - edit.baseStart
 	edit.baseStart = prefixEnd
+	return anchorInsertion
 }
 
 // alignSharedDeletion recognizes deletions within a run of the same line when

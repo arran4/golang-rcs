@@ -2140,6 +2140,236 @@ bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dAo9PT09
 PT09CmxpbmUgMQpsaW5lIGVkaXQKbGluZSAyCj4+Pj4+Pj4gMS4yCmxpbmUgMgpsaW5lIGVkaXQK
 bGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 -- prefix-earlier-deletion-E.err.base64 --
+-- transition-run-start.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a3 2
+line 0
+line 1
+d7 1
+@
+-- transition-run-start.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- transition-run-start-A.status --
+1
+-- transition-run-start-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAxCnx8fHx8fHwgMS4x
+CmxpbmUgMApsaW5lIDEKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- transition-run-start-A.err.base64 --
+-- transition-run-start-E.status --
+1
+-- transition-run-start-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAxCj09PT09PT0KPj4+
+Pj4+PiAxLjIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAy
+CmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- transition-run-start-E.err.base64 --
+-- transition-run-start-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAxCj09PT09PT0KPj4+
+Pj4+PiAxLjIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAy
+CmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- transition-run-start-write.status --
+1
+-- transition-run-start-write.out.base64 --
+-- transition-run-start-write.err.base64 --
+-- transition-leading-replacement.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 2
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 1
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d1 1
+a1 2
+line 0
+line 0
+a26 1
+line 1
+d43 1
+a43 1
+line 3
+@
+-- transition-leading-replacement.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- transition-leading-replacement-A.status --
+0
+-- transition-leading-replacement-A.out.base64 --
+bGluZSAyCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- transition-leading-replacement-A.err.base64 --
+-- transition-leading-replacement-E.status --
+0
+-- transition-leading-replacement-E.out.base64 --
+bGluZSAyCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- transition-leading-replacement-E.err.base64 --
+-- transition-leading-replacement-write.working.base64 --
+bGluZSAyCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- transition-leading-replacement-write.status --
+0
+-- transition-leading-replacement-write.out.base64 --
+-- transition-leading-replacement-write.err.base64 --
+-- prefix-following-run-E.status --
+0
+-- prefix-following-run-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-following-run-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -2498,3 +2728,30 @@ printf 'line %s\n' "${prefix_local[@]}" > prefix-earlier-deletion.txt
 printf '%s\n' '-- prefix-earlier-deletion.txt.base64 --'
 base64 prefix-earlier-deletion.txt
 record prefix-earlier-deletion-E prefix-earlier-deletion.rcs prefix-earlier-deletion.txt no -q -E -p1.1
+
+# The split replacement adds to the start of the next run.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+transition_local=(0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+transition_incoming=(0 0 0 1 1 1 2 2 2 2 2 3 3 3 3)
+repeat_archive transition-run-start.rcs "${transition_incoming[@]}"
+printf 'line %s\n' "${transition_local[@]}" > transition-run-start.txt
+printf '%s\n' '-- transition-run-start.txt.base64 --'
+base64 transition-run-start.txt
+record transition-run-start-A transition-run-start.rcs transition-run-start.txt no -q -A -p1.1
+record transition-run-start-E transition-run-start.rcs transition-run-start.txt no -q -E -p1.1
+record transition-run-start-write transition-run-start.rcs transition-run-start.txt yes -q -E -r1.1 -r1.2
+
+# A single deletion follows a shorter leading replacement and precedes a later edit.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+transition_local=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+transition_incoming=(2 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 1 3 3 3 3 3 3 3 3 3 3 3)
+repeat_archive transition-leading-replacement.rcs "${transition_incoming[@]}"
+printf 'line %s\n' "${transition_local[@]}" > transition-leading-replacement.txt
+printf '%s\n' '-- transition-leading-replacement.txt.base64 --'
+base64 transition-leading-replacement.txt
+record transition-leading-replacement-A transition-leading-replacement.rcs transition-leading-replacement.txt no -q -A -p1.1
+record transition-leading-replacement-E transition-leading-replacement.rcs transition-leading-replacement.txt no -q -E -p1.1
+record transition-leading-replacement-write transition-leading-replacement.rcs transition-leading-replacement.txt yes -q -E -r1.1 -r1.2
+
+# Anchoring the insertion leaves the later deletion separate.
+record prefix-following-run-E prefix-following-run.rcs prefix-following-run.txt no -q -E -p1.1

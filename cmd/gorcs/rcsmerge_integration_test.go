@@ -117,7 +117,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "prefix-disjoint-E", working: "prefix-disjoint.txt", archive: "prefix-disjoint.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "prefix-disjoint-write", working: "prefix-disjoint.txt", archive: "prefix-disjoint.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "prefix-following-run-A", working: "prefix-following-run.txt", archive: "prefix-following-run.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "prefix-following-run-E", working: "prefix-following-run.txt", archive: "prefix-following-run.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "prefix-earlier-deletion-E", working: "prefix-earlier-deletion.txt", archive: "prefix-earlier-deletion.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "transition-run-start-A", working: "transition-run-start.txt", archive: "transition-run-start.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "transition-run-start-E", working: "transition-run-start.txt", archive: "transition-run-start.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "transition-run-start-write", working: "transition-run-start.txt", archive: "transition-run-start.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "transition-leading-replacement-A", working: "transition-leading-replacement.txt", archive: "transition-leading-replacement.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "transition-leading-replacement-E", working: "transition-leading-replacement.txt", archive: "transition-leading-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "transition-leading-replacement-write", working: "transition-leading-replacement.txt", archive: "transition-leading-replacement.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
