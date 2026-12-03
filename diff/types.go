@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"unicode"
 )
 
 type EdDiff []EdDiffCommand
@@ -20,7 +21,8 @@ func (ed EdDiff) String() string {
 }
 
 // ParseEdDiff reads a line-oriented RCS edit script. An added line retains its
-// literal bytes apart from the LF separator.
+// literal bytes apart from the LF separator. Counts must be positive.
+// Additions can start at line zero and deletions start at line one or later.
 func ParseEdDiff(r io.Reader) (EdDiff, error) {
 	reader := bufio.NewReader(r)
 	var commands []EdDiffCommand
@@ -43,12 +45,15 @@ func ParseEdDiff(r io.Reader) (EdDiff, error) {
 		var cmdType rune
 		var start, count int
 
-		n, err := fmt.Sscanf(line, "%c%d %d", &cmdType, &start, &count)
-		if err != nil {
-			return nil, fmt.Errorf("invalid command line %q: %v", line, err)
+		header := strings.NewReader(strings.TrimRightFunc(line, unicode.IsSpace))
+		if _, err := fmt.Fscanf(header, "%c%d %d", &cmdType, &start, &count); err != nil {
+			return nil, fmt.Errorf("invalid command line %q: %w", line, err)
 		}
-		if n < 3 {
-			return nil, fmt.Errorf("invalid command line %q: expected 3 items", line)
+		if header.Len() != 0 {
+			return nil, fmt.Errorf("invalid command line %q: extra data after line count", line)
+		}
+		if count < 1 || start < 0 || (cmdType == 'd' && start == 0) {
+			return nil, fmt.Errorf("invalid command line %q: invalid start or line count", line)
 		}
 
 		switch cmdType {
