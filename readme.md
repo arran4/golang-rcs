@@ -556,9 +556,10 @@ is replaced only after the result is staged.
 
 Repeated lines can admit several valid alignments. A deletion may align with a
 later identical line and overlap an edit on that line. A different line after a
-repeated run can anchor a shared deletion. Matching insertions can reveal
-separate replacements around repeated context. Some conflict boundaries and
-exit statuses still differ from GNU `rcsmerge`.
+repeated run, or a wholly unchanged preceding run at EOF, can anchor a shared
+deletion. Matching insertions can reveal separate replacements around repeated
+context. Some conflict boundaries and exit statuses still differ from GNU
+`rcsmerge`.
 
 ### `gorcs clean`
 

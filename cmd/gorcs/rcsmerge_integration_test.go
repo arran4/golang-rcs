@@ -92,6 +92,10 @@ func TestMergeCommand(t *testing.T) {
 		{name: "split-replacement-write", working: "split-replacement.txt", archive: "split-replacement.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "unequal-insertions-A", working: "unequal-insertions.txt", archive: "unequal-insertions.rcs", args: []string{"-q", "-A", "-p1.1"}},
 		{name: "unequal-insertions-E", working: "unequal-insertions.txt", archive: "unequal-insertions.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-shared-A", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "eof-shared-E", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-shared-write", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "eof-shared-swapped", working: "eof-shared-swapped.txt", archive: "eof-shared-swapped.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
