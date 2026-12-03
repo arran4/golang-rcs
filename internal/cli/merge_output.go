@@ -28,21 +28,36 @@ func (h *mergeHunk) shift(lines int) {
 	h.changedEnd += lines
 }
 
+func (h mergeHunk) leftmost(base, changed []string, limit int) mergeHunk {
+	for h.baseStart > limit &&
+		((h.insertion() && changed[h.changedStart-1] == changed[h.changedEnd-1]) ||
+			(h.deletion() && base[h.baseStart-1] == base[h.baseEnd-1])) {
+		h.shift(-1)
+	}
+	return h
+}
+
 func mergeHunks(base, changed []string) []mergeHunk {
 	hunks := linediff.Hunks(base, changed, linediff.Context(0))
 	result := make([]mergeHunk, 0, len(hunks))
 	for i, hunk := range hunks {
 		edit := mergeHunk{hunk.PosX, hunk.EndX, hunk.PosY, hunk.EndY}
-		precedingReplacement := false
+		preserveDeletionPosition := false
 		if len(result) != 0 {
 			previous := &result[len(result)-1]
-			left := edit
-			for left.baseStart > previous.baseEnd &&
-				((left.insertion() && changed[left.changedStart-1] == changed[left.changedEnd-1]) ||
-					(left.deletion() && base[left.baseStart-1] == base[left.baseEnd-1])) {
-				left.shift(-1)
-			}
+			left := edit.leftmost(base, changed, previous.baseEnd)
 			if left.baseStart == previous.baseEnd {
+				// Keep the insertion separate when this deletion can join
+				// a following multi-line deletion through repeated context.
+				if previous.insertion() && edit.deletion() && i+1 < len(hunks) {
+					following := hunks[i+1]
+					next := mergeHunk{following.PosX, following.EndX, following.PosY, following.EndY}
+					if next.deletion() && next.baseEnd-next.baseStart > 1 &&
+						next.leftmost(base, changed, edit.baseEnd).baseStart == edit.baseEnd {
+						result = append(result, edit)
+						continue
+					}
+				}
 				previous.baseEnd = left.baseEnd
 				previous.changedEnd = left.changedEnd
 				continue
@@ -65,7 +80,13 @@ func mergeHunks(base, changed []string) []mergeHunk {
 					edit.changedStart = edit.changedEnd
 				}
 			}
-			precedingReplacement = !previous.insertion() && !previous.deletion()
+			if edit.deletion() && !previous.insertion() && !previous.deletion() {
+				anchor := unchangedRunStart(base, edit.baseStart, previous.baseEnd)
+				// A replacement that adds to the start of the anchor run
+				// changes that run even if its base lines are still present.
+				preserveDeletionPosition = anchor < 0 || anchor == previous.baseEnd &&
+					changed[previous.changedEnd-1] == base[anchor]
+			}
 		}
 		hasNext := i+1 < len(hunks)
 		limit := len(base)
@@ -80,9 +101,9 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				(shifted.deletion() && base[shifted.baseStart] == base[shifted.baseEnd])) {
 			shifted.shift(1)
 		}
-		// Preserve the left alignment of a deletion after a replacement
-		// unless moving it joins the next change.
-		if edit.insertion() || !precedingReplacement || hasNext && shifted.baseEnd == limit {
+		// Preserve the alignment after a nearby replacement unless moving
+		// the deletion joins the next change.
+		if !preserveDeletionPosition || hasNext && shifted.baseEnd == limit {
 			edit = shifted
 		}
 		result = append(result, edit)
@@ -124,7 +145,7 @@ func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int
 		}
 	}
 	if b.baseEnd == len(base) {
-		if !hasUnchangedRunBefore(base, suffix, mergedEnd) {
+		if unchangedRunStart(base, suffix, mergedEnd) < 0 {
 			return 0, 0
 		}
 	} else if base[b.baseEnd] == repeated {
@@ -141,20 +162,24 @@ func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int
 	return prefixStart, suffix
 }
 
-// At EOF, use the preceding run as an anchor only if both sides left it whole.
-func hasUnchangedRunBefore(base []string, start, mergedEnd int) bool {
+// unchangedRunStart locates the preceding run of a distinct line. It returns
+// -1 if the last edit touched that run.
+func unchangedRunStart(base []string, start, mergedEnd int) int {
 	repeated := base[start]
 	for start > mergedEnd && base[start-1] == repeated {
 		start--
 	}
 	if start == mergedEnd {
-		return false
+		return -1
 	}
 	anchor := base[start-1]
 	for start > mergedEnd && base[start-1] == anchor {
 		start--
 	}
-	return start > mergedEnd || mergedEnd == 0 || base[mergedEnd-1] != anchor
+	if start == mergedEnd && mergedEnd > 0 && base[mergedEnd-1] == anchor {
+		return -1
+	}
+	return start
 }
 
 func mergeContents(working, base, incoming string, labels mergeLabels, showBase bool) (string, bool) {

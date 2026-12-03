@@ -482,9 +482,10 @@ later identical line and overlap an edit on that line. Equal deletions within
 a repeated run can count as a shared edit when a different line follows the run.
 At the end of the file, an unchanged preceding run can also anchor a shared
 deletion. When a deletion crosses into the final run, the merge can separate
-its leading line from the deletion shared by both sides. Other repeated-line
-layouts can produce conflict boundaries or exit statuses that differ from GNU
-`rcsmerge`.
+its leading line from the deletion shared by both sides. An intact run can also
+anchor a deletion after a replacement, and adjoining deletions can stay grouped
+across repeated context. Other repeated-line layouts can produce conflict
+boundaries or exit statuses that differ from GNU `rcsmerge`.
 
 ### `gorcs clean`
 

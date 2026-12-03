@@ -97,6 +97,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "eof-grouped-swapped", working: "eof-grouped-swapped.txt", archive: "eof-grouped-swapped.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "eof-separate-A", working: "eof-separate.txt", archive: "eof-separate.rcs", args: []string{"-q", "-A", "-p1.1"}},
 		{name: "eof-separate-E", working: "eof-separate.txt", archive: "eof-separate.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-adjacent-deletions-A", working: "run-adjacent-deletions.txt", archive: "run-adjacent-deletions.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "run-adjacent-deletions-E", working: "run-adjacent-deletions.txt", archive: "run-adjacent-deletions.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-adjacent-deletions-write", working: "run-adjacent-deletions.txt", archive: "run-adjacent-deletions.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "run-anchored-deletion-A", working: "run-anchored-deletion.txt", archive: "run-anchored-deletion.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "run-anchored-deletion-E", working: "run-anchored-deletion.txt", archive: "run-anchored-deletion.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "run-anchored-deletion-write", working: "run-anchored-deletion.txt", archive: "run-anchored-deletion.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "run-extended-context-A", working: "run-extended-context.txt", archive: "run-extended-context.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "run-separate-deletions-A", working: "run-separate-deletions.txt", archive: "run-separate-deletions.rcs", args: []string{"-q", "-A", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
