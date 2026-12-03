@@ -1,9 +1,11 @@
 package cli
 
 import (
+	"crypto/sha256"
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -30,7 +32,7 @@ func TestNormalizeRevisionsRestoresTheBatchAfterRenameFailure(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		staged[i].archive = &normalizationArchive{path: path, before: before, file: rcs.NewFile()}
+		staged[i].archive = &normalizationArchive{path: path, before: before, originalDigest: sha256.Sum256([]byte(original[i])), file: rcs.NewFile()}
 		if err := staged[i].prepare(); err != nil {
 			t.Fatal(err)
 		}
@@ -55,5 +57,105 @@ func TestNormalizeRevisionsRestoresTheBatchAfterRenameFailure(t *testing.T) {
 		if !info.ModTime().Equal(modified) || info.Mode().Perm() != staged[i].archive.before.Mode().Perm() {
 			t.Errorf("metadata changed for %s: mode %o, mtime %v", path, info.Mode().Perm(), info.ModTime())
 		}
+	}
+}
+
+func TestNormalizationRejectsContentChangedBeforeCommit(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		mmap bool
+	}{
+		{name: "read"},
+		{name: "mmap", mmap: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			first := readNormalizationTestArchive(t, filepath.Join(dir, "first,v"), tc.mmap)
+			second := readNormalizationTestArchive(t, filepath.Join(dir, "second,v"), tc.mmap)
+			first.file.RevisionHeads[0].State = "Pre"
+			newer := strings.Replace(string(truncatedDateTestFile), "state Exp", "state Rel", 1)
+			rewriteNormalizationTestArchive(t, second.path, newer, second.before.ModTime())
+
+			if err := writeNormalizedArchives([]*normalizationArchive{first, second}); err == nil {
+				t.Error("normalization accepted a modified input")
+			}
+			assertFileContent(t, first.path, string(truncatedDateTestFile))
+			assertFileContent(t, second.path, newer)
+			entries, err := os.ReadDir(dir)
+			if err != nil || len(entries) != 2 {
+				t.Fatalf("directory after refused normalization = %v, %v", entries, err)
+			}
+		})
+	}
+}
+
+func TestNormalizationRechecksWholeBatchAfterStaging(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	first := readNormalizationTestArchive(t, filepath.Join(dir, "first,v"), false)
+	second := readNormalizationTestArchive(t, filepath.Join(dir, "second,v"), false)
+	first.file.RevisionHeads[0].State = "Pre"
+	staged := []stagedNormalization{{archive: first}, {archive: second}}
+	for i := range staged {
+		if err := staged[i].prepare(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	newer := strings.Replace(string(truncatedDateTestFile), "state Exp", "state Rel", 1)
+	rewriteNormalizationTestArchive(t, second.path, newer, second.before.ModTime())
+
+	if err := commitNormalizedArchives(staged); err == nil {
+		t.Error("normalization accepted an archive modified after staging")
+	}
+	if _, err := os.Stat(staged[0].replacement); err != nil {
+		t.Errorf("normalization published before checking the whole batch: %v", err)
+	}
+	assertFileContent(t, first.path, string(truncatedDateTestFile))
+	assertFileContent(t, second.path, newer)
+}
+
+func TestNormalizationPreservesContentChangedBeforeRollback(t *testing.T) {
+	t.Parallel()
+	archive := readNormalizationTestArchive(t, filepath.Join(t.TempDir(), "archive,v"), false)
+	archive.file.RevisionHeads[0].State = "Pre"
+	staged := []stagedNormalization{{archive: archive}}
+	entry := &staged[0]
+	if err := entry.prepare(); err != nil {
+		t.Fatal(err)
+	}
+	if err := replaceStagedFile(entry.replacement, archive.path); err != nil {
+		t.Fatal(err)
+	}
+	newer := strings.Replace(archive.file.String(), "state Pre", "state Rel", 1)
+	rewriteNormalizationTestArchive(t, archive.path, newer, entry.after.ModTime())
+
+	if err := restoreNormalizedArchives(staged); err == nil || !strings.Contains(err.Error(), entry.backup) {
+		t.Errorf("rollback error = %v, want a preserved backup at %s", err, entry.backup)
+	}
+	if !entry.keepBackup {
+		t.Error("rollback marked the recovery copy for removal")
+	}
+	assertFileContent(t, archive.path, newer)
+	assertFileContent(t, entry.backup, string(truncatedDateTestFile))
+}
+
+func readNormalizationTestArchive(t *testing.T, path string, mmap bool) *normalizationArchive {
+	t.Helper()
+	rewriteNormalizationTestArchive(t, path, string(truncatedDateTestFile), time.Unix(1700000000, 0))
+	archive, err := readNormalizationArchive(path, mmap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return archive
+}
+
+func rewriteNormalizationTestArchive(t *testing.T, path, content string, modified time.Time) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(path, modified, modified); err != nil {
+		t.Fatal(err)
 	}
 }
