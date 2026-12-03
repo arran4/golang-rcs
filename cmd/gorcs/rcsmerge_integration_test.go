@@ -110,6 +110,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "run-anchored-deletion-write", working: "run-anchored-deletion.txt", archive: "run-anchored-deletion.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "run-extended-context-A", working: "run-extended-context.txt", archive: "run-extended-context.rcs", args: []string{"-q", "-A", "-p1.1"}},
 		{name: "run-separate-deletions-A", working: "run-separate-deletions.txt", archive: "run-separate-deletions.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "prefix-overlap-A", working: "prefix-overlap.txt", archive: "prefix-overlap.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "prefix-overlap-E", working: "prefix-overlap.txt", archive: "prefix-overlap.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "prefix-overlap-write", working: "prefix-overlap.txt", archive: "prefix-overlap.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "prefix-disjoint-A", working: "prefix-disjoint.txt", archive: "prefix-disjoint.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "prefix-disjoint-E", working: "prefix-disjoint.txt", archive: "prefix-disjoint.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "prefix-disjoint-write", working: "prefix-disjoint.txt", archive: "prefix-disjoint.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "prefix-following-run-A", working: "prefix-following-run.txt", archive: "prefix-following-run.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "prefix-earlier-deletion-E", working: "prefix-earlier-deletion.txt", archive: "prefix-earlier-deletion.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
