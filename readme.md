@@ -882,3 +882,5 @@ Use `gorcs access-list show file.txt,v` to display the list. Add or remove
 users with `gorcs access-list add -u alice -u bob file.txt,v` or
 `gorcs access-list remove -u alice file.txt,v`. Use
 `gorcs access-list remove --all file.txt,v` to clear the list.
+Access-list edits preserve a target archive that changes while the command is
+preparing the update.

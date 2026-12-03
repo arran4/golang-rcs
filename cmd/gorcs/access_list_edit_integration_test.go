@@ -31,6 +31,7 @@ func TestAccessListEdits(t *testing.T) {
 		status int
 	}{
 		{name: "add to empty", args: []string{"add", "-u", "alice", "-u", "bob"}, before: "empty.rcs", after: "input.rcs"},
+		{name: "unchanged list", args: []string{"add", "-u", "alice"}, before: "input.rcs", after: "input.rcs"},
 		{name: "add without duplicates", args: []string{"add", "-u", "bob", "-u", "charlie"}, before: "input.rcs", after: "add.rcs"},
 		{name: "remove", args: []string{"remove", "-u", "alice"}, before: "input.rcs", after: "remove.rcs"},
 		{name: "clear", args: []string{"remove", "--all"}, before: "input.rcs", after: "clear.rcs"},
