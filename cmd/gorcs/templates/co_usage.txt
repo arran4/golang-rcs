@@ -16,6 +16,7 @@ Check out an RCS revision
     {{formatFlagRow 15 0 "-w string" "" "User for lock operations"}}
     {{formatFlagRow 15 0 "-f [=*string]" "" "Replace a writable working file, optionally selecting a revision"}}
     {{formatFlagRow 15 0 "--force" "" "Replace a writable working file"}}
+    {{formatFlagRow 15 0 "-M [=*string]" "" "Set the working file modification time to the selected revision"}}
     {{formatFlagRow 15 0 "--quiet, -q" "" "Suppress status output"}}
     {{formatFlagRow 15 0 "-d string" "" "Select the most recent revision at or before this date"}}
     {{formatFlagRow 15 0 "-z string" "" "Time zone for dates and keyword substitutions"}}

@@ -35,6 +35,8 @@ func TestCo_Execute(t *testing.T) {
 	args = append(args, "-f")
 	args = append(args, "test")
 	args = append(args, "--force")
+	args = append(args, "-M")
+	args = append(args, "test")
 	args = append(args, "--quiet")
 	args = append(args, "-d")
 	args = append(args, "test")

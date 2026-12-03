@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"time"
 )
 
 func editArchiveFile(path string, edit func([]byte) ([]byte, error)) error {
@@ -127,27 +128,36 @@ func sameFileSnapshot(current, previous os.FileInfo) bool {
 		current.Size() == previous.Size() && current.ModTime().Equal(previous.ModTime())
 }
 
-func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
+func stageFile(target string, mode os.FileMode, write func(io.Writer) error, modified ...time.Time) (string, error) {
 	file, err := os.CreateTemp(filepath.Dir(target), ".gorcs-*")
 	if err != nil {
 		return "", err
 	}
 	temp := file.Name()
-	if err := finishFileWrite(file, mode, write); err != nil {
+	if err := finishFileWrite(file, mode, write, modified...); err != nil {
 		return "", errors.Join(err, removeStagedFile(temp))
 	}
 	return temp, nil
 }
 
-func finishFileWrite(file *os.File, mode os.FileMode, write func(io.Writer) error) error {
+func finishFileWrite(file *os.File, mode os.FileMode, write func(io.Writer) error, modified ...time.Time) error {
 	err := write(file)
-	if err == nil {
+	if err == nil && len(modified) == 0 {
 		err = file.Chmod(mode)
 	}
 	if err == nil {
 		err = file.Sync()
 	}
-	return errors.Join(err, file.Close())
+	err = errors.Join(err, file.Close())
+	if err != nil || len(modified) == 0 {
+		return err
+	}
+
+	// Apply the revision time after closing the writer and before making the file read-only.
+	if err := os.Chtimes(file.Name(), time.Time{}, modified[0]); err != nil {
+		return err
+	}
+	return os.Chmod(file.Name(), mode)
 }
 
 func replaceStagedFile(temp, target string) error {
