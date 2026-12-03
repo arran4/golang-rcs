@@ -3468,6 +3468,677 @@ aW5lIDAKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCg==
 bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
 aW5lIDAKbGluZSAyCmxpbmUgMgpsaW5lIDQKbGluZSAzCmxpbmUgMwo=
 -- run-edit-unbalanced-context-E.err.base64 --
+-- across-insertion-replacement.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 0
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a13 1
+line 0
+d29 1
+@
+-- across-insertion-replacement.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDAKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- across-insertion-replacement-A.status --
+1
+-- across-insertion-replacement-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dAp8fHx8fHx8IDEuMQpsaW5lIDEKbGluZSAyCj09
+PT09PT0KbGluZSAxCmxpbmUgMgpsaW5lIDAKPj4+Pj4+PiAxLjIKbGluZSAyCmxpbmUgMgpsaW5l
+IDAKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MwpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+bGluZSAzCmxpbmUgMwo=
+-- across-insertion-replacement-A.err.base64 --
+-- across-insertion-replacement-E.status --
+1
+-- across-insertion-replacement-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dAo9PT09PT09CmxpbmUgMQpsaW5lIDIKbGluZSAw
+Cj4+Pj4+Pj4gMS4yCmxpbmUgMgpsaW5lIDIKbGluZSAwCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5l
+IDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- across-insertion-replacement-E.err.base64 --
+-- across-insertion-replacement-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dAo9PT09PT09CmxpbmUgMQpsaW5lIDIKbGluZSAw
+Cj4+Pj4+Pj4gMS4yCmxpbmUgMgpsaW5lIDIKbGluZSAwCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5l
+IDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- across-insertion-replacement-write.status --
+1
+-- across-insertion-replacement-write.out.base64 --
+-- across-insertion-replacement-write.err.base64 --
+-- across-insertion-deletion.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 0
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 1
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a11 2
+line 0
+line 1
+d20 1
+d39 1
+a39 1
+line 3
+@
+-- across-insertion-deletion.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- across-insertion-deletion-A.status --
+1
+-- across-insertion-deletion-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMAo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDAKbGluZSAxCmxpbmUg
+MAp8fHx8fHx8IDEuMQpsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCj09PT09PT0K
+bGluZSAxCmxpbmUgMQpsaW5lIDEKPj4+Pj4+PiAxLjIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- across-insertion-deletion-A.err.base64 --
+-- across-insertion-deletion-E.status --
+1
+-- across-insertion-deletion-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMAo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDAKbGluZSAxCmxpbmUg
+MAo9PT09PT09CmxpbmUgMQpsaW5lIDEKbGluZSAxCj4+Pj4+Pj4gMS4yCmxpbmUgMQpsaW5lIDEK
+bGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGlu
+ZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- across-insertion-deletion-E.err.base64 --
+-- across-insertion-deletion-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMAo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDAKbGluZSAxCmxpbmUg
+MAo9PT09PT09CmxpbmUgMQpsaW5lIDEKbGluZSAxCj4+Pj4+Pj4gMS4yCmxpbmUgMQpsaW5lIDEK
+bGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGlu
+ZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- across-insertion-deletion-write.status --
+1
+-- across-insertion-deletion-write.out.base64 --
+-- across-insertion-deletion-write.err.base64 --
+-- across-insertion-two-lines.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 0
+line 2
+line 2
+line 0
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a19 3
+line 1
+line 2
+line 2
+d25 1
+d28 1
+@
+-- across-insertion-two-lines.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDAK
+-- across-insertion-two-lines-A.status --
+1
+-- across-insertion-two-lines-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAy
+CmxpbmUgMQpsaW5lIDIKfHx8fHx8fCAxLjEKbGluZSAxCmxpbmUgMgpsaW5lIDIKPT09PT09PQo+
+Pj4+Pj4+IDEuMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMApsaW5l
+IDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAwCg==
+-- across-insertion-two-lines-A.err.base64 --
+-- across-insertion-two-lines-E.status --
+1
+-- across-insertion-two-lines-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAy
+CmxpbmUgMQpsaW5lIDIKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDIKbGluZSAyCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxp
+bmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGlu
+ZSAwCg==
+-- across-insertion-two-lines-E.err.base64 --
+-- across-insertion-two-lines-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAy
+CmxpbmUgMQpsaW5lIDIKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDIKbGluZSAyCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxp
+bmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGlu
+ZSAwCg==
+-- across-insertion-two-lines-write.status --
+1
+-- across-insertion-two-lines-write.out.base64 --
+-- across-insertion-two-lines-write.err.base64 --
+-- across-insertion-shared.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a10 1
+line 0
+a20 2
+line 1
+line 2
+a30 1
+line 3
+@
+-- across-insertion-shared.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- across-insertion-shared-A.status --
+1
+-- across-insertion-shared-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCjw8PDw8PDwgMS4xCmxpbmUgMApsaW5lIDEKPT09PT09PQo+Pj4+Pj4+IDEu
+MgpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAx
+CmxpbmUgMgpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIK
+bGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- across-insertion-shared-A.err.base64 --
+-- across-insertion-shared-E.status --
+0
+-- across-insertion-shared-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMK
+-- across-insertion-shared-E.err.base64 --
+-- across-insertion-balanced.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a7 1
+line 0
+a13 4
+line 1
+line 1
+line 2
+line 2
+a19 2
+line 3
+line 3
+@
+-- across-insertion-balanced.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQps
+aW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGlu
+ZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- across-insertion-balanced-A.status --
+1
+-- across-insertion-balanced-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCjw8PDw8PDwg
+MS4xCmxpbmUgMApsaW5lIDEKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDEKbGluZSAyCmxpbmUg
+MQpsaW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAy
+CmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+bGluZSAzCg==
+-- across-insertion-balanced-A.err.base64 --
+-- across-insertion-balanced-E.status --
+0
+-- across-insertion-balanced-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQps
+aW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxp
+bmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGlu
+ZSAzCmxpbmUgMwpsaW5lIDMK
+-- across-insertion-balanced-E.err.base64 --
+-- across-insertion-distinct.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 4
+line 2
+line 2
+line 3
+line 3
+line 3
+line 5
+@
+
+
+1.1
+log
+@base
+@
+text
+@d17 1
+a17 1
+line 3
+@
+-- across-insertion-distinct.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDAKbGluZSAyCmxpbmUgNApsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- across-insertion-distinct-E.status --
+0
+-- across-insertion-distinct-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDAKbGluZSAyCmxpbmUgNApsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgNQo=
+-- across-insertion-distinct-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -3985,3 +4656,71 @@ printf 'line %s\n' "${run_edit_local[@]}" > run-edit-unbalanced-context.txt
 printf '%s\n' '-- run-edit-unbalanced-context.txt.base64 --'
 base64 run-edit-unbalanced-context.txt
 record run-edit-unbalanced-context-E run-edit-unbalanced-context.rcs run-edit-unbalanced-context.txt no -q -E -p1.1
+
+# The replacement moves a deleted line across an intervening insertion.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+across_local=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 0 2 2 2 2 2 2 2 3 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+across_incoming=(0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 0 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+repeat_archive across-insertion-replacement.rcs "${across_incoming[@]}"
+printf 'line %s\n' "${across_local[@]}" > across-insertion-replacement.txt
+printf '%s\n' '-- across-insertion-replacement.txt.base64 --'
+base64 across-insertion-replacement.txt
+record across-insertion-replacement-A across-insertion-replacement.rcs across-insertion-replacement.txt no -q -A -p1.1
+record across-insertion-replacement-E across-insertion-replacement.rcs across-insertion-replacement.txt no -q -E -p1.1
+record across-insertion-replacement-write across-insertion-replacement.rcs across-insertion-replacement.txt yes -q -E -r1.1 -r1.2
+
+# Two deletions combine across an intervening insertion.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3)
+across_local=(0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3)
+across_incoming=(0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 0 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 1 3 3 3 3 3 3 3 3)
+repeat_archive across-insertion-deletion.rcs "${across_incoming[@]}"
+printf 'line %s\n' "${across_local[@]}" > across-insertion-deletion.txt
+printf '%s\n' '-- across-insertion-deletion.txt.base64 --'
+base64 across-insertion-deletion.txt
+record across-insertion-deletion-A across-insertion-deletion.rcs across-insertion-deletion.txt no -q -A -p1.1
+record across-insertion-deletion-E across-insertion-deletion.rcs across-insertion-deletion.txt no -q -E -p1.1
+record across-insertion-deletion-write across-insertion-deletion.rcs across-insertion-deletion.txt yes -q -E -r1.1 -r1.2
+
+# Two deleted lines can move across the intervening insertion.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3)
+across_local=(0 0 0 0 0 0 0 0 1 0 1 1 2 1 1 1 1 1 1 1 1 2 1 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 0)
+across_incoming=(0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 2 2 2 2 2 0 2 2 0 2 3 3 3 3 3 3 3 3 3 3)
+repeat_archive across-insertion-two-lines.rcs "${across_incoming[@]}"
+printf 'line %s\n' "${across_local[@]}" > across-insertion-two-lines.txt
+printf '%s\n' '-- across-insertion-two-lines.txt.base64 --'
+base64 across-insertion-two-lines.txt
+record across-insertion-two-lines-A across-insertion-two-lines.rcs across-insertion-two-lines.txt no -q -A -p1.1
+record across-insertion-two-lines-E across-insertion-two-lines.rcs across-insertion-two-lines.txt no -q -E -p1.1
+record across-insertion-two-lines-write across-insertion-two-lines.rcs across-insertion-two-lines.txt yes -q -E -r1.1 -r1.2
+
+# Both sides delete the same line across the run boundary.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3)
+across_local=(0 0 0 0 0 0 0 0 0 0 1 1 1 1 2 1 1 1 2 1 1 1 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3)
+across_incoming=(0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3)
+repeat_archive across-insertion-shared.rcs "${across_incoming[@]}"
+printf 'line %s\n' "${across_local[@]}" > across-insertion-shared.txt
+printf '%s\n' '-- across-insertion-shared.txt.base64 --'
+base64 across-insertion-shared.txt
+record across-insertion-shared-A across-insertion-shared.rcs across-insertion-shared.txt no -q -A -p1.1
+record across-insertion-shared-E across-insertion-shared.rcs across-insertion-shared.txt no -q -E -p1.1
+
+# One of two deletions stays with the later group.
+repeat_base=(0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3)
+across_local=(0 0 0 0 0 0 0 1 2 1 1 2 1 1 1 1 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3)
+across_incoming=(0 0 0 0 0 0 0 1 1 1 1 1 1 2 2 2 2 2 2 3 3 3 3 3 3)
+repeat_archive across-insertion-balanced.rcs "${across_incoming[@]}"
+printf 'line %s\n' "${across_local[@]}" > across-insertion-balanced.txt
+printf '%s\n' '-- across-insertion-balanced.txt.base64 --'
+base64 across-insertion-balanced.txt
+record across-insertion-balanced-A across-insertion-balanced.rcs across-insertion-balanced.txt no -q -A -p1.1
+record across-insertion-balanced-E across-insertion-balanced.rcs across-insertion-balanced.txt no -q -E -p1.1
+
+# A distinct line separates the deletions.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 4 2 2 3 3 3 3)
+across_local=(0 0 0 0 1 1 1 2 0 2 4 2 3 3 3 3 3)
+across_incoming=(0 0 0 0 1 1 1 1 2 2 4 2 2 3 3 3 5)
+repeat_archive across-insertion-distinct.rcs "${across_incoming[@]}"
+printf 'line %s\n' "${across_local[@]}" > across-insertion-distinct.txt
+printf '%s\n' '-- across-insertion-distinct.txt.base64 --'
+base64 across-insertion-distinct.txt
+record across-insertion-distinct-E across-insertion-distinct.rcs across-insertion-distinct.txt no -q -E -p1.1

@@ -45,6 +45,12 @@ func mergeHunks(base, changed []string) []mergeHunk {
 		edit := mergeHunk{hunk.PosX, hunk.EndX, hunk.PosY, hunk.EndY}
 		preserveEditPosition := false
 		if len(result) != 0 {
+			if moveDeletionAcrossInsertion(base, changed, result, &edit, hunks[i+1:]) {
+				if !edit.deletion() {
+					result = append(result, edit)
+				}
+				continue
+			}
 			previous := &result[len(result)-1]
 			left := edit.leftmost(base, changed, previous.baseEnd)
 			if left.baseStart == previous.baseEnd {
@@ -150,6 +156,45 @@ func mergeHunks(base, changed []string) []mergeHunk {
 		result = append(result, edit)
 	}
 	return result
+}
+
+// moveDeletionAcrossInsertion joins deleted lines across an insertion into a
+// repeated run. The insertion stays in the same place in the changed input
+// while the intervening lines match at later base coordinates.
+func moveDeletionAcrossInsertion(base, changed []string, prior []mergeHunk, edit *mergeHunk, following []linediff.Hunk[string]) bool {
+	if len(prior) < 2 || edit.insertion() || edit.baseEnd-edit.baseStart > 2 {
+		return false
+	}
+	earlier, insertion := &prior[len(prior)-2], &prior[len(prior)-1]
+	if !earlier.deletion() || earlier.baseEnd-earlier.baseStart != 1 ||
+		!insertion.insertion() || insertion.changedEnd-insertion.changedStart != 1 ||
+		earlier.baseEnd >= insertion.baseStart || insertion.baseEnd >= edit.baseStart {
+		return false
+	}
+	repeated := base[earlier.baseEnd]
+	inserted := changed[insertion.changedStart]
+	if base[earlier.baseEnd-1] == repeated || inserted == repeated ||
+		slices.ContainsFunc(base[earlier.baseEnd:edit.baseEnd], func(line string) bool { return line != repeated }) {
+		return false
+	}
+	if !edit.deletion() &&
+		(edit.changedEnd-edit.changedStart != 1 || changed[edit.changedStart] == repeated) {
+		return false
+	}
+	if len(following) != 0 {
+		next := following[0].PosX
+		// A later edit in this run can change how the deletions group.
+		if next < len(base) && base[next] == repeated &&
+			!slices.ContainsFunc(base[edit.baseEnd:next], func(line string) bool { return line != repeated }) {
+			return false
+		}
+	}
+	count := edit.baseEnd - edit.baseStart
+	earlier.baseEnd += count
+	insertion.baseStart += count
+	insertion.baseEnd += count
+	edit.baseStart = edit.baseEnd
+	return true
 }
 
 // joinReplacementAcrossRun can use the earlier insertion to replace the
@@ -288,6 +333,10 @@ func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int
 	if len(local) == 0 || len(remote) == 0 {
 		return 0, 0
 	}
+	if local[0].baseStart == remote[0].baseStart {
+		alignSharedDeletionPrefix(base, local, remote)
+		return 0, 0
+	}
 	earlier, later, previous := local, remote, lastLocal
 	if local[0].baseStart > remote[0].baseStart {
 		earlier, later, previous = remote, local, lastRemote
@@ -330,6 +379,45 @@ func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int
 	a.baseStart = suffix
 	a.shift(b.baseStart - suffix)
 	return prefixStart, suffix
+}
+
+// alignSharedDeletionPrefix compares deletions spanning two runs when one
+// side grouped part of the deletion with a later change.
+func alignSharedDeletionPrefix(base []string, local, remote []mergeHunk) {
+	shorter, longer := local, remote
+	if local[0].baseEnd > remote[0].baseEnd {
+		shorter, longer = remote, local
+	}
+	a, b := &shorter[0], longer[0]
+	if !a.deletion() || !b.deletion() || a.baseEnd-a.baseStart != 1 || b.baseEnd-a.baseEnd != 1 ||
+		len(shorter) < 2 || len(longer) < 2 {
+		return
+	}
+	next := &shorter[1]
+	line := base[a.baseEnd]
+	if !next.deletion() || next.baseEnd-next.baseStart < 2 || next.baseStart <= b.baseEnd ||
+		base[a.baseStart] == line ||
+		slices.ContainsFunc(base[a.baseEnd:next.baseStart+1], func(value string) bool { return value != line }) {
+		return
+	}
+	split := next.baseStart + 1
+	for split < next.baseEnd && base[split] == line {
+		split++
+	}
+	if split == next.baseEnd {
+		return
+	}
+	// With two deleted lines in each of three runs, the later group
+	// retains one line from the middle run.
+	if split-next.baseStart == 2 && next.baseEnd-split == 2 && len(shorter) > 2 &&
+		shorter[2].baseEnd-shorter[2].baseStart == 2 {
+		split--
+	}
+	if longer[len(longer)-1].baseEnd >= split {
+		return
+	}
+	a.baseEnd += split - next.baseStart
+	next.baseStart = split
 }
 
 // unchangedRunStart locates the preceding run of a distinct line. It returns

@@ -149,6 +149,20 @@ func TestMergeCommand(t *testing.T) {
 		{name: "run-edit-paired-replacements-write", working: "run-edit-paired-replacements.txt", archive: "run-edit-paired-replacements.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "run-edit-earlier-replacement-E", working: "run-edit-earlier-replacement.txt", archive: "run-edit-earlier-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "run-edit-unbalanced-context-E", working: "run-edit-unbalanced-context.txt", archive: "run-edit-unbalanced-context.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "across-insertion-replacement-A", working: "across-insertion-replacement.txt", archive: "across-insertion-replacement.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "across-insertion-replacement-E", working: "across-insertion-replacement.txt", archive: "across-insertion-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "across-insertion-replacement-write", working: "across-insertion-replacement.txt", archive: "across-insertion-replacement.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "across-insertion-deletion-A", working: "across-insertion-deletion.txt", archive: "across-insertion-deletion.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "across-insertion-deletion-E", working: "across-insertion-deletion.txt", archive: "across-insertion-deletion.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "across-insertion-deletion-write", working: "across-insertion-deletion.txt", archive: "across-insertion-deletion.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "across-insertion-two-lines-A", working: "across-insertion-two-lines.txt", archive: "across-insertion-two-lines.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "across-insertion-two-lines-E", working: "across-insertion-two-lines.txt", archive: "across-insertion-two-lines.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "across-insertion-two-lines-write", working: "across-insertion-two-lines.txt", archive: "across-insertion-two-lines.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "across-insertion-shared-A", working: "across-insertion-shared.txt", archive: "across-insertion-shared.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "across-insertion-shared-E", working: "across-insertion-shared.txt", archive: "across-insertion-shared.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "across-insertion-balanced-A", working: "across-insertion-balanced.txt", archive: "across-insertion-balanced.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "across-insertion-balanced-E", working: "across-insertion-balanced.txt", archive: "across-insertion-balanced.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "across-insertion-distinct-E", working: "across-insertion-distinct.txt", archive: "across-insertion-distinct.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
