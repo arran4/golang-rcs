@@ -401,7 +401,9 @@ the current directory. Supply both arguments to choose the working path.
 gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-f`, `--force`: Replace a writable working file.
+- `-f`, `--force`: Replace a writable working file. Checkout preserves edits
+  detected while preparing the replacement, including same-size edits to
+  readable files.
 - `-r REV`: Select a revision or symbolic name.
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.
