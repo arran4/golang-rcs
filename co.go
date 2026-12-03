@@ -27,9 +27,9 @@ const (
 
 type WithRevision string
 
-// WithRevisionCeiling opts into GNU RCS numeric selection. A complete revision
-// number selects the greatest revision on its branch at or below that number.
-// Date and state conditions are checked against that revision.
+// WithRevisionCeiling opts into GNU RCS selection, including compound symbolic
+// selectors. A complete revision number selects the greatest revision on its
+// branch at or below that number. Date and state conditions apply to that revision.
 type WithRevisionCeiling bool
 
 type WithDate time.Time
@@ -106,12 +106,9 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	fixedRevision := false
 	if revision != file.Head || useCeiling && explicitRevision {
 		if !useCeiling || canonicalRevisionFields(revision) == nil {
-			for _, symbol := range file.Symbols {
-				if symbol != nil && symbol.Name == revision {
-					selectedSymbol = symbol
-					revision = symbol.Revision
-					break
-				}
+			selectedSymbol = file.symbolByName(revision)
+			if selectedSymbol != nil {
+				revision = selectedSymbol.Revision
 			}
 		}
 		var err error
@@ -181,10 +178,7 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 }
 
 func (file *File) checkoutCeilingRevision(selector string) (string, bool, error) {
-	fields := canonicalRevisionFields(selector)
-	if strings.HasPrefix(selector, ".") {
-		fields = file.relativeRevisionFields(selector)
-	}
+	fields := file.checkoutRevisionFields(selector)
 	if fields == nil {
 		start, err := file.checkoutStartRevision(selector)
 		return start, false, err
@@ -221,6 +215,65 @@ func (file *File) checkoutCeilingRevision(selector string) (string, bool, error)
 		return "", false, fmt.Errorf("no revision on branch %q matches %q", strings.Join(fields, "."), selector)
 	}
 	return best, fixed, nil
+}
+
+func (file *File) checkoutRevisionFields(selector string) []string {
+	if selector == "." {
+		return file.relativeRevisionFields(".")
+	}
+	number, terminalDot := strings.CutSuffix(selector, ".")
+	if fields := canonicalRevisionFields(number); fields != nil {
+		if terminalDot && (len(fields)%2 == 0 || strings.Join(fields, ".") != number) {
+			return nil
+		}
+		return fields
+	}
+	if terminalDot && strings.ContainsRune(number, '.') {
+		return nil
+	}
+
+	var fields []string
+	for number != "" {
+		if strings.HasPrefix(number, ".") {
+			// A relative selector starts again from the default branch.
+			fields = file.relativeRevisionFields(".")
+			if fields == nil {
+				return nil
+			}
+			number = strings.TrimLeft(number, ".")
+		}
+		component, rest, _ := strings.Cut(number, ".")
+		if field := canonicalRevisionFields(component); field != nil {
+			if strings.HasPrefix(rest, ".") {
+				return nil
+			}
+			fields = append(fields, field[0])
+		} else {
+			symbol := file.symbolByName(component)
+			if symbol == nil {
+				return nil
+			}
+			value := canonicalRevisionFields(symbol.Revision)
+			if value == nil {
+				return nil
+			}
+			if hasCVSMagicComponent(value) {
+				value = slices.Delete(value, len(value)-2, len(value)-1)
+			}
+			fields = append(fields, value...)
+		}
+		number = rest
+	}
+	return fields
+}
+
+func (file *File) symbolByName(name string) *Symbol {
+	for _, symbol := range file.Symbols {
+		if symbol != nil && symbol.Name == name {
+			return symbol
+		}
+	}
+	return nil
 }
 
 func (file *File) relativeRevisionFields(selector string) []string {
