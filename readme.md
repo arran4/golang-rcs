@@ -404,6 +404,35 @@ Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
 Pass `rcs.WithRevisionCeiling(true)` to allow a numeric selector to resolve to
 the greatest available revision at or below it on the same branch.
 
+### `gorcs ci` (alias `checkin`)
+
+> **Note:** File modifications are beta.
+
+Checks in a revision to an RCS file.
+
+```bash
+gorcs ci [-q] [-l[REV]] [-u[REV]] [-r <REV>] [-f[REV]] [-m <MSG>] [-w <USER>] [-s <STATE>] [-d <DATE>] [-z <ZONE>] [file ...]
+```
+
+- `-l[REV]`: Check in and lock — keep working file writable.
+- `-u[REV]`: Check in and unlock — keep working file read-only.
+- `-r <REV>`: Set the revision number explicitly (e.g., `-r1.5`).
+- `-f[REV]`: Force checkin even when text is unchanged from head.
+- `-m <MSG>`: Log message for the new revision.
+- `-w <USER>`: Override author name (defaults to current user).
+- `-s <STATE>`: Set revision state (Exp, Stab, Rel, ...).
+- `-d <DATE>`: Override checkin date.
+- `-z <ZONE>`: Timezone for date parsing.
+- `-q`: Quiet mode.
+
+Without `-l` or `-u`, the working file is removed after checkin (traditional RCS behavior).
+
+**Limitations:**
+
+- Working-file text is preserved without adding a trailing newline.
+- Only trunk revisions (`N.M`) are supported. Explicit branch checkins
+  (e.g. `-r1.1.1.1`) are rejected.
+
 ### `gorcs co` (alias `checkout`)
 
 Check out a revision and optionally update its lock. A working filename
@@ -552,6 +581,31 @@ gorcs init [-t <description>] [file ...]
 gorcs init -t "Initial Description" file.txt
 ```
 
+### `gorcs description set`
+
+Replace the description of an existing archive. Pass `--text` for inline text,
+`--from` to read the description from a file, or `--text=` to clear it. The
+command preserves the revision data and other archive fields byte for byte.
+
+```shell
+gorcs description set --text 'Updated description' file.txt,v
+gorcs description set --from description.txt RCS/file.txt,v
+```
+
+### `gorcs symbols set` and `gorcs symbols remove`
+
+Assign a symbolic name to a revision or branch with `symbols set`. The target
+can be numeric or refer to an existing name. Omit `--revision` to select the
+latest revision on the default branch. A branch number with a trailing dot,
+such as `1.2.2.`, selects that branch's latest revision. Use `--replace` to move
+an existing name to a different target. `symbols remove` deletes a name.
+
+```shell
+gorcs symbols set --name REL --revision 1.2 file.txt,v
+gorcs symbols set --name REL --revision 1.3 --replace file.txt,v
+gorcs symbols remove --name REL file.txt,v
+```
+
 ### `gorcs access-list copy`
 
 > **Note:** File modifications are beta.
@@ -597,6 +651,8 @@ gorcs access-list append -from new_users.txt,v file1.txt,v
 > **Note:** File modifications are beta.
 
 Changes the log message for a specific revision in one or more RCS files.
+The new message is stored as supplied. Bytes outside the selected log field
+retain their original formatting.
 
 **Usage:**
 
@@ -707,6 +763,23 @@ gorcs state ls file.v
 
 > **Note:** This command is aliased as `ls` to avoid conflict with `log message list` in the current implementation.
 
+### `gorcs revisions delete`
+
+Delete revisions from an archive. Supply a revision, a symbolic name, a
+branch selector for its latest revision, or an inclusive revision range.
+Use `:REV` for the beginning through that revision on its branch and `REV:`
+for that revision through the end of its branch.
+
+```shell
+gorcs revisions delete -o1.2 file.txt
+gorcs revisions delete --range 1.2.2.1:1.2.2.3 file.txt,v
+```
+
+The operation refuses to delete a locked revision or a branch point.
+It preserves the working file, symbolic mappings, and all archive bytes
+unrelated to the deletion. A symbol that names a deleted revision can still
+select an earlier revision under the normal checkout rules.
+
 ### `gorcs log`
 
 Prints information about the RCS file, similar to `rlog`. It supports filtering revisions by state and other criteria.
@@ -733,3 +806,10 @@ gorcs log --filter "state=Exp || state=Prod" file.v
 ## License
 
 MIT.
+
+### Edit archive access lists
+
+Use `gorcs access-list show file.txt,v` to display the list. Add or remove
+users with `gorcs access-list add -u alice -u bob file.txt,v` or
+`gorcs access-list remove -u alice file.txt,v`. Use
+`gorcs access-list remove --all file.txt,v` to clear the list.

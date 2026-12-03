@@ -5,16 +5,24 @@ Subcommands:
 {{ $maxSize := 19 }}{{ if .Recursive }}{{ $maxSize = 20 }}{{ end }}
     {{formatHelpRow $maxSize "access-list" ""}}
 {{- if .Recursive}}
+    {{formatHelpRow $maxSize "access-list add" "Grant access to users"}}
     {{formatHelpRow $maxSize "access-list append" "Append access list from one file to others"}}
     {{formatHelpRow $maxSize "access-list copy" "Copy access list from one file to others"}}
+    {{formatHelpRow $maxSize "access-list remove" "Remove users or clear the access list"}}
+    {{formatHelpRow $maxSize "access-list show" "Print permitted users"}}
 {{- end}}
     {{formatHelpRow $maxSize "branches" ""}}
 {{- if .Recursive}}
     {{formatHelpRow $maxSize "branches default" ""}}
     {{formatHelpRow $maxSize "branches default set" "Set the default branch"}}
 {{- end}}
+    {{formatHelpRow $maxSize "ci" "Check in a working-file revision"}}
     {{formatHelpRow $maxSize "clean" "Remove unmodified working files"}}
     {{formatHelpRow $maxSize "co" "Check out an RCS revision"}}
+    {{formatHelpRow $maxSize "description" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "description set" "Replace the archive description"}}
+{{- end}}
     {{formatHelpRow $maxSize "diff" "Compare archive revisions and working files"}}
     {{formatHelpRow $maxSize "format" "Format an RCS archive"}}
     {{formatHelpRow $maxSize "from-json" "Convert JSON to an RCS archive"}}
@@ -38,11 +46,20 @@ Subcommands:
 {{- end}}
     {{formatHelpRow $maxSize "merge" "Merge archived changes into a working file"}}
     {{formatHelpRow $maxSize "normalize-revisions" "Normalize revision numbers"}}
+    {{formatHelpRow $maxSize "revisions" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "revisions delete" "Delete revisions from an RCS archive"}}
+{{- end}}
     {{formatHelpRow $maxSize "state" ""}}
 {{- if .Recursive}}
     {{formatHelpRow $maxSize "state alter" "Change the state of a revision"}}
     {{formatHelpRow $maxSize "state get" "Print the state of a revision"}}
     {{formatHelpRow $maxSize "state ls" "List revision states"}}
+{{- end}}
+    {{formatHelpRow $maxSize "symbols" ""}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "symbols remove" "Remove a symbolic name from an archive"}}
+    {{formatHelpRow $maxSize "symbols set" "Assign a name to an archive revision or branch"}}
 {{- end}}
     {{formatHelpRow $maxSize "to-json" "Convert an RCS archive to JSON"}}
     {{formatHelpRow $maxSize "to-markdown" "Convert an RCS archive to Markdown"}}

@@ -1,0 +1,534 @@
+GNU RCS deletion and surviving history.
+-- cases.txt --
+legacy-head legacy 1.2
+head trunk 1.5
+oldest trunk 1.1
+empty-survivor trunk MID
+interior-range trunk 1.4:1.3
+open-start trunk :1.2
+open-end trunk 1.4:
+all trunk 1.1:1.5
+range-ceiling trunk 1.3:1.99
+no-op trunk 1.99:
+gap-survivor gap 1.2:1.4
+absent-upper gap 1.3:1.4 error
+branch-tip branch BR
+branch-start branch OLD
+branch-middle branch .2
+entire-branch branch 1.2.2.1:1.2.2.3
+different-branches branch 1.1:1.2.2.3 error
+branch-point branch 1.2 error
+locked locked 1.3 error
+missing trunk 1.99 error
+-- legacy.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjAuMDEuMDIuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyMC4wMS4wMS4wMC4wMC4wMDsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QG1vZGlmaWVkCkAKdGV4dApATW9kaWZpZWQgY29udGVudApACgoKMS4xCmxvZwpAaW5pdGlhbApA
+CnRleHQKQGQxIDEKYTEgMQpJbml0aWFsIGNvbnRlbnQKQAo=
+-- trunk.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuNDsKCjEuNApk
+YXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4zOwoKMS4zCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjI7CgoxLjIKZGF0ZQkyMDI2LjAxLjAzLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMTsKCjEu
+MQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJh
+bmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjUKbG9nCkBmaXZlCkAKdGV4dApAZml2ZQpjb21t
+b24KZmluYWxACgoKMS40CmxvZwpAZm91cgpACnRleHQKQGQxIDEKYTEgMQpmb3VyDQpkMyAxCkAK
+CgoxLjMKbG9nCkB0aHJlZQpACnRleHQKQGQxIDEKYTEgMQp0aHJlZQBAQA0KQAoKCjEuMgpsb2cK
+QHR3bwpACnRleHQKQGQxIDIKQAoKCjEuMQpsb2cKQG9uZQpACnRleHQKQGEwIDIKb25lIEBADQpu
+byBmaW5hbCBMRkAK
+-- branch.rcs.base64 --
+aGVhZAkxLjU7CmJyYW5jaAkxLjIuMjsKYWNjZXNzOwpzeW1ib2xzCglPTEQ6MS4yLjIuMQoJQlI6
+MS4yLjIKCUtFRVA6MS41CglNSUQ6MS4zOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CmV4
+cGFuZAlAYkA7CgoKMS41CmRhdGUJMjAyNi4wMS4wNi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJ
+c3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjQ7CgoxLjQKZGF0ZQkyMDI2LjAxLjA1LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4yLjIuMTsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2
+LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0
+CTsKCjEuMi4yLjEKZGF0ZQkyMDI2LjAxLjA3LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0
+ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMi4yLjI7CgoxLjIuMi4yCmRhdGUJMjAyNi4wMS4wOC4w
+My4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjIuMi4z
+OwoKMS4yLjIuMwpkYXRlCTIwMjYuMDEuMDkuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRl
+IEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjUKbG9nCkBmaXZlCkAKdGV4dApA
+Zml2ZQpjb21tb24KZmluYWxACgoKMS40CmxvZwpAZm91cgpACnRleHQKQGQxIDEKYTEgMQpmb3Vy
+DQpkMyAxCkAKCgoxLjMKbG9nCkB0aHJlZQpACnRleHQKQGQxIDEKYTEgMQp0aHJlZQBAQA0KQAoK
+CjEuMgpsb2cKQHR3bwpACnRleHQKQGQxIDIKQAoKCjEuMi4yLjEKbG9nCkBicmFuY2hmaXJzdApA
+CnRleHQKQGEwIDIKYnJhbmNoIGZpcnN0CmNvbW1vbgpACgoKMS4yLjIuMgpsb2cKQGJyYW5jaHNl
+Y29uZApACnRleHQKQGQxIDEKYTEgMQpicmFuY2ggc2Vjb25kIEBADQpACgoKMS4yLjIuMwpsb2cK
+QGJyYW5jaHRoaXJkCkAKdGV4dApAZDEgMQphMSAxCmJyYW5jaCB0aGlyZAAgQEANCmEyIDEKcGFy
+dGlhbEAKCgoxLjEKbG9nCkBvbmUKQAp0ZXh0CkBhMCAyCm9uZSBAQA0Kbm8gZmluYWwgTEZACg==
+-- locked.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzCgl0ZXN0
+ZXI6MS4zOyBzdHJpY3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2
+LjAxLjA2LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0
+CTEuNDsKCjEuNApkYXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRl
+IEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4zOwoKMS4zCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJ
+YXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjI7CgoxLjIKZGF0ZQky
+MDI2LjAxLjAzLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpu
+ZXh0CTEuMTsKCjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0
+YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjUKbG9nCkBmaXZlCkAKdGV4
+dApAZml2ZQpjb21tb24KZmluYWxACgoKMS40CmxvZwpAZm91cgpACnRleHQKQGQxIDEKYTEgMQpm
+b3VyDQpkMyAxCkAKCgoxLjMKbG9nCkB0aHJlZQpACnRleHQKQGQxIDEKYTEgMQp0aHJlZQBAQA0K
+QAoKCjEuMgpsb2cKQHR3bwpACnRleHQKQGQxIDIKQAoKCjEuMQpsb2cKQG9uZQpACnRleHQKQGEw
+IDIKb25lIEBADQpubyBmaW5hbCBMRkAK
+-- gap.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuNQpsb2cKQGZpdmUK
+QAp0ZXh0CkBmaXZlCmNvbW1vbgpmaW5hbEAKCgoxLjMKbG9nCkB0aHJlZQpACnRleHQKQGQxIDEK
+YTEgMQp0aHJlZQBAQA0KZDMgMQpACgoKMS4xCmxvZwpAb25lCkAKdGV4dApAZDEgMgphMiAyCm9u
+ZSBAQA0Kbm8gZmluYWwgTEZACg==
+-- work.txt.base64 --
+bG9jYWwAIEANCndvcmtpbmcgY29weQ==
+-- legacy-head.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjAuMDEuMDEuMDAuMDAuMDA7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBpbml0aWFsCkAKdGV4dApASW5p
+dGlhbCBjb250ZW50CkAK
+-- legacy-head.1.1.base64 --
+SW5pdGlhbCBjb250ZW50Cg==
+-- head.rcs.base64 --
+aGVhZAkxLjQ7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjQKZGF0ZQkyMDI2LjAxLjA1LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2LjAxLjAyLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsKCgpkZXNj
+CkBACgoKMS40CmxvZwpAZm91cgpACnRleHQKQGZvdXINCmNvbW1vbgpACgoKMS4zCmxvZwpAdGhy
+ZWUKQAp0ZXh0CkBkMSAxCmExIDEKdGhyZWUAQEANCkAKCgoxLjIKbG9nCkB0d28KQAp0ZXh0CkBk
+MSAyCkAKCgoxLjEKbG9nCkBvbmUKQAp0ZXh0CkBhMCAyCm9uZSBAQA0Kbm8gZmluYWwgTEZACg==
+-- head.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- head.1.2.base64 --
+-- head.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- head.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- oldest.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuNDsKCjEuNApk
+YXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4zOwoKMS4zCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjI7CgoxLjIKZGF0ZQkyMDI2LjAxLjAzLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsKCgpkZXNj
+CkBACgoKMS41CmxvZwpAZml2ZQpACnRleHQKQGZpdmUKY29tbW9uCmZpbmFsQAoKCjEuNApsb2cK
+QGZvdXIKQAp0ZXh0CkBkMSAxCmExIDEKZm91cg0KZDMgMQpACgoKMS4zCmxvZwpAdGhyZWUKQAp0
+ZXh0CkBkMSAxCmExIDEKdGhyZWUAQEANCkAKCgoxLjIKbG9nCkB0d28KQAp0ZXh0CkBkMSAyCkAK
+-- oldest.1.2.base64 --
+-- oldest.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- oldest.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- oldest.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- empty-survivor.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuNDsKCjEuNApk
+YXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2LjAxLjAyLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsKCgpkZXNj
+CkBACgoKMS41CmxvZwpAZml2ZQpACnRleHQKQGZpdmUKY29tbW9uCmZpbmFsQAoKCjEuNApsb2cK
+QGZvdXIKQAp0ZXh0CkBkMSAxCmExIDEKZm91cg0KZDMgMQpACgoKMS4yCmxvZwpAdHdvCkAKdGV4
+dApAZDEgMgpACgoKMS4xCmxvZwpAb25lCkAKdGV4dApAYTAgMgpvbmUgQEANCm5vIGZpbmFsIExG
+QAo=
+-- empty-survivor.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- empty-survivor.1.2.base64 --
+-- empty-survivor.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- empty-survivor.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- interior-range.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMjsKCjEuMgpk
+YXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuNQpsb2cKQGZpdmUK
+QAp0ZXh0CkBmaXZlCmNvbW1vbgpmaW5hbEAKCgoxLjIKbG9nCkB0d28KQAp0ZXh0CkBkMSAzCkAK
+CgoxLjEKbG9nCkBvbmUKQAp0ZXh0CkBhMCAyCm9uZSBAQA0Kbm8gZmluYWwgTEZACg==
+-- interior-range.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- interior-range.1.2.base64 --
+-- interior-range.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- open-start.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuNDsKCjEuNApk
+YXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4zOwoKMS4zCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuNQpsb2cKQGZpdmUK
+QAp0ZXh0CkBmaXZlCmNvbW1vbgpmaW5hbEAKCgoxLjQKbG9nCkBmb3VyCkAKdGV4dApAZDEgMQph
+MSAxCmZvdXINCmQzIDEKQAoKCjEuMwpsb2cKQHRocmVlCkAKdGV4dApAZDEgMQphMSAxCnRocmVl
+AEBADQpACg==
+-- open-start.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- open-start.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- open-start.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- open-end.rcs.base64 --
+aGVhZAkxLjM7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjMKZGF0ZQkyMDI2LjAxLjA0LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMjsKCjEuMgpk
+YXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMwpsb2cKQHRocmVl
+CkAKdGV4dApAdGhyZWUAQEANCmNvbW1vbgpACgoKMS4yCmxvZwpAdHdvCkAKdGV4dApAZDEgMgpA
+CgoKMS4xCmxvZwpAb25lCkAKdGV4dApAYTAgMgpvbmUgQEANCm5vIGZpbmFsIExGQAo=
+-- open-end.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- open-end.1.2.base64 --
+-- open-end.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- all.rcs.base64 --
+aGVhZAk7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJpY3Q7
+CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoKZGVzYwpAQAo=
+-- range-ceiling.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjIKZGF0ZQkyMDI2LjAxLjAzLjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMTsKCjEuMQpk
+YXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjIKbG9nCkB0d28KQAp0ZXh0CkBACgoKMS4xCmxvZwpA
+b25lCkAKdGV4dApAYTAgMgpvbmUgQEANCm5vIGZpbmFsIExGQAo=
+-- range-ceiling.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- range-ceiling.1.2.base64 --
+-- no-op.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuNDsKCjEuNApk
+YXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4zOwoKMS4zCmRhdGUJMjAyNi4wMS4wNC4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjI7CgoxLjIKZGF0ZQkyMDI2LjAxLjAzLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMTsKCjEu
+MQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJh
+bmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjUKbG9nCkBmaXZlCkAKdGV4dApAZml2ZQpjb21t
+b24KZmluYWxACgoKMS40CmxvZwpAZm91cgpACnRleHQKQGQxIDEKYTEgMQpmb3VyDQpkMyAxCkAK
+CgoxLjMKbG9nCkB0aHJlZQpACnRleHQKQGQxIDEKYTEgMQp0aHJlZQBAQA0KQAoKCjEuMgpsb2cK
+QHR3bwpACnRleHQKQGQxIDIKQAoKCjEuMQpsb2cKQG9uZQpACnRleHQKQGEwIDIKb25lIEBADQpu
+byBmaW5hbCBMRkAK
+-- no-op.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- no-op.1.2.base64 --
+-- no-op.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- no-op.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- no-op.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- gap-survivor.rcs.base64 --
+aGVhZAkxLjU7CmFjY2VzczsKc3ltYm9scwoJS0VFUDoxLjUKCU1JRDoxLjM7CmxvY2tzOyBzdHJp
+Y3Q7CmNvbW1lbnQJQCMgQDsKZXhwYW5kCUBiQDsKCgoxLjUKZGF0ZQkyMDI2LjAxLjA2LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMTsKCjEuMQpk
+YXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjUKbG9nCkBmaXZlCkAKdGV4dApAZml2ZQpjb21tb24K
+ZmluYWxACgoKMS4xCmxvZwpAb25lCkAKdGV4dApAZDEgMwphMyAyCm9uZSBAQA0Kbm8gZmluYWwg
+TEZACg==
+-- gap-survivor.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- gap-survivor.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- absent-upper.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- absent-upper.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- absent-upper.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- branch-tip.rcs.base64 --
+aGVhZAkxLjU7CmJyYW5jaAkxLjIuMjsKYWNjZXNzOwpzeW1ib2xzCglPTEQ6MS4yLjIuMQoJQlI6
+MS4yLjIKCUtFRVA6MS41CglNSUQ6MS4zOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CmV4
+cGFuZAlAYkA7CgoKMS41CmRhdGUJMjAyNi4wMS4wNi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJ
+c3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjQ7CgoxLjQKZGF0ZQkyMDI2LjAxLjA1LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4yLjIuMTsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2
+LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0
+CTsKCjEuMi4yLjEKZGF0ZQkyMDI2LjAxLjA3LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0
+ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMi4yLjI7CgoxLjIuMi4yCmRhdGUJMjAyNi4wMS4wOC4w
+My4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVz
+YwpAQAoKCjEuNQpsb2cKQGZpdmUKQAp0ZXh0CkBmaXZlCmNvbW1vbgpmaW5hbEAKCgoxLjQKbG9n
+CkBmb3VyCkAKdGV4dApAZDEgMQphMSAxCmZvdXINCmQzIDEKQAoKCjEuMwpsb2cKQHRocmVlCkAK
+dGV4dApAZDEgMQphMSAxCnRocmVlAEBADQpACgoKMS4yCmxvZwpAdHdvCkAKdGV4dApAZDEgMgpA
+CgoKMS4yLjIuMQpsb2cKQGJyYW5jaGZpcnN0CkAKdGV4dApAYTAgMgpicmFuY2ggZmlyc3QKY29t
+bW9uCkAKCgoxLjIuMi4yCmxvZwpAYnJhbmNoc2Vjb25kCkAKdGV4dApAZDEgMQphMSAxCmJyYW5j
+aCBzZWNvbmQgQEANCkAKCgoxLjEKbG9nCkBvbmUKQAp0ZXh0CkBhMCAyCm9uZSBAQA0Kbm8gZmlu
+YWwgTEZACg==
+-- branch-tip.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- branch-tip.1.2.base64 --
+-- branch-tip.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- branch-tip.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- branch-tip.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- branch-tip.1.2.2.1.base64 --
+YnJhbmNoIGZpcnN0CmNvbW1vbgo=
+-- branch-tip.1.2.2.2.base64 --
+YnJhbmNoIHNlY29uZCBADQpjb21tb24K
+-- branch-start.rcs.base64 --
+aGVhZAkxLjU7CmJyYW5jaAkxLjIuMjsKYWNjZXNzOwpzeW1ib2xzCglPTEQ6MS4yLjIuMQoJQlI6
+MS4yLjIKCUtFRVA6MS41CglNSUQ6MS4zOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CmV4
+cGFuZAlAYkA7CgoKMS41CmRhdGUJMjAyNi4wMS4wNi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJ
+c3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjQ7CgoxLjQKZGF0ZQkyMDI2LjAxLjA1LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4yLjIuMjsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2
+LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0
+CTsKCjEuMi4yLjIKZGF0ZQkyMDI2LjAxLjA4LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0
+ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMi4yLjM7CgoxLjIuMi4zCmRhdGUJMjAyNi4wMS4wOS4w
+My4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVz
+YwpAQAoKCjEuNQpsb2cKQGZpdmUKQAp0ZXh0CkBmaXZlCmNvbW1vbgpmaW5hbEAKCgoxLjQKbG9n
+CkBmb3VyCkAKdGV4dApAZDEgMQphMSAxCmZvdXINCmQzIDEKQAoKCjEuMwpsb2cKQHRocmVlCkAK
+dGV4dApAZDEgMQphMSAxCnRocmVlAEBADQpACgoKMS4yCmxvZwpAdHdvCkAKdGV4dApAZDEgMgpA
+CgoKMS4yLjIuMgpsb2cKQGJyYW5jaHNlY29uZApACnRleHQKQGEwIDIKYnJhbmNoIHNlY29uZCBA
+QA0KY29tbW9uCkAKCgoxLjIuMi4zCmxvZwpAYnJhbmNodGhpcmQKQAp0ZXh0CkBkMSAxCmExIDEK
+YnJhbmNoIHRoaXJkACBAQA0KYTIgMQpwYXJ0aWFsQAoKCjEuMQpsb2cKQG9uZQpACnRleHQKQGEw
+IDIKb25lIEBADQpubyBmaW5hbCBMRkAK
+-- branch-start.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- branch-start.1.2.base64 --
+-- branch-start.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- branch-start.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- branch-start.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- branch-start.1.2.2.2.base64 --
+YnJhbmNoIHNlY29uZCBADQpjb21tb24K
+-- branch-start.1.2.2.3.base64 --
+YnJhbmNoIHRoaXJkACBADQpjb21tb24KcGFydGlhbA==
+-- branch-middle.rcs.base64 --
+aGVhZAkxLjU7CmJyYW5jaAkxLjIuMjsKYWNjZXNzOwpzeW1ib2xzCglPTEQ6MS4yLjIuMQoJQlI6
+MS4yLjIKCUtFRVA6MS41CglNSUQ6MS4zOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CmV4
+cGFuZAlAYkA7CgoKMS41CmRhdGUJMjAyNi4wMS4wNi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJ
+c3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjQ7CgoxLjQKZGF0ZQkyMDI2LjAxLjA1LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlcwoJMS4yLjIuMTsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2
+LjAxLjAyLjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0
+CTsKCjEuMi4yLjEKZGF0ZQkyMDI2LjAxLjA3LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0
+ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMi4yLjM7CgoxLjIuMi4zCmRhdGUJMjAyNi4wMS4wOS4w
+My4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVz
+YwpAQAoKCjEuNQpsb2cKQGZpdmUKQAp0ZXh0CkBmaXZlCmNvbW1vbgpmaW5hbEAKCgoxLjQKbG9n
+CkBmb3VyCkAKdGV4dApAZDEgMQphMSAxCmZvdXINCmQzIDEKQAoKCjEuMwpsb2cKQHRocmVlCkAK
+dGV4dApAZDEgMQphMSAxCnRocmVlAEBADQpACgoKMS4yCmxvZwpAdHdvCkAKdGV4dApAZDEgMgpA
+CgoKMS4yLjIuMQpsb2cKQGJyYW5jaGZpcnN0CkAKdGV4dApAYTAgMgpicmFuY2ggZmlyc3QKY29t
+bW9uCkAKCgoxLjIuMi4zCmxvZwpAYnJhbmNodGhpcmQKQAp0ZXh0CkBkMSAxCmExIDEKYnJhbmNo
+IHRoaXJkACBAQA0KYTIgMQpwYXJ0aWFsQAoKCjEuMQpsb2cKQG9uZQpACnRleHQKQGEwIDIKb25l
+IEBADQpubyBmaW5hbCBMRkAK
+-- branch-middle.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- branch-middle.1.2.base64 --
+-- branch-middle.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- branch-middle.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- branch-middle.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- branch-middle.1.2.2.1.base64 --
+YnJhbmNoIGZpcnN0CmNvbW1vbgo=
+-- branch-middle.1.2.2.3.base64 --
+YnJhbmNoIHRoaXJkACBADQpjb21tb24KcGFydGlhbA==
+-- entire-branch.rcs.base64 --
+aGVhZAkxLjU7CmJyYW5jaAkxLjIuMjsKYWNjZXNzOwpzeW1ib2xzCglPTEQ6MS4yLjIuMQoJQlI6
+MS4yLjIKCUtFRVA6MS41CglNSUQ6MS4zOwpsb2Nrczsgc3RyaWN0Owpjb21tZW50CUAjIEA7CmV4
+cGFuZAlAYkA7CgoKMS41CmRhdGUJMjAyNi4wMS4wNi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJ
+c3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjQ7CgoxLjQKZGF0ZQkyMDI2LjAxLjA1LjAzLjA0
+LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMzsKCjEuMwpk
+YXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNo
+ZXM7Cm5leHQJMS4yOwoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2LjAxLjAyLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsKCgpkZXNj
+CkBACgoKMS41CmxvZwpAZml2ZQpACnRleHQKQGZpdmUKY29tbW9uCmZpbmFsQAoKCjEuNApsb2cK
+QGZvdXIKQAp0ZXh0CkBkMSAxCmExIDEKZm91cg0KZDMgMQpACgoKMS4zCmxvZwpAdGhyZWUKQAp0
+ZXh0CkBkMSAxCmExIDEKdGhyZWUAQEANCkAKCgoxLjIKbG9nCkB0d28KQAp0ZXh0CkBkMSAyCkAK
+CgoxLjEKbG9nCkBvbmUKQAp0ZXh0CkBhMCAyCm9uZSBAQA0Kbm8gZmluYWwgTEZACg==
+-- entire-branch.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- entire-branch.1.2.base64 --
+-- entire-branch.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- entire-branch.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- entire-branch.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- different-branches.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- different-branches.1.2.base64 --
+-- different-branches.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- different-branches.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- different-branches.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- different-branches.1.2.2.1.base64 --
+YnJhbmNoIGZpcnN0CmNvbW1vbgo=
+-- different-branches.1.2.2.2.base64 --
+YnJhbmNoIHNlY29uZCBADQpjb21tb24K
+-- different-branches.1.2.2.3.base64 --
+YnJhbmNoIHRoaXJkACBADQpjb21tb24KcGFydGlhbA==
+-- branch-point.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- branch-point.1.2.base64 --
+-- branch-point.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- branch-point.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- branch-point.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- branch-point.1.2.2.1.base64 --
+YnJhbmNoIGZpcnN0CmNvbW1vbgo=
+-- branch-point.1.2.2.2.base64 --
+YnJhbmNoIHNlY29uZCBADQpjb21tb24K
+-- branch-point.1.2.2.3.base64 --
+YnJhbmNoIHRoaXJkACBADQpjb21tb24KcGFydGlhbA==
+-- locked.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- locked.1.2.base64 --
+-- locked.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- locked.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- locked.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- missing.1.1.base64 --
+b25lIEANCm5vIGZpbmFsIExG
+-- missing.1.2.base64 --
+-- missing.1.3.base64 --
+dGhyZWUAQA0KY29tbW9uCg==
+-- missing.1.4.base64 --
+Zm91cg0KY29tbW9uCg==
+-- missing.1.5.base64 --
+Zml2ZQpjb21tb24KZmluYWw=
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'one @\r\nno final LF' > input.txt
+ci -q -i -l -mone -wtester -d2026-01-02T03:04:05Z input.txt
+rcs -q -kb input.txt
+: > input.txt
+ci -q -l -mtwo -wtester -d2026-01-03T03:04:05Z input.txt
+printf 'three\000@\r\ncommon\n' > input.txt
+ci -q -l -mthree -wtester -d2026-01-04T03:04:05Z input.txt
+printf 'four\r\ncommon\n' > input.txt
+ci -q -l -mfour -wtester -d2026-01-05T03:04:05Z input.txt
+printf 'five\ncommon\nfinal' > input.txt
+ci -q -u -mfive -wtester -d2026-01-06T03:04:05Z input.txt
+rcs -q -nMID:1.3 -nKEEP:1.5 input.txt
+cp input.txt,v trunk.rcs
+
+co -q -f -l1.2 input.txt
+printf 'branch first\ncommon\n' > input.txt
+ci -q -r1.2.2 -l -mbranchfirst -wtester -d2026-01-07T03:04:05Z input.txt
+printf 'branch second @\r\ncommon\n' > input.txt
+ci -q -r1.2.2 -l -mbranchsecond -wtester -d2026-01-08T03:04:05Z input.txt
+printf 'branch third\000 @\r\ncommon\npartial' > input.txt
+ci -q -r1.2.2 -u -mbranchthird -wtester -d2026-01-09T03:04:05Z input.txt
+rcs -q -b1.2.2 -nBR:1.2.2 -nOLD:1.2.2.1 input.txt
+cp input.txt,v branch.rcs
+
+install_archive() {
+    cp "$1" pending,v
+    mv -f pending,v input.txt,v
+}
+
+
+install_archive trunk.rcs
+rcs -q -l1.3 input.txt
+cp input.txt,v locked.rcs
+chmod u+w input.txt
+printf 'local\000 @\r\nworking copy' > input.txt
+cp input.txt work.txt
+
+# Preserve the original two-revision deletion scenario from the TODO fixture.
+printf 'Initial content\n' > legacy.txt
+ci -q -i -l -minitial -wtester -d2020-01-01T00:00:00Z legacy.txt
+printf 'Modified content\n' > legacy.txt
+ci -q -u -mmodified -wtester -d2020-01-02T00:00:00Z legacy.txt
+cp legacy.txt,v legacy.rcs
+
+install_archive trunk.rcs
+rcs -q -o1.2 input.txt
+rcs -q -o1.4 input.txt
+cp input.txt,v gap.rcs
+
+cases=(
+    "legacy-head legacy 1.2"
+    "head trunk 1.5"
+    "oldest trunk 1.1"
+    "empty-survivor trunk MID"
+    "interior-range trunk 1.4:1.3"
+    "open-start trunk :1.2"
+    "open-end trunk 1.4:"
+    "all trunk 1.1:1.5"
+    "range-ceiling trunk 1.3:1.99"
+    "no-op trunk 1.99:"
+    "gap-survivor gap 1.2:1.4"
+    "absent-upper gap 1.3:1.4 error"
+    "branch-tip branch BR"
+    "branch-start branch OLD"
+    "branch-middle branch .2"
+    "entire-branch branch 1.2.2.1:1.2.2.3"
+    "different-branches branch 1.1:1.2.2.3 error"
+    "branch-point branch 1.2 error"
+    "locked locked 1.3 error"
+    "missing trunk 1.99 error"
+)
+
+printf '%s\n' 'GNU RCS deletion and surviving history.' '-- cases.txt --'
+printf '%s\n' "${cases[@]}"
+for file in legacy.rcs trunk.rcs branch.rcs locked.rcs gap.rcs work.txt; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
+
+for spec in "${cases[@]}"; do
+    read -r name source selector want_error <<< "$spec"
+    install_archive "$source.rcs"
+    if [[ "$want_error" == error ]]; then
+        if rcs -q "-o$selector" input.txt </dev/null 2>/dev/null; then exit 1; fi
+        cmp "$source.rcs" input.txt,v
+    else
+        rcs -q "-o$selector" input.txt </dev/null
+        printf '%s\n' "-- $name.rcs.base64 --"
+        base64 input.txt,v
+    fi
+    cmp work.txt input.txt
+
+    if [[ "$source" == branch ]]; then
+        revisions=(1.1 1.2 1.3 1.4 1.5 1.2.2.1 1.2.2.2 1.2.2.3)
+    else
+        revisions=(1.1 1.2 1.3 1.4 1.5)
+    fi
+    for revision in "${revisions[@]}"; do
+        if ! grep -Fxq "$revision" input.txt,v; then continue; fi
+        co -q -p -kb "-r$revision" input.txt > expected.txt
+        printf '%s\n' "-- $name.$revision.base64 --"
+        base64 expected.txt
+    done
+done

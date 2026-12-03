@@ -6,7 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestReplaceArchivePreservesPermissions(t *testing.T) {
@@ -83,5 +85,60 @@ func assertFileContent(t *testing.T, path, want string) {
 	}
 	if string(data) != want {
 		t.Errorf("%s contents = %q, want %q", path, data, want)
+	}
+}
+
+func TestEditArchiveDetectsChangeBeforeReplacement(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "archive,v")
+	if err := os.WriteFile(path, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	const newer = "updated by another writer"
+	err := editArchiveFile(path, func(original []byte) ([]byte, error) {
+		if string(original) != "original" {
+			t.Fatalf("read %q, want original archive", original)
+		}
+		return []byte("stale edit"), os.WriteFile(path, []byte(newer), 0600)
+	})
+	if err == nil {
+		t.Fatal("replaced an archive after its snapshot changed")
+	}
+	assertFileContent(t, path, newer)
+	entries, err := os.ReadDir(filepath.Dir(path))
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("archive directory after refused edit = %v, %v", entries, err)
+	}
+}
+
+func TestEditArchiveDetectsChangeWithSameSizeAndTime(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "archive,v")
+	prefix := strings.Repeat("data", 16*1024)
+	original, newer := prefix+"original", prefix+"newbytes"
+	if err := os.WriteFile(path, []byte(original), 0600); err != nil {
+		t.Fatal(err)
+	}
+	modified := time.Unix(1700000000, 0)
+	if err := os.Chtimes(path, modified, modified); err != nil {
+		t.Fatal(err)
+	}
+	err := editArchiveFile(path, func(content []byte) ([]byte, error) {
+		if string(content) != original {
+			t.Fatal("unexpected original archive contents")
+		}
+		if err := os.WriteFile(path, []byte(newer), 0600); err != nil {
+			return nil, err
+		}
+		return []byte("stale edit"), os.Chtimes(path, modified, modified)
+	})
+	if err == nil || !strings.Contains(err.Error(), "changed while preparing the update") {
+		t.Fatalf("archive replacement error = %v, want a concurrent change error", err)
+	}
+	if content, err := os.ReadFile(path); err != nil || string(content) != newer {
+		t.Fatalf("the newer archive was lost: %v", err)
+	}
+	entries, err := os.ReadDir(filepath.Dir(path))
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("archive directory after refused edit = %v, %v", entries, err)
 	}
 }

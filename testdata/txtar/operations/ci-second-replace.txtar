@@ -1,25 +1,21 @@
 -- description.txt --
-rcs -N flag (overwrite symbolic name)
+ci replace-all producing 1.2
 
 -- options.conf --
-{"args": ["-NTAG:1.2", "input.txt"]}
+{"args": ["-q","-u","-m","replace-all","-wtester","-d","2020-01-02 00:00:00Z","input.txt"] }
 
 -- input.txt --
-Modified content
+ALPHA
+BETA
+GAMMA
 
 -- input.txt,v --
-head	1.2;
+head	1.1;
 access;
-symbols
-	TAG:1.1;
-locks; strict;
+symbols;
+locks;
 comment	@# @;
 
-
-1.2
-date	2020.01.02.00.00.00;	author tester;	state Exp;
-branches;
-next	1.1;
 
 1.1
 date	2020.01.01.00.00.00;	author tester;	state Exp;
@@ -31,34 +27,24 @@ desc
 @@
 
 
-1.2
-log
-@modified
-@
-text
-@Modified content
-@
-
-
 1.1
 log
-@initial
+@r1
 @
 text
-@d1 1
-a1 1
-Initial content
+@ONE
+TWO
+THREE
 @
 
 -- tests.txt --
-# rcs
+ci
 
 -- expected.txt,v --
 head	1.2;
 access;
-symbols
-	TAG:1.2;
-locks; strict;
+symbols;
+locks;
 comment	@# @;
 
 
@@ -79,58 +65,58 @@ desc
 
 1.2
 log
-@modified
+@replace-all
 @
 text
-@Modified content
+@ALPHA
+BETA
+GAMMA
 @
 
 
 1.1
 log
-@initial
+@r1
 @
 text
-@d1 1
-a1 1
-Initial content
+@d1 3
+a3 3
+ONE
+TWO
+THREE
 @
 
 -- generator.sh --
+# 02-ci-second-replace.sh
 #!/usr/bin/env bash
 set -euo pipefail
 export TZ=UTC LOGNAME=tester USER=tester
 unset RCSINIT
 
-OUT="2938-rcs-N-flag.txtar"
+OUT="02-ci-second-replace.txtar"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 
-# 1.1
-printf 'Initial content\n' > file.txt
-ci -q -i -minitial -wtester -d'2020-01-01 00:00:00Z' file.txt </dev/null
-co -q -l file.txt
+printf "ONE\nTWO\nTHREE\n" > file.txt
 
-# 1.2
-printf 'Modified content\n' > file.txt
-ci -q -mmodified -wtester -d'2020-01-02 00:00:00Z' file.txt </dev/null
+ci -q -i -u -m"r1" -wtester -d'2020-01-01 00:00:00Z' file.txt </dev/null
+rcs -q -U file.txt
+chmod u+w file.txt
 
-# Assign TAG to 1.1
-rcs -nTAG:1.1 file.txt
-
+cp file.txt input.txt
 cp file.txt,v input.txt,v
-co -q -p -r1.2 file.txt > input.txt
 
-# Overwrite/Move TAG to 1.2
-rcs -NTAG:1.2 file.txt
+printf "ALPHA\nBETA\nGAMMA\n" > file.txt
+
+ci -q -u -m"replace-all" -wtester -d'2020-01-02 00:00:00Z' file.txt </dev/null
 
 cat > "$OLDPWD/$OUT" <<EOF
 # -- description.txt --
-rcs -N flag (overwrite symbolic name)
+ci replace-all producing 1.2
 
 # -- options.conf --
-{"args": ["-NTAG:1.2", "input.txt"]}
+{"args": ["-q","-u","-m","replace-all","-wtester","-d","2020-01-02 00:00:00Z","input.txt"] }
 
 # -- input.txt --
 $(cat input.txt)
@@ -139,7 +125,7 @@ $(cat input.txt)
 $(cat input.txt,v)
 
 # -- tests.txt --
-# rcs
+ci
 
 # -- expected.txt,v --
 $(cat file.txt,v)

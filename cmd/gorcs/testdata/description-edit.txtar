@@ -1,0 +1,185 @@
+GNU RCS description changes preserve working text and revision history.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	REL:1.2;
+locks
+	tester:1.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@Old description
+@
+
+
+1.2
+log
+@second
+@
+text
+@Second revision
+@
+
+
+1.1
+log
+@first @@ revision
+@
+text
+@d1 1
+a1 1
+Revision 1.1 with @@ and desc
+@
+-- working.txt --
+Second revision
+-- inline.rcs --
+head	1.2;
+access;
+symbols
+	REL:1.2;
+locks
+	tester:1.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@New @@ description
+@
+
+
+1.2
+log
+@second
+@
+text
+@Second revision
+@
+
+
+1.1
+log
+@first @@ revision
+@
+text
+@d1 1
+a1 1
+Revision 1.1 with @@ and desc
+@
+-- description.txt.base64 --
+IAlGaXJzdCBAIGxpbmUNClNlY29uZCBsaW5lDQogCQo=
+-- from.rcs.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9scwoJUkVMOjEuMjsKbG9ja3MKCXRlc3RlcjoxLjI7IHN0
+cmljdDsKY29tbWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhv
+ciB0ZXN0ZXI7CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4w
+MS4wMi4wMy4wNC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7
+CgoKZGVzYwpARmlyc3QgQEAgbGluZQ0KU2Vjb25kIGxpbmUNCkAKCgoxLjIKbG9nCkBzZWNvbmQK
+QAp0ZXh0CkBTZWNvbmQgcmV2aXNpb24KQAoKCjEuMQpsb2cKQGZpcnN0IEBAIHJldmlzaW9uCkAK
+dGV4dApAZDEgMQphMSAxClJldmlzaW9uIDEuMSB3aXRoIEBAIGFuZCBkZXNjCkAK
+-- cleared.rcs --
+head	1.2;
+access;
+symbols
+	REL:1.2;
+locks
+	tester:1.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@Second revision
+@
+
+
+1.1
+log
+@first @@ revision
+@
+text
+@d1 1
+a1 1
+Revision 1.1 with @@ and desc
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'Revision 1.1 with @ and desc\n' > input.txt
+ci -q -i -l -m'first @ revision' -wtester -d2026-01-02T03:04:05Z -t-'Old description' input.txt </dev/null
+printf 'Second revision\n' > input.txt
+ci -q -l -msecond -wtester -d2026-01-03T03:04:05Z -nREL input.txt </dev/null
+cp input.txt working.txt
+cp input.txt,v input.rcs
+
+rcs -q -t-'  New @ description  ' input.txt
+cp input.txt,v inline.rcs
+printf ' \tFirst @ line\r\nSecond line\r\n \t\n' > description.txt
+rcs -q -tdescription.txt input.txt
+cp input.txt,v from.rcs
+if rcs -q -tmissing.txt input.txt 2>/dev/null; then
+    echo 'native rcs accepted a missing description file' >&2
+    exit 1
+fi
+cmp from.rcs input.txt,v
+rcs -q -t- input.txt
+cmp working.txt input.txt
+
+printf '%s\n' 'GNU RCS description changes preserve working text and revision history.' '-- input.rcs --'
+cat input.rcs
+printf '%s\n' '-- working.txt --'
+cat working.txt
+printf '%s\n' '-- inline.rcs --'
+cat inline.rcs
+printf '%s\n' '-- description.txt.base64 --'
+base64 description.txt
+printf '%s\n' '-- from.rcs.base64 --'
+base64 from.rcs
+printf '%s\n' '-- cleared.rcs --'
+cat input.txt,v

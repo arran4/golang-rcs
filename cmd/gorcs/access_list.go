@@ -149,6 +149,12 @@ func (c *RootCmd) NewAccessList() *AccessList {
 	set.Usage = v.Usage
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return v.NewAccessListAdd() })
+		v.SubCommands["add"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return v.NewAccessListAppend() })
 		v.SubCommands["append"] = subCmd
 
@@ -157,6 +163,18 @@ func (c *RootCmd) NewAccessList() *AccessList {
 	{
 		subCmd := NewLazyCommand(func() Cmd { return v.NewAccessListCopy() })
 		v.SubCommands["copy"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return v.NewAccessListRemove() })
+		v.SubCommands["remove"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return v.NewAccessListShow() })
+		v.SubCommands["show"] = subCmd
 
 	}
 
