@@ -76,6 +76,7 @@ jobs:
               "cmd/gorcs/testdata/state-edit.txtar",
               "cmd/gorcs/testdata/rcsdiff.txtar",
               "cmd/gorcs/testdata/revision-ceiling.txtar",
+              "cmd/gorcs/testdata/working-revision.txtar",
               "cmd/gorcs/testdata/revision-deletion.txtar",
               "cmd/gorcs/testdata/normalize-revisions.txtar",
               "cmd/gorcs/testdata/rcsmerge.txtar",

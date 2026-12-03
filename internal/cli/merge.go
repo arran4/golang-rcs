@@ -97,6 +97,14 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 	if err != nil {
 		return false, err
 	}
+	if opts.base == "$" || opts.incoming == "$" {
+		keywords, err := workingRevisionAt(working, string(original))
+		if err != nil {
+			return false, err
+		}
+		opts.base = keywords.resolve(opts.base)
+		opts.incoming = keywords.resolve(opts.incoming)
+	}
 	parsed, archiveContents, err := readCheckoutArchive(archiveTarget, !opts.print)
 	if err != nil {
 		return false, fmt.Errorf("parse %s: %w", archive, err)

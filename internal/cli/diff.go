@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -152,17 +153,28 @@ func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat
 	if len(opts.revisions) != 0 {
 		first = opts.revisions[0]
 	}
-	left, err := diffRevision(parsed, archive, first, opts)
+	var right diffSide
+	var keywords workingRevisionKeywords
+	if slices.Contains(opts.revisions, "$") {
+		right, err = diffWorkingFile(working)
+		if err != nil {
+			return false, err
+		}
+		keywords, err = workingRevisionAt(working, right.content)
+		if err != nil {
+			return false, err
+		}
+	}
+	left, err := diffRevision(parsed, archive, keywords.resolve(first), opts)
 	if err != nil {
 		return false, err
 	}
-	var right diffSide
 	if len(opts.revisions) == 2 {
-		right, err = diffRevision(parsed, archive, opts.revisions[1], opts)
+		right, err = diffRevision(parsed, archive, keywords.resolve(opts.revisions[1]), opts)
 		if err == nil && left.revision == right.revision {
 			return false, nil
 		}
-	} else {
+	} else if keywords.revision == "" {
 		right, err = diffWorkingFile(working)
 	}
 	if err != nil {

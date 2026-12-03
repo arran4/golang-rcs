@@ -119,16 +119,35 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 	if err != nil {
 		return err
 	}
-	matches := func(mode string) (*rcs.COVerdict, bool, error) {
+	var keywords workingRevisionKeywords
+	if revision == "$" {
+		keywords, err = workingRevisionAt(working, string(content))
+		if err != nil {
+			return err
+		}
+		revision = keywords.revision
+	}
+	compare := func(mode, revision string) (*rcs.COVerdict, bool, error) {
 		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source)}
 		if revision != "" {
 			args = append(args, rcs.WithRevision(revision))
+		}
+		if keywords.revision != "" {
+			args = append(args, rcs.WithRevisionCeiling(true))
 		}
 		result, err := parsed.Checkout(opts.user, args...)
 		if err != nil {
 			return nil, false, err
 		}
 		return result, bytes.Equal(content, []byte(result.Content)), nil
+	}
+	matches := func(mode string) (*rcs.COVerdict, bool, error) {
+		result, unchanged, err := compare(mode, revision)
+		if err == nil && !unchanged && keywords.name != "" {
+			named, same, namedErr := compare(mode, keywords.name)
+			unchanged = namedErr == nil && same && named.Revision == result.Revision
+		}
+		return result, unchanged, err
 	}
 	result, unchanged, err := matches(mode)
 	if err != nil {
