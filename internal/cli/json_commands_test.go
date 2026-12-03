@@ -49,6 +49,58 @@ func TestCircularJson(t *testing.T) {
 	}
 }
 
+func TestJsonCommandsProcessStdio(t *testing.T) {
+	input := loadTestInput(t)
+	runWithStdio := func(input []byte, run func() error) []byte {
+		t.Helper()
+		dir := t.TempDir()
+		inputPath := filepath.Join(dir, "stdin")
+		outputPath := filepath.Join(dir, "stdout")
+		if err := os.WriteFile(inputPath, input, 0600); err != nil {
+			t.Fatal(err)
+		}
+		stdin, err := os.Open(inputPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := stdin.Close(); err != nil {
+				t.Errorf("close stdin: %v", err)
+			}
+		}()
+		stdout, err := os.Create(outputPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		oldStdin, oldStdout := os.Stdin, os.Stdout
+		os.Stdin, os.Stdout = stdin, stdout
+		defer func() { os.Stdin, os.Stdout = oldStdin, oldStdout }()
+		runErr := run()
+		if err := stdout.Close(); err != nil {
+			t.Fatalf("close stdout: %v", err)
+		}
+		if runErr != nil {
+			t.Fatal(runErr)
+		}
+		output, err := os.ReadFile(outputPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return output
+	}
+
+	jsonOutput := runWithStdio(input, func() error { return ToJson("", false, false, false, "-") })
+	finalOutput := runWithStdio(jsonOutput, func() error { return FromJson("", false, false, "-") })
+
+	parsedOriginal, err := rcs.ParseFile(bytes.NewReader(input))
+	if err != nil {
+		t.Fatalf("parse original: %v", err)
+	}
+	if diff := cmp.Diff(parsedOriginal.String(), string(finalOutput)); diff != "" {
+		t.Errorf("Round trip output mismatch (-want +got):\n%s", diff)
+	}
+}
+
 func TestJsonCommandsStdIO(t *testing.T) {
 	t.Parallel()
 	var jsonOutput, archiveOutput bytes.Buffer
