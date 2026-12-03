@@ -3,7 +3,6 @@ package rcs
 import (
 	"fmt"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -34,7 +33,6 @@ var standardKeywords = []string{
 	"Name", "RCSfile", "Revision", "Source", "State",
 }
 
-var keywordPattern = regexp.MustCompile(`\$([a-zA-Z]+)(?::[^$\r\n]*)?\$`)
 var keywordPathEscapes = strings.NewReplacer(
 	`\`, `\\`, " ", `\040`, "\t", `\t`, "\n", `\n`, "$", `\044`,
 )
@@ -70,7 +68,7 @@ func (f *File) substituteCheckoutKeywords(content, revision, symbol, user string
 			return "", fmt.Errorf("unknown RCS keyword %q", name)
 		}
 	}
-	if !keywordPattern.MatchString(content) {
+	if start, _, _ := options.nextKeyword(content); start < 0 {
 		return content, nil
 	}
 
@@ -140,16 +138,48 @@ func (f *File) substituteCheckoutKeywords(content, revision, symbol, user string
 	return options.expand(content, values, stamp, log), nil
 }
 
+func (options checkoutKeywords) nextKeyword(content string) (start, end int, name string) {
+	for offset := 0; ; {
+		dollar := strings.IndexByte(content[offset:], '$')
+		if dollar < 0 {
+			return -1, 0, ""
+		}
+		start = offset + dollar
+		// Only a recognized keyword consumes its closing dollar.
+		offset = start + 1
+		tail := content[offset:]
+		delimiter := strings.IndexAny(tail, ":$\n")
+		if delimiter < 0 {
+			return -1, 0, ""
+		}
+		name = tail[:delimiter]
+		if !slices.Contains(options.names, name) {
+			continue
+		}
+		switch tail[delimiter] {
+		case '$':
+			return start, offset + delimiter + 1, name
+		case ':':
+			value := tail[delimiter+1:]
+			closing := strings.IndexAny(value, "$\n")
+			if closing >= 0 && value[closing] == '$' {
+				return start, offset + delimiter + closing + 2, name
+			}
+		}
+	}
+}
+
 func (options checkoutKeywords) expand(content string, values map[string]string, stamp, log string) string {
 	var out strings.Builder
 	end := 0
-	for _, match := range keywordPattern.FindAllStringSubmatchIndex(content, -1) {
-		name := content[match[2]:match[3]]
-		value, known := values[name]
-		if !known || !slices.Contains(options.names, name) {
-			continue
+	for {
+		start, next, name := options.nextKeyword(content[end:])
+		if start < 0 {
+			break
 		}
-		out.WriteString(content[end:match[0]])
+		start += end
+		out.WriteString(content[end:start])
+		value := values[name]
 		switch options.mode {
 		case "k":
 			fmt.Fprintf(&out, "$%s$", name)
@@ -159,14 +189,11 @@ func (options checkoutKeywords) expand(content string, values map[string]string,
 			fmt.Fprintf(&out, "$%s: %s $", name, value)
 		}
 		if name == "Log" {
-			lineStart := strings.LastIndexByte(content[:match[0]], '\n') + 1
-			prefix := content[lineStart:match[0]]
+			lineStart := strings.LastIndexByte(content[:start], '\n') + 1
+			prefix := content[lineStart:start]
 			writeKeywordLog(&out, prefix, values, stamp, log)
 		}
-		end = match[1]
-	}
-	if end == 0 {
-		return content
+		end += next
 	}
 	out.WriteString(content[end:])
 	return out.String()
