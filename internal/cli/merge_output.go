@@ -91,8 +91,8 @@ func mergeHunks(base, changed []string) []mergeHunk {
 }
 
 // alignSharedDeletion recognizes equal-length deletions within a run of the
-// same line when an unchanged line anchors the end of the run.
-func alignSharedDeletion(base []string, local, remote []mergeHunk) {
+// same line when unchanged context anchors the run.
+func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int) {
 	if len(local) == 0 || len(remote) == 0 {
 		return
 	}
@@ -102,12 +102,16 @@ func alignSharedDeletion(base []string, local, remote []mergeHunk) {
 	}
 	a, b := &earlier[0], later[0]
 	if !a.deletion() || !b.deletion() || a.baseEnd >= b.baseStart ||
-		a.baseEnd-a.baseStart != b.baseEnd-b.baseStart || b.baseEnd == len(base) ||
+		a.baseEnd-a.baseStart != b.baseEnd-b.baseStart ||
 		len(earlier) > 1 && earlier[1].baseStart <= b.baseEnd {
 		return
 	}
 	repeated := base[a.baseStart]
-	if base[b.baseEnd] == repeated {
+	if b.baseEnd == len(base) {
+		if !hasUnchangedRunBefore(base, a.baseStart, mergedEnd) {
+			return
+		}
+	} else if base[b.baseEnd] == repeated {
 		return
 	}
 	for _, line := range base[a.baseStart+1 : b.baseEnd] {
@@ -116,6 +120,22 @@ func alignSharedDeletion(base []string, local, remote []mergeHunk) {
 		}
 	}
 	a.shift(b.baseStart - a.baseStart)
+}
+
+// At EOF, use the preceding run as an anchor only if both sides left it whole.
+func hasUnchangedRunBefore(base []string, start, mergedEnd int) bool {
+	repeated := base[start]
+	for start > mergedEnd && base[start-1] == repeated {
+		start--
+	}
+	if start == mergedEnd {
+		return false
+	}
+	anchor := base[start-1]
+	for start > mergedEnd && base[start-1] == anchor {
+		start--
+	}
+	return start > mergedEnd || mergedEnd == 0 || base[mergedEnd-1] != anchor
 }
 
 func mergeContents(working, base, incoming string, labels mergeLabels, showBase bool) (string, bool) {
@@ -128,7 +148,7 @@ func mergeContents(working, base, incoming string, labels mergeLabels, showBase 
 	conflict := false
 	end := 0
 	for len(local) != 0 || len(remote) != 0 {
-		alignSharedDeletion(baseLines, local, remote)
+		alignSharedDeletion(baseLines, local, remote, end)
 		start := nextMergeStart(local, remote)
 		appendMergeLines(&out, baseLines[end:start])
 		localCount, remoteCount, nextEnd := mergeRegion(local, remote, start)

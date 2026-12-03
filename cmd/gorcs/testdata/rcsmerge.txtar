@@ -902,6 +902,239 @@ aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwo=
 bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
 aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwo=
 -- trailing-deletions-E.err.base64 --
+-- eof-shared.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 3
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d13 1
+a13 2
+line 1
+line 1
+a35 1
+line 3
+@
+-- eof-shared.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMwpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- eof-shared-A.status --
+1
+-- eof-shared-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo8PDw8PDw8IDEuMQps
+aW5lIDMKPT09PT09PQo+Pj4+Pj4+IDEuMgo=
+-- eof-shared-A.err.base64 --
+-- eof-shared-E.status --
+0
+-- eof-shared-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- eof-shared-E.err.base64 --
+-- eof-shared-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- eof-shared-write.status --
+0
+-- eof-shared-write.out.base64 --
+-- eof-shared-write.err.base64 --
+-- eof-shared-swapped.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 3
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d23 1
+a37 1
+line 3
+@
+-- eof-shared-swapped.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- eof-shared-swapped.status --
+0
+-- eof-shared-swapped.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- eof-shared-swapped.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1101,3 +1334,26 @@ printf '%s\n' '-- trailing-deletions.txt.base64 --'
 base64 trailing-deletions.txt
 record trailing-deletions-A trailing-deletions.rcs trailing-deletions.txt no -q -A -p1.1
 record trailing-deletions-E trailing-deletions.rcs trailing-deletions.txt no -q -E -p1.1
+
+repeat_base=()
+for token in 0 1 2 3; do
+    for ((i = 0; i < 12; i++)); do
+        repeat_base+=("$token")
+    done
+done
+# Both sides remove the final 3. Their other edits leave the full run of 2s intact.
+eof_local=("${repeat_base[@]:0:22}" 3 "${repeat_base[@]:22:25}")
+eof_incoming=("${repeat_base[@]:0:12}" 3 "${repeat_base[@]:12:10}" "${repeat_base[@]:24:23}")
+repeat_archive eof-shared.rcs "${eof_incoming[@]}"
+printf 'line %s\n' "${eof_local[@]}" > eof-shared.txt
+printf '%s\n' '-- eof-shared.txt.base64 --'
+base64 eof-shared.txt
+record eof-shared-A eof-shared.rcs eof-shared.txt no -q -A -p1.1
+record eof-shared-E eof-shared.rcs eof-shared.txt no -q -E -p1.1
+record eof-shared-write eof-shared.rcs eof-shared.txt yes -q -E -r1.1 -r1.2
+
+repeat_archive eof-shared-swapped.rcs "${eof_local[@]}"
+printf 'line %s\n' "${eof_incoming[@]}" > eof-shared-swapped.txt
+printf '%s\n' '-- eof-shared-swapped.txt.base64 --'
+base64 eof-shared-swapped.txt
+record eof-shared-swapped eof-shared-swapped.rcs eof-shared-swapped.txt no -q -E -p1.1

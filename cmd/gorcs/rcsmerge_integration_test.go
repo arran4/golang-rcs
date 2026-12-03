@@ -87,6 +87,10 @@ func TestMergeCommand(t *testing.T) {
 		{name: "shared-deletion-write", working: "shared-deletion.txt", archive: "shared-deletion.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "trailing-deletions-A", working: "trailing-deletions.txt", archive: "trailing-deletions.rcs", args: []string{"-q", "-A", "-p1.1"}},
 		{name: "trailing-deletions-E", working: "trailing-deletions.txt", archive: "trailing-deletions.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-shared-A", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "eof-shared-E", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-shared-write", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "eof-shared-swapped", working: "eof-shared-swapped.txt", archive: "eof-shared-swapped.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
