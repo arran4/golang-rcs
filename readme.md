@@ -437,7 +437,7 @@ locks, checkout rejects lock changes before writing content. A lock edit
 preserves the surrounding archive bytes.
 
 ```bash
-gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
+gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
 - `-f`, `--force`: Replace a writable working file. Checkout preserves edits
@@ -447,6 +447,9 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [
   revision from expanded keywords in the working file.
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.
+- `-M[REV]`: Set the written working file's modification time to the selected
+  revision's date. Attach a selector to `-M` or give the revision separately.
+  Print mode preserves the working file's timestamp.
 - `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
 - `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
 - `-d DATE`: Select the most recent matching revision at or before the date.

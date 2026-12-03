@@ -116,6 +116,65 @@ text
 a1 1
 revision $Revision: 7.7 $ $Locker$ @@
 @
+-- branch.rcs --
+head	1.2;
+access;
+symbols
+	SIDE:1.1.2.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+
+
+1.1.2.1
+log
+@branch
+@
+text
+@d1 1
+a1 1
+branch $Revision$ $Name$
+@
 -- binary.rcs.base64 --
 aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
 eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
@@ -123,6 +182,8 @@ CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
 QAp0ZXh0CkBiaW5hcnkAc3RhcnQNCiRSZXZpc2lvbiQNCm5vIGZpbmFsIG5ld2xpbmVACg==
 -- modified.txt --
 locally modified
+-- expanded.txt --
+local change $Revision: 1.1 $
 -- kv.status --
 0
 -- kv.stdout.base64 --
@@ -306,6 +367,206 @@ CkAK
 cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
 -- state.mode --
 readonly
+-- timestamp-new.status --
+0
+-- timestamp-new.stdout.base64 --
+-- timestamp-new.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-new.working.base64 --
+bmV3IHJldmlzaW9uICRSZXZpc2lvbjogMS4yICQK
+-- timestamp-new.mtime --
+1767409445
+-- timestamp-new.mode --
+readonly
+-- timestamp-selected.status --
+0
+-- timestamp-selected.stdout.base64 --
+-- timestamp-selected.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-selected.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- timestamp-selected.mtime --
+1767323045
+-- timestamp-selected.mode --
+readonly
+-- timestamp-symbol.status --
+0
+-- timestamp-symbol.stdout.base64 --
+-- timestamp-symbol.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9scwoJU0lERToxLjEuMi4xOwpsb2Nrczsgc3RyaWN0Owpj
+b21tZW50CUAjIEA7CgoKMS4yCmRhdGUJMjAyNi4wMS4wMy4wMy4wNC4wNTsJYXV0aG9yIHRlc3Rl
+cjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAkxLjE7CgoxLjEKZGF0ZQkyMDI2LjAxLjAyLjAz
+LjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBSZWw7CmJyYW5jaGVzCgkxLjEuMi4xOwpuZXh0
+CTsKCjEuMS4yLjEKZGF0ZQkyMDI2LjAxLjA0LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0
+ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTsKCgpkZXNjCkBACgoKMS4yCmxvZwpAc2Vjb25kCkAKdGV4
+dApAbmV3IHJldmlzaW9uICRSZXZpc2lvbiQKQAoKCjEuMQpsb2cKQGZpcnN0CkAKdGV4dApAZDEg
+MQphMSAxCnJldmlzaW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAoKCjEuMS4yLjEK
+bG9nCkBicmFuY2gKQAp0ZXh0CkBkMSAxCmExIDEKYnJhbmNoICRSZXZpc2lvbiQgJE5hbWUkCkAK
+-- timestamp-symbol.working.base64 --
+YnJhbmNoICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiBTSURFICQK
+-- timestamp-symbol.mtime --
+1767495845
+-- timestamp-symbol.mode --
+readonly
+-- timestamp-working.status --
+0
+-- timestamp-working.stdout.base64 --
+-- timestamp-working.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-working.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- timestamp-working.mtime --
+1767323045
+-- timestamp-working.mode --
+readonly
+-- timestamp-zone.status --
+0
+-- timestamp-zone.stdout.base64 --
+-- timestamp-zone.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-zone.working.base64 --
+bmV3IHJldmlzaW9uICRSZXZpc2lvbjogMS4yICQK
+-- timestamp-zone.mtime --
+1767409445
+-- timestamp-zone.mode --
+readonly
+-- timestamp-print.status --
+0
+-- timestamp-print.stdout.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- timestamp-print.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-print.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- timestamp-print.mtime --
+1700000000
+-- timestamp-print.mode --
+writable
+-- timestamp-lock.status --
+0
+-- timestamp-lock.stdout.base64 --
+-- timestamp-lock.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpA
+QAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgox
+LjEKbG9nCkBmaXJzdApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAk
+ICRMb2NrZXIkIEBACkAK
+-- timestamp-lock.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- timestamp-lock.mtime --
+1767323045
+-- timestamp-lock.mode --
+writable
+-- timestamp-unlock.status --
+0
+-- timestamp-unlock.stdout.base64 --
+-- timestamp-unlock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- timestamp-unlock.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- timestamp-unlock.mtime --
+1767323045
+-- timestamp-unlock.mode --
+readonly
+-- timestamp-protected.status --
+1
+-- timestamp-protected.stdout.base64 --
+-- timestamp-protected.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-protected.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- timestamp-protected.mtime --
+1700000000
+-- timestamp-protected.mode --
+writable
+-- timestamp-invalid.status --
+1
+-- timestamp-invalid.stdout.base64 --
+-- timestamp-invalid.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-invalid.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- timestamp-invalid.mtime --
+1700000000
+-- timestamp-invalid.mode --
+writable
+-- timestamp-rejected-state.status --
+1
+-- timestamp-rejected-state.stdout.base64 --
+-- timestamp-rejected-state.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-rejected-state.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- timestamp-rejected-state.mtime --
+1700000000
+-- timestamp-rejected-state.mode --
+writable
+-- timestamp-absent-error.status --
+1
+-- timestamp-absent-error.stdout.base64 --
+-- timestamp-absent-error.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- timestamp-absent-error.mode --
+missing
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -330,30 +591,38 @@ co -q -l input.txt
 printf 'new revision $Revision$\n' > input.txt
 ci -q -u -msecond -wtester -sExp -d2026-01-03T03:04:05Z input.txt </dev/null
 cp input.txt,v state.rcs
+co -q -f -l1.1 input.txt
+printf 'branch $Revision$ $Name$\n' > input.txt
+ci -q -u1.1.2.1 -mbranch -wtester -nSIDE -d2026-01-04T03:04:05Z input.txt </dev/null
+cp input.txt,v branch.rcs
 rm -f input.txt input.txt,v
 printf 'binary\000start\r\n$Revision$\r\nno final newline' > input.txt
 rcs -q -i -kb input.txt
 ci -q -mbinary -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
 cp input.txt,v binary.rcs
 printf 'locally modified\n' > modified.txt
+printf 'local change $Revision: 1.1 $\n' > expanded.txt
 
 printf '%s\n' 'GNU RCS checkout output, archive updates, and working file permissions.'
-for archive in strict locked loose state; do
+for archive in strict locked loose state branch; do
     printf '%s\n' "-- $archive.rcs --"
     cat "$archive.rcs"
 done
 printf '%s\n' '-- binary.rcs.base64 --'
 base64 binary.rcs
-printf '%s\n' '-- modified.txt --'
-cat modified.txt
+for work in modified expanded; do
+    printf '%s\n' "-- $work.txt --"
+    cat "$work.txt"
+done
 
 record() {
     local name=$1 archive=$2 work=$3 user=$4 code=0 mode=missing
     shift 4
     rm -f input.txt input.txt,v
     cp "$archive.rcs" input.txt,v
-    if [[ $work == modified ]]; then
-        cp modified.txt input.txt
+    if [[ $work != missing ]]; then
+        cp "$work.txt" input.txt
+        touch -d @1700000000 input.txt
     fi
     LOGNAME="$user" USER="$user" co -q "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
     printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout.base64 --"
@@ -365,6 +634,10 @@ record() {
         base64 input.txt
         mode=readonly
         [[ $(stat -c %A input.txt) != ??w* ]] || mode=writable
+        if [[ $name == timestamp-* ]]; then
+            printf '%s\n' "-- $name.mtime --"
+            stat -c %Y input.txt
+        fi
     fi
     printf '%s\n' "-- $name.mode --" "$mode"
 }
@@ -384,3 +657,16 @@ record deny-foreign-unlock locked modified other -f -u
 record deny-foreign-print-unlock locked modified other -p -u
 record force-nonstrict loose modified tester -f
 record state state missing tester -sRel
+
+record timestamp-new state missing tester -M
+record timestamp-selected state modified tester -f -M1.1
+record timestamp-symbol branch missing tester -MSIDE
+record timestamp-working state expanded tester -f '-M$'
+record timestamp-zone state missing tester -M1.2 -z+0230
+record timestamp-print state modified tester -f -p -M1.1
+record timestamp-lock state modified tester -f -l -M1.1
+record timestamp-unlock locked modified tester -f -u -M1.1
+record timestamp-protected state modified tester -M1.1
+record timestamp-invalid state modified tester -f -MMISSING
+record timestamp-rejected-state state modified tester -f -M1.1 -sExp
+record timestamp-absent-error state missing tester -MMISSING
