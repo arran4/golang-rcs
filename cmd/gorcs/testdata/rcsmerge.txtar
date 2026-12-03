@@ -794,6 +794,7 @@ line 3
 line 3
 line 3
 line 3
+line 3
 @
 
 
@@ -806,31 +807,28 @@ text
 a8 2
 line 1
 line 2
+d12 1
 @
 -- split-replacement.txt.base64 --
 bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
 aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 -- split-replacement-A.status --
-1
+0
 -- split-replacement-A.out.base64 --
-bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQo8
-PDw8PDw8IGlucHV0LnR4dApsaW5lIDIKfHx8fHx8fCAxLjEKbGluZSAxCmxpbmUgMgo9PT09PT09
-Cj4+Pj4+Pj4gMS4yCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
-bmUgMwo=
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 -- split-replacement-A.err.base64 --
 -- split-replacement-E.status --
-1
+0
 -- split-replacement-E.out.base64 --
-bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQo8
-PDw8PDw8IGlucHV0LnR4dApsaW5lIDIKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDIKbGluZSAy
-CmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 -- split-replacement-E.err.base64 --
 -- split-replacement-write.working.base64 --
-bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQo8
-PDw8PDw8IGlucHV0LnR4dApsaW5lIDIKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDIKbGluZSAy
-CmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 -- split-replacement-write.status --
-1
+0
 -- split-replacement-write.out.base64 --
 -- split-replacement-write.err.base64 --
 -- unequal-insertions.rcs --
@@ -1090,7 +1088,7 @@ repeat_archive repeat-boundary-clean.rcs "${boundary_clean_incoming[@]}"
 record repeat-boundary-clean repeat-boundary-clean.rcs repeat-boundary.txt no -q -A -p1.1
 
 split_replacement_local=(0 0 0 0 1 1 1 2 2 2 2 3 3 3 3)
-split_replacement_incoming=(0 0 0 0 3 1 1 1 2 2 2 3 3 3 3)
+split_replacement_incoming=(0 0 0 0 3 1 1 1 2 2 2 3 3 3 3 3)
 repeat_archive split-replacement.rcs "${split_replacement_incoming[@]}"
 printf 'line %s\n' "${split_replacement_local[@]}" > split-replacement.txt
 printf '%s\n' '-- split-replacement.txt.base64 --'
