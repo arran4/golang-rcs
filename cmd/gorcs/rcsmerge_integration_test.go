@@ -78,6 +78,10 @@ func TestMergeCommand(t *testing.T) {
 		{name: "repeat-replacement-A", working: "repeat-replacement.txt", archive: "repeat-replacement.rcs", args: []string{"-q", "-A", "-p1.1"}},
 		{name: "repeat-replacement-E", working: "repeat-replacement.txt", archive: "repeat-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "repeat-run", working: "repeat-run.txt", archive: "repeat-run.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "repeat-boundary-A", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "repeat-boundary-E", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "repeat-boundary-write", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-A", "-r1.1", "-r1.2"}, write: true},
+		{name: "repeat-boundary-clean", working: "repeat-boundary.txt", archive: "repeat-boundary-clean.rcs", args: []string{"-q", "-A", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
