@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"golang.org/x/tools/txtar"
 )
@@ -45,7 +46,7 @@ func TestCheckoutOperations(t *testing.T) {
 	for _, tc := range []struct {
 		name, archive string
 		args          []string
-		modified      bool
+		working       string
 		foreignUser   bool
 	}{
 		{name: "kv", args: []string{"-kkv"}},
@@ -57,12 +58,24 @@ func TestCheckoutOperations(t *testing.T) {
 		{name: "existing-lock", archive: "locked.rcs"},
 		{name: "lock-head", args: []string{"-l"}},
 		{name: "renew-lock", archive: "locked.rcs", args: []string{"-l"}},
-		{name: "deny-edited-lock", args: []string{"-l"}, modified: true},
-		{name: "unlock-forced", archive: "locked.rcs", args: []string{"-f", "-u"}, modified: true},
-		{name: "deny-foreign-unlock", archive: "locked.rcs", args: []string{"-f", "-u"}, modified: true, foreignUser: true},
-		{name: "deny-foreign-print-unlock", archive: "locked.rcs", args: []string{"-p", "-u"}, modified: true, foreignUser: true},
-		{name: "force-nonstrict", archive: "loose.rcs", args: []string{"-f"}, modified: true},
+		{name: "deny-edited-lock", args: []string{"-l"}, working: "modified.txt"},
+		{name: "unlock-forced", archive: "locked.rcs", args: []string{"-f", "-u"}, working: "modified.txt"},
+		{name: "deny-foreign-unlock", archive: "locked.rcs", args: []string{"-f", "-u"}, working: "modified.txt", foreignUser: true},
+		{name: "deny-foreign-print-unlock", archive: "locked.rcs", args: []string{"-p", "-u"}, working: "modified.txt", foreignUser: true},
+		{name: "force-nonstrict", archive: "loose.rcs", args: []string{"-f"}, working: "modified.txt"},
 		{name: "state", archive: "state.rcs", args: []string{"-sRel"}},
+		{name: "timestamp-new", archive: "state.rcs", args: []string{"-M"}},
+		{name: "timestamp-selected", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-M1.1"}},
+		{name: "timestamp-symbol", archive: "branch.rcs", args: []string{"-MSIDE"}},
+		{name: "timestamp-working", archive: "state.rcs", working: "expanded.txt", args: []string{"-f", "-M$"}},
+		{name: "timestamp-zone", archive: "state.rcs", args: []string{"-M1.2", "-z+0230"}},
+		{name: "timestamp-print", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-p", "-M1.1"}},
+		{name: "timestamp-lock", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-l", "-M1.1"}},
+		{name: "timestamp-unlock", archive: "locked.rcs", working: "modified.txt", args: []string{"-f", "-u", "-M1.1"}},
+		{name: "timestamp-protected", archive: "state.rcs", working: "modified.txt", args: []string{"-M1.1"}},
+		{name: "timestamp-invalid", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-MMISSING"}},
+		{name: "timestamp-rejected-state", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-M1.1", "-sExp"}},
+		{name: "timestamp-absent-error", archive: "state.rcs", args: []string{"-MMISSING"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -74,8 +87,12 @@ func TestCheckoutOperations(t *testing.T) {
 			if err := os.WriteFile(archive, fixture(t, input), 0600); err != nil {
 				t.Fatal(err)
 			}
-			if tc.modified {
-				if err := os.WriteFile(working, fixture(t, "modified.txt"), 0600); err != nil {
+			if tc.working != "" {
+				if err := os.WriteFile(working, fixture(t, tc.working), 0600); err != nil {
+					t.Fatal(err)
+				}
+				stamp := time.Unix(1700000000, 0)
+				if err := os.Chtimes(working, stamp, stamp); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -123,6 +140,15 @@ func TestCheckoutOperations(t *testing.T) {
 			}
 			if writable := info.Mode().Perm()&0200 != 0; writable != (wantMode == "writable") {
 				t.Errorf("working mode = %o, want %s", info.Mode().Perm(), wantMode)
+			}
+			if stamp, ok := parts[tc.name+".mtime"]; ok {
+				want, err := strconv.ParseInt(strings.TrimSpace(string(stamp)), 10, 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := info.ModTime(); !got.Equal(time.Unix(want, 0)) {
+					t.Errorf("working mtime = %v, want %v", got.UTC(), time.Unix(want, 0).UTC())
+				}
 			}
 			gotWorking, err := os.ReadFile(working)
 			if want := fixture(t, tc.name+".working.base64"); err != nil || !bytes.Equal(gotWorking, want) {

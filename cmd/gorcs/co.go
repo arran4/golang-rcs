@@ -26,6 +26,7 @@ type Co struct {
 	printRevision *string
 	user          string
 	force         bool
+	mtimeRevision *string
 	quiet         bool
 	date          string
 	zone          string
@@ -74,7 +75,7 @@ func (c *Co) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "force" || name == "f" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
+				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "force" || name == "f" || name == "mtimeRevision" || name == "M" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
 					arg = "-" + arg
 				}
 			}
@@ -155,6 +156,15 @@ func (c *Co) Execute(args []string) (err error) {
 					c.force = b
 				} else {
 					c.force = true
+				}
+
+			case "mtimeRevision", "M":
+				if !hasValue {
+					var bare string = ""
+					c.mtimeRevision = &bare
+				} else {
+					s := value
+					c.mtimeRevision = &s
 				}
 
 			case "quiet", "q":
@@ -339,6 +349,27 @@ func (c *Co) Execute(args []string) (err error) {
 					c.force = true
 				}
 
+				if char == "M" {
+					found = true
+					value := ""
+					hasValue := false
+					if j+1 < len(shorts) {
+						value = shorts[j+1:]
+						if strings.HasPrefix(value, "=") {
+							value = value[1:]
+						}
+						hasValue = true
+						j = len(shorts)
+					}
+					if !hasValue {
+						var bare string = ""
+						c.mtimeRevision = &bare
+					} else {
+						s := value
+						c.mtimeRevision = &s
+					}
+				}
+
 				if char == "q" {
 					found = true
 					c.quiet = true
@@ -518,7 +549,7 @@ func (c *RootCmd) NewCo() *Co {
 
 	v.CommandAction = func(c *Co) error {
 
-		err := cli.CheckoutCommand(c.revision, c.lock, c.unlock, c.printRevision, c.user, c.force, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
+		err := cli.CheckoutCommand(c.revision, c.lock, c.unlock, c.printRevision, c.user, c.force, c.mtimeRevision, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

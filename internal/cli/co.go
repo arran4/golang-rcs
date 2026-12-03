@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -35,6 +36,7 @@ type checkoutOptions struct {
 	state    string
 	zone     string
 	mode     string
+	mtime    bool
 	native   bool
 }
 
@@ -49,16 +51,17 @@ type checkoutOptions struct {
 //	printRevision: (optional value) -p Print the revision to stdout
 //	user: -w User for lock operations
 //	force: -f --force Replace a writable working file
+//	mtimeRevision: (optional value) -M Set the working file modification time to the selected revision
 //	quiet: -q --quiet Suppress status output
 //	state: -s Select revisions with this state
 //	date: -d Select the most recent revision at or before this date
 //	zone: -z Time zone for dates and keyword substitutions
 //	mode: -k Keyword mode (kv, kvl, k, o, b, or v)
 //	files: ... Working files or RCS archives
-func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force, quiet bool, date, zone, mode, state string, files ...string) error {
+func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force bool, mtimeRevision *string, quiet bool, date, zone, mode, state string, files ...string) error {
 	opts := checkoutOptions{
 		revision: revision, user: user, force: force, quiet: quiet, print: printRevision != nil,
-		date: date, zone: zone, mode: mode, state: state, native: true,
+		date: date, zone: zone, mode: mode, state: state, mtime: mtimeRevision != nil, native: true,
 	}
 	if lock != nil && unlock != nil {
 		return fmt.Errorf("cannot combine -l and -u")
@@ -69,7 +72,7 @@ func CheckoutCommand(revision string, lock, unlock, printRevision *string, user 
 	if unlock != nil {
 		opts.lock = rcs.WithClearLock
 	}
-	for _, rev := range []*string{lock, unlock, printRevision} {
+	for _, rev := range []*string{lock, unlock, printRevision, mtimeRevision} {
 		if rev != nil && *rev != "" {
 			if opts.revision != "" && opts.revision != *rev {
 				return fmt.Errorf("conflicting checkout revisions %q and %q", opts.revision, *rev)
@@ -265,6 +268,20 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 			return err
 		}
 	} else {
+		var modified []time.Time
+		if opts.mtime {
+			index := slices.IndexFunc(parsed.RevisionHeads, func(head *rcs.RevisionHead) bool {
+				return head.Revision.String() == verdict.Revision
+			})
+			if index < 0 {
+				return COVerdict{}, fmt.Errorf("%s: missing metadata for revision %s", archive, verdict.Revision)
+			}
+			stamp, err := parsed.RevisionHeads[index].Date.DateTime()
+			if err != nil {
+				return COVerdict{}, fmt.Errorf("%s: parse date for revision %s: %w", archive, verdict.Revision, err)
+			}
+			modified = append(modified, stamp)
+		}
 		mode := archiveInfo.Mode().Perm() &^ 0222
 		valueOnly := opts.mode == "v" || (opts.mode == "" && parsed.Expand == "v")
 		writable := isLockedBy(parsed, opts.user, verdict.Revision)
@@ -276,10 +293,10 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		}
 		if existing.info == nil {
 			install = func() error {
-				return installNewWorkingFile(working, verdict.Content, mode)
+				return installNewWorkingFile(working, verdict.Content, mode, modified...)
 			}
 		} else {
-			staged, err := stageContents(working, mode, verdict.Content)
+			staged, err := stageContents(working, mode, verdict.Content, modified...)
 			if err != nil {
 				return COVerdict{}, fmt.Errorf("stage %s: %w", working, err)
 			}
@@ -314,7 +331,7 @@ func installExistingWorkingFile(staged, working string, existing fileContentsSna
 	return replaceStagedFile(staged, working)
 }
 
-func installNewWorkingFile(destination, content string, mode os.FileMode) error {
+func installNewWorkingFile(destination, content string, mode os.FileMode, modified ...time.Time) error {
 	file, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {
 		return err
@@ -322,7 +339,7 @@ func installNewWorkingFile(destination, content string, mode os.FileMode) error 
 	err = finishFileWrite(file, mode, func(w io.Writer) error {
 		_, err := io.WriteString(w, content)
 		return err
-	})
+	}, modified...)
 	if err != nil {
 		return errors.Join(err, removeStagedFile(destination))
 	}
@@ -415,11 +432,11 @@ func checkoutComparisonRevision(file *rcs.File, archive, revision, mode, zone st
 	return result, nil
 }
 
-func stageContents(path string, mode os.FileMode, content string) (string, error) {
+func stageContents(path string, mode os.FileMode, content string, modified ...time.Time) (string, error) {
 	return stageFile(path, mode, func(w io.Writer) error {
 		_, err := io.WriteString(w, content)
 		return err
-	})
+	}, modified...)
 }
 
 func commitCheckout(archive string, previous os.FileInfo, original, updated []byte, install func() error) error {
