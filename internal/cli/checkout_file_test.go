@@ -4,7 +4,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestCheckoutRestoresArchiveWhenInstallFails(t *testing.T) {
@@ -48,4 +50,44 @@ func TestCheckoutNewFileIsCreatedExclusively(t *testing.T) {
 		t.Fatalf("installNewWorkingFile error = %v, want os.ErrExist", err)
 	}
 	assertFileContent(t, working, "revision bytes")
+}
+
+func TestCheckoutPreservesSameSizeWorkingEdit(t *testing.T) {
+	t.Parallel()
+	working := filepath.Join(t.TempDir(), "working")
+	if err := os.WriteFile(working, []byte("before"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	stamp := time.Unix(1700000000, 0)
+	if err := os.Chtimes(working, stamp, stamp); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(working)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := captureFileContents(working, info)
+	if err != nil {
+		t.Fatal(err)
+	}
+	staged, err := stageContents(working, 0600, "checked out")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = removeStagedFile(staged) })
+	if err := os.WriteFile(working, []byte("edited"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(working, stamp, stamp); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkUnchanged(working, info); err != nil {
+		t.Fatalf("test edit must preserve metadata: %v", err)
+	}
+
+	err = installExistingWorkingFile(staged, working, original)
+	if err == nil || !strings.Contains(err.Error(), "changed while preparing the update") {
+		t.Errorf("checkout error = %v, want a concurrent edit error", err)
+	}
+	assertFileContent(t, working, "edited")
 }
