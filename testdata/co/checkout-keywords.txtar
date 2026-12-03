@@ -32,6 +32,10 @@ text
 /* $Log$ */
  * $Log$ tail
 $Revision: old $ $Unknown: keep $
+$Unknown$Revision$
+$Unknown: keep $Revision$
+$Author$Revision$ $Unknown$$Revision$
+$Revision: old value $
 @
 -- kv.txt --
 $Author: alice $ $Date: 2026/01/02 03:04:05 $ $Header: /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp $ $Id: file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp $ $Locker:  $ $Name: REL $ $RCSfile: file\040with\040\044.c,v $ $Revision: 1.1 $ $Source: /fixture/file\040with\040\044.c,v $ $State: Exp $
@@ -50,6 +54,10 @@ $Author: alice $ $Date: 2026/01/02 03:04:05 $ $Header: /fixture/file\040with\040
  * last
  * tail
 $Revision: 1.1 $ $Unknown: keep $
+$Unknown$Revision: 1.1 $
+$Unknown: keep $Revision: 1.1 $
+$Author: alice $Revision$ $Unknown$$Revision: 1.1 $
+$Revision: 1.1 $
 -- kvl.txt --
 $Author: alice $ $Date: 2026/01/02 03:04:05 $ $Header: /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp tester $ $Id: file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp tester $ $Locker: tester $ $Name: REL $ $RCSfile: file\040with\040\044.c,v $ $Revision: 1.1 $ $Source: /fixture/file\040with\040\044.c,v $ $State: Exp $
 /* $Log: file\040with\040\044.c,v $
@@ -67,6 +75,10 @@ $Author: alice $ $Date: 2026/01/02 03:04:05 $ $Header: /fixture/file\040with\040
  * last
  * tail
 $Revision: 1.1 $ $Unknown: keep $
+$Unknown$Revision: 1.1 $
+$Unknown: keep $Revision: 1.1 $
+$Author: alice $Revision$ $Unknown$$Revision: 1.1 $
+$Revision: 1.1 $
 -- k.txt --
 $Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
 /* $Log$
@@ -84,16 +96,28 @@ $Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $Sta
  * last
  * tail
 $Revision$ $Unknown: keep $
+$Unknown$Revision$
+$Unknown: keep $Revision$
+$Author$Revision$ $Unknown$$Revision$
+$Revision$
 -- o.txt --
 $Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
 /* $Log$ */
  * $Log$ tail
 $Revision: old $ $Unknown: keep $
+$Unknown$Revision$
+$Unknown: keep $Revision$
+$Author$Revision$ $Unknown$$Revision$
+$Revision: old value $
 -- b.txt --
 $Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
 /* $Log$ */
  * $Log$ tail
 $Revision: old $ $Unknown: keep $
+$Unknown$Revision$
+$Unknown: keep $Revision$
+$Author$Revision$ $Unknown$$Revision$
+$Revision: old value $
 -- v.txt --
 alice 2026/01/02 03:04:05 /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp  REL file\040with\040\044.c,v 1.1 /fixture/file\040with\040\044.c,v Exp
 /* file\040with\040\044.c,v
@@ -111,6 +135,10 @@ alice 2026/01/02 03:04:05 /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04
  * last
  * tail
 1.1 $Unknown: keep $
+$Unknown1.1
+$Unknown: keep 1.1
+aliceRevision$ $Unknown$1.1
+1.1
 -- zoned.txt --
 $Author: alice $ $Date: 2026-01-02 05:34:05+02:30 $ $Header: /fixture/file\040with\040\044.c,v 1.1 2026-01-02 05:34:05+02:30 alice Exp $ $Id: file\040with\040\044.c,v 1.1 2026-01-02 05:34:05+02:30 alice Exp $ $Locker:  $ $Name: REL $ $RCSfile: file\040with\040\044.c,v $ $Revision: 1.1 $ $Source: /fixture/file\040with\040\044.c,v $ $State: Exp $
 /* $Log: file\040with\040\044.c,v $
@@ -128,6 +156,10 @@ $Author: alice $ $Date: 2026-01-02 05:34:05+02:30 $ $Header: /fixture/file\040wi
  * last
  * tail
 $Revision: 1.1 $ $Unknown: keep $
+$Unknown$Revision: 1.1 $
+$Unknown: keep $Revision: 1.1 $
+$Author: alice $Revision$ $Unknown$$Revision: 1.1 $
+$Revision: 1.1 $
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -144,7 +176,11 @@ $Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $Sta
 /* $Log$ */
  * $Log$ tail
 $Revision: old $ $Unknown: keep $
+$Unknown$Revision$
+$Unknown: keep $Revision$
+$Author$Revision$ $Unknown$$Revision$
 TEXT
+printf '%s\r%s\n' '$Revision: old' ' value $' >> "$file"
 rcs -q -i -ko -t- "$file"
 ci -q -nREL -walice -d2026-01-02T03:04:05Z -m'first
 second
