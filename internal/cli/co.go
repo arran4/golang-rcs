@@ -405,7 +405,7 @@ func commitCheckout(archive string, previous os.FileInfo, original, updated []by
 			_ = removeStagedFile(backup)
 		}
 	}()
-	if err := checkUnchanged(archive, previous); err != nil {
+	if err := checkUnchangedContents(archive, previous, original); err != nil {
 		return err
 	}
 	if err := replaceStagedFile(pending, archive); err != nil {
