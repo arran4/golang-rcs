@@ -240,6 +240,10 @@ and symbolic names follow the revisions they reference. If a trunk has
 duplicate or out-of-order timestamps, or an archive has an unresolved
 revision reference, the command refuses the batch before changing any file.
 
+The command rechecks archive contents before replacing files in the batch.
+If an archive changes before rollback, the command preserves the newer file
+and reports the path of its recovery copy.
+
 **Usage:**
 
 ```shell
