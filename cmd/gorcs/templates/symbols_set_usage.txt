@@ -6,7 +6,7 @@ Assign a name to an archive revision or branch
 
 Flags:
     {{formatFlagRow 23 12 "--name string" "(required)" "Symbolic name"}}
-    {{formatFlagRow 23 12 "--revision, -r string" "" "Revision, branch, or symbolic target (defaults to the latest revision on the default branch)"}}
+    {{formatFlagRow 23 12 "--revision, -r string" "" "Revision, branch, symbolic target, or $ for the working file revision (defaults to the latest revision on the default branch)"}}
     {{formatFlagRow 23 12 "--replace" "" "Allow an existing name to move to a different target"}}
     {{formatFlagRow 23 12 "-h, --help" "" "Print this help message"}}
 
