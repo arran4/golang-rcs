@@ -443,7 +443,8 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [
 - `-f`, `--force`: Replace a writable working file. Checkout preserves edits
   detected while preparing the replacement, including same-size edits to
   readable files.
-- `-r REV`: Select a revision or symbolic name.
+- `-r REV`: Select a revision or symbolic name. Use `-r'$'` to read the
+  revision from expanded keywords in the working file.
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.
 - `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
@@ -465,8 +466,8 @@ branch, or `.` for its tip.
 Compare a working file with the archive's default revision. Pass `-r REV`
 once to choose the archive revision, or twice to compare two archived
 revisions without a working file. Accepts revision numbers, branch numbers,
-and symbolic names. The command reads archives and working files without
-changing them.
+and symbolic names. Use `-r'$'` to read either revision from expanded
+keywords in the working file. The comparison preserves both input files.
 
 ```shell
 gorcs diff file.txt
@@ -486,6 +487,8 @@ equal inputs, `1` for differences, and `2` for comparison errors.
 Apply changes between two archive revisions to a working file. Supply the
 base with `-r REV`. The incoming revision defaults to the latest revision on
 the archive's default branch. A second `-r REV` selects it explicitly.
+Use `-r'$'` to read either revision from expanded keywords in the working
+file.
 
 ```shell
 gorcs merge -rBASE file.txt
@@ -516,6 +519,9 @@ gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-q] [file ...]
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
 held by the current user. Without a revision, `-u` selects the caller's sole
 lock when they have one. Specify a revision if the caller holds multiple locks.
+Use `-r'$'` to select the revision from expanded working-file keywords.
+The byte comparison also recognizes an intact checkout made with a
+symbolic name for the same revision.
 Unlocking preserves the surrounding archive bytes. Modified files and files
 locked by another user are preserved. `gorcs locks clean` only unlocks and
 preserves the working file.

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -163,12 +164,37 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	}
 
 	var existing fileContentsSnapshot
-	if !opts.print {
-		workingInfo, err := checkWorkingFile(working, archiveInfo, opts.force)
+	fromWorking := opts.native && opts.revision == "$"
+	writes := !opts.print || opts.lock != rcs.WithNoLockChange
+	if !opts.print || fromWorking {
+		var workingInfo os.FileInfo
+		if !writes {
+			workingInfo, err = regularFileInfo(working)
+		} else {
+			workingInfo, err = checkWorkingFile(working, archiveInfo, opts.print || opts.force)
+		}
 		if err != nil {
 			return COVerdict{}, err
 		}
-		if workingInfo != nil {
+		switch {
+		case fromWorking:
+			if workingInfo == nil {
+				return COVerdict{}, fmt.Errorf("read %s: %w", working, os.ErrNotExist)
+			}
+			content, err := os.ReadFile(working)
+			if err != nil {
+				return COVerdict{}, err
+			}
+			keywords, err := workingRevisionAt(working, string(content))
+			if err != nil {
+				return COVerdict{}, err
+			}
+			opts.revision = keywords.revision
+			if writes {
+				digest := sha256.Sum256(content)
+				existing = fileContentsSnapshot{info: workingInfo, digest: &digest}
+			}
+		case workingInfo != nil:
 			existing, err = captureFileContents(working, workingInfo)
 			if err != nil {
 				return COVerdict{}, fmt.Errorf("read working file %s: %w", working, err)
@@ -230,6 +256,11 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	var install func() error
 	if opts.print {
 		install = func() error {
+			if fromWorking && archiveModified {
+				if err := existing.recheck(working); err != nil {
+					return err
+				}
+			}
 			_, err := io.WriteString(os.Stdout, verdict.Content)
 			return err
 		}
