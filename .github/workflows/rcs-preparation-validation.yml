@@ -36,10 +36,18 @@ jobs:
           go generate ./internal/cli
           git diff --exit-code
           test -z "$(git status --porcelain)"
-      - if: runner.os == 'Linux'
+      - name: Install GNU RCS
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y rcs
+          apt_opts=(-o Acquire::Retries=0 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          if ! sudo timeout 45s apt-get "${apt_opts[@]}" install -y --no-install-recommends rcs; then
+            sudo timeout 75s apt-get "${apt_opts[@]}" update
+            sudo timeout 45s apt-get "${apt_opts[@]}" install -y --no-install-recommends rcs
+          fi
+      - name: Verify GNU RCS interoperability
+        if: runner.os == 'Linux'
+        run: |
           rcs --version
           RCS_ORACLE_REQUIRED=1 go test . -run '^TestGNUOracle' -count=1 -v
           RCS_ORACLE_REQUIRED=1 go test ./cmd/gorcs -run '^TestNormalizeRevisionsNativeHistories$' -count=1 -v
