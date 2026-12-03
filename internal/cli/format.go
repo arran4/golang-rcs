@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 
 	rcs "github.com/arran4/golang-rcs"
 )
@@ -57,10 +56,10 @@ func runFormat(stdin io.Reader, stdout io.Writer, output string, force, overwrit
 		}
 
 		readPath := fn
-		var forced formatOutput
+		var forced forcedFileOutput
 		if force && !toStdout {
 			var err error
-			forced, err = prepareFormatOutput(destination)
+			forced, err = prepareForcedFileOutput(destination)
 			if err != nil {
 				return fmt.Errorf("prepare output %s: %w", destination, err)
 			}
@@ -110,51 +109,6 @@ func readFormatInput(stdin io.Reader, path string, keepTruncatedYears, useMmap b
 		return "", fmt.Errorf("error reading file %s: %w", path, err)
 	}
 	return content, nil
-}
-
-type formatOutput struct {
-	path     string
-	target   string
-	previous fileContentsSnapshot
-}
-
-func prepareFormatOutput(path string) (formatOutput, error) {
-	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
-		return formatOutput{path: path}, nil
-	} else if err != nil {
-		return formatOutput{}, err
-	}
-	target, before, err := archiveSnapshot(path)
-	if err != nil {
-		return formatOutput{}, err
-	}
-	previous, err := captureFileContents(target, before)
-	if err != nil {
-		return formatOutput{}, err
-	}
-	return formatOutput{path: path, target: target, previous: previous}, nil
-}
-
-func (output formatOutput) write(data []byte) error {
-	if output.previous.info == nil {
-		err := writeFileExclusive(output.path, data, 0644)
-		if errors.Is(err, os.ErrExist) {
-			return fmt.Errorf("output appeared while preparing the update: %w", err)
-		}
-		return err
-	}
-	return stageArchiveReplacement(output.target, output.previous.info.Mode().Perm(), data, output.recheck)
-}
-
-func (output formatOutput) recheck() error {
-	target, err := filepath.EvalSymlinks(output.path)
-	if err != nil {
-		return err
-	}
-	if target != output.target {
-		return fmt.Errorf("output target changed while preparing the update")
-	}
-	return output.previous.recheck(target)
 }
 
 func processReader(r io.Reader, keepTruncatedYears bool) (string, error) {
