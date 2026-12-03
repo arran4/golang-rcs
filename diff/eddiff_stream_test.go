@@ -79,3 +79,38 @@ func TestParseEdDiffAdditionErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestParseEdDiffRejectsMalformedHeaders(t *testing.T) {
+	t.Parallel()
+	for _, header := range []string{
+		"a0 0",
+		"a0 -1",
+		"d1 0",
+		"d1 -1",
+		"d0 1",
+		"d-1 1",
+		"d1 1suffix",
+		"d1 1 extra",
+		"d1 0x10",
+		"d1 1\x00",
+	} {
+		t.Run(header, func(t *testing.T) {
+			if script, err := ParseEdDiff(strings.NewReader(header)); err == nil || script != nil {
+				t.Errorf("ParseEdDiff(%q) = %v, %v, want a header error", header, script, err)
+			}
+		})
+	}
+}
+
+func TestParseEdDiffPreservesHeaderSpacingSupport(t *testing.T) {
+	t.Parallel()
+	want := Delete{1, 2}
+	for _, header := range []string{"d1 2", "d 01 02", "d1\t2  ", "d+1 +2\r\n"} {
+		t.Run(header, func(t *testing.T) {
+			script, err := ParseEdDiff(strings.NewReader(header))
+			if err != nil || len(script) != 1 || script[0] != want {
+				t.Errorf("ParseEdDiff(%q) = %v, %v, want %v", header, script, err, want)
+			}
+		})
+	}
+}
