@@ -89,7 +89,7 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 		return err
 	}
 
-	parsed, original, err := readCheckoutArchive(target, opts.unlock && !opts.preview)
+	parsed, original, err := readCheckoutArchive(target, !opts.preview)
 	if err != nil {
 		return fmt.Errorf("parse %s: %w", archive, err)
 	}
@@ -98,6 +98,12 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 		return err
 	}
 	revision := opts.revision
+	if revision == "" && opts.unlock {
+		revision, err = soleOwnedLock(parsed, opts.user)
+		if err != nil {
+			return fmt.Errorf("clean %s: %w", working, err)
+		}
+	}
 	if revision == "" {
 		revision = parsed.Branch
 	}
@@ -150,18 +156,18 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 
 	if !opts.preview {
 		remove := func() error {
-			if err := checkUnchanged(working, workingInfo); err != nil {
-				return err
-			}
-			return os.Remove(working)
-		}
-		if err := checkUnchanged(target, archiveInfo); err != nil {
-			return err
+			return removeCleanWorkingFile(working, workingInfo, content)
 		}
 		if unlock {
-			parsed.ClearLock(opts.user, result.Revision)
-			err = commitCheckout(target, archiveInfo, original, parsed.String(), remove)
+			updated, editErr := rcs.EditArchiveLocks(original, rcs.UnlockRevision{User: opts.user, Revision: result.Revision})
+			if editErr != nil {
+				return fmt.Errorf("edit locks in %s: %w", archive, editErr)
+			}
+			err = commitCheckout(target, archiveInfo, original, updated, remove)
 		} else {
+			if err := checkUnchangedContents(target, archiveInfo, original); err != nil {
+				return err
+			}
 			err = remove()
 		}
 		if err != nil {
@@ -178,4 +184,11 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 		return err
 	}
 	return nil
+}
+
+func removeCleanWorkingFile(path string, info os.FileInfo, content []byte) error {
+	if err := checkUnchangedContents(path, info, content); err != nil {
+		return err
+	}
+	return os.Remove(path)
 }

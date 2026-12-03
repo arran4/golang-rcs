@@ -173,6 +173,15 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	if err != nil {
 		return COVerdict{}, fmt.Errorf("parse %s: %w", archive, err)
 	}
+	if opts.native && opts.lock != rcs.WithNoLockChange {
+		locked, err := soleOwnedLock(parsed, opts.user)
+		if err != nil {
+			return COVerdict{}, fmt.Errorf("co %s: %w", archive, err)
+		}
+		if opts.revision == "" {
+			opts.revision = locked
+		}
+	}
 	if opts.native && opts.revision == "" {
 		opts.revision = parsed.Branch
 	}
@@ -182,7 +191,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	}
 	// Inspect locks before Checkout mutates its in-memory copy.
 	var otherLocks []*rcs.Lock
-	if opts.lock == rcs.WithSetLock {
+	if opts.lock == rcs.WithSetLock || (opts.native && opts.lock == rcs.WithClearLock) {
 		for _, entry := range parsed.Locks {
 			if entry.User != opts.user {
 				otherLocks = append(otherLocks, entry)
@@ -198,6 +207,19 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 			return COVerdict{}, fmt.Errorf("revision %s is already locked by %s", entry.Revision, entry.User)
 		}
 	}
+	var updated []byte
+	archiveModified := false
+	if verdict.FileModified {
+		var edit any = rcs.UnlockRevision{User: opts.user, Revision: verdict.Revision}
+		if opts.lock == rcs.WithSetLock {
+			edit = rcs.LockRevision{User: opts.user, Revision: verdict.Revision, KeepExisting: opts.native}
+		}
+		updated, err = rcs.EditArchiveLocks(original, edit)
+		if err != nil {
+			return COVerdict{}, fmt.Errorf("edit locks in %s: %w", archive, err)
+		}
+		archiveModified = !bytes.Equal(original, updated)
+	}
 
 	var install func() error
 	if opts.print {
@@ -208,7 +230,11 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	} else {
 		mode := archiveInfo.Mode().Perm() &^ 0222
 		valueOnly := opts.mode == "v" || (opts.mode == "" && parsed.Expand == "v")
-		if !valueOnly && (isLockedBy(parsed, opts.user, verdict.Revision) || (opts.native && !parsed.Strict)) {
+		writable := isLockedBy(parsed, opts.user, verdict.Revision)
+		if opts.native {
+			writable = !parsed.Strict || opts.lock == rcs.WithSetLock
+		}
+		if !valueOnly && writable {
 			mode |= 0200
 		}
 		if workingInfo == nil {
@@ -232,8 +258,8 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	if err := checkUnchanged(target, archiveInfo); err != nil {
 		return COVerdict{}, err
 	}
-	if verdict.FileModified {
-		err = commitCheckout(target, archiveInfo, original, parsed.String(), install)
+	if archiveModified {
+		err = commitCheckout(target, archiveInfo, original, updated, install)
 	} else {
 		err = install()
 	}
@@ -242,8 +268,8 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 	}
 	return COVerdict{
 		File: working, RCSFile: archive, Revision: verdict.Revision,
-		FileModified: verdict.FileModified, LockSet: verdict.LockSet,
-		LockCleared: verdict.LockCleared, CheckedOutLen: len(verdict.Content),
+		FileModified: archiveModified, LockSet: archiveModified && verdict.LockSet,
+		LockCleared: archiveModified && verdict.LockCleared, CheckedOutLen: len(verdict.Content),
 	}, nil
 }
 
@@ -355,17 +381,20 @@ func stageContents(path string, mode os.FileMode, content string) (string, error
 	})
 }
 
-func commitCheckout(archive string, previous os.FileInfo, original []byte, updated string, install func() error) error {
+func commitCheckout(archive string, previous os.FileInfo, original, updated []byte, install func() error) error {
 	mode := previous.Mode().Perm()
-	pending, err := stageContents(archive, mode, updated)
+	stageArchive := func(content []byte) (string, error) {
+		return stageFile(archive, mode, func(w io.Writer) error {
+			_, err := w.Write(content)
+			return err
+		})
+	}
+	pending, err := stageArchive(updated)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = removeStagedFile(pending) }()
-	backup, err := stageFile(archive, mode, func(w io.Writer) error {
-		_, err := w.Write(original)
-		return err
-	})
+	backup, err := stageArchive(original)
 	if err != nil {
 		return err
 	}
@@ -375,7 +404,7 @@ func commitCheckout(archive string, previous os.FileInfo, original []byte, updat
 			_ = removeStagedFile(backup)
 		}
 	}()
-	if err := checkUnchanged(archive, previous); err != nil {
+	if err := checkUnchangedContents(archive, previous, original); err != nil {
 		return err
 	}
 	if err := replaceStagedFile(pending, archive); err != nil {
@@ -383,7 +412,7 @@ func commitCheckout(archive string, previous os.FileInfo, original []byte, updat
 	}
 	if err := install(); err != nil {
 		current, readErr := os.ReadFile(archive)
-		if readErr != nil || string(current) != updated {
+		if readErr != nil || !bytes.Equal(current, updated) {
 			keepBackup = true
 			return errors.Join(err, readErr, fmt.Errorf("archive changed during checkout; original kept at %s", backup))
 		}
@@ -394,6 +423,20 @@ func commitCheckout(archive string, previous os.FileInfo, original []byte, updat
 		return err
 	}
 	return nil
+}
+
+func soleOwnedLock(f *rcs.File, user string) (string, error) {
+	revision := ""
+	for _, lock := range f.Locks {
+		if lock.User != user {
+			continue
+		}
+		if revision != "" {
+			return "", fmt.Errorf("multiple revisions locked by %s", user)
+		}
+		revision = lock.Revision
+	}
+	return revision, nil
 }
 
 func isLockedBy(f *rcs.File, user, revision string) bool {

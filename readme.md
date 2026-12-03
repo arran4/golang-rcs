@@ -439,6 +439,14 @@ Check out a revision and optionally update its lock. A working filename
 searches for its archive in the sibling `RCS` directory before trying the
 same directory. An explicit archive alone checks out its basename in
 the current directory. Supply both arguments to choose the working path.
+With strict locking, a checkout without `-l` creates a read-only file, even
+when the caller already holds the lock. An existing lock can be released by
+its owner with `-u`.
+Without an explicit revision, `-l` and `-u` select the caller's sole
+locked revision when they have one. A new lock preserves any existing
+lock on a different revision. If the caller already holds multiple
+locks, checkout rejects lock changes before writing content. A lock edit
+preserves the surrounding archive bytes.
 
 ```bash
 gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
@@ -516,8 +524,11 @@ gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-q] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
-held by the current user. Modified files and files locked by another user are
-preserved. `gorcs locks clean` only unlocks and preserves the working file.
+held by the current user. Without a revision, `-u` selects the caller's sole
+lock when they have one. Specify a revision if the caller holds multiple locks.
+Unlocking preserves the surrounding archive bytes. Modified files and files
+locked by another user are preserved. `gorcs locks clean` only unlocks and
+preserves the working file.
 
 ### `gorcs locks`
 
@@ -561,6 +572,11 @@ gorcs locks nonstrict file.txt
 # Unlock if working file is unmodified (like rcsclean -u)
 gorcs locks clean file.txt
 ```
+
+`gorcs locks lock` moves your first lock to the requested revision by default.
+Pass `--keep-existing` to retain your other locks, as GNU RCS does.
+The revision must exist, and a lock held by another user stays in place.
+`gorcs locks clean` and its `clear` alias keep the working file.
 
 ### `gorcs init`
 
