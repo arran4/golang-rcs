@@ -1539,6 +1539,314 @@ bmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGlu
 ZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNQpsaW5l
 IDUKbGluZSA1CmxpbmUgNQpsaW5lIDUKbGluZSA1CmxpbmUgNQpsaW5lIDUK
 -- eof-separate-E.err.base64 --
+-- run-adjacent-deletions.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 2
+line 0
+line 0
+line 0
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 3
+line 1
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d1 1
+a4 3
+line 0
+line 1
+line 1
+d12 1
+@
+-- run-adjacent-deletions.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxp
+bmUgMwpsaW5lIDMK
+-- run-adjacent-deletions-A.status --
+0
+-- run-adjacent-deletions-A.out.base64 --
+bGluZSAyCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDMKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- run-adjacent-deletions-A.err.base64 --
+-- run-adjacent-deletions-E.status --
+0
+-- run-adjacent-deletions-E.out.base64 --
+bGluZSAyCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDMKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- run-adjacent-deletions-E.err.base64 --
+-- run-adjacent-deletions-write.working.base64 --
+bGluZSAyCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDMKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- run-adjacent-deletions-write.status --
+0
+-- run-adjacent-deletions-write.out.base64 --
+-- run-adjacent-deletions-write.err.base64 --
+-- run-anchored-deletion.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 2
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d4 1
+a4 1
+line 0
+a8 1
+line 2
+@
+-- run-anchored-deletion.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- run-anchored-deletion-A.status --
+1
+-- run-anchored-deletion-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4dAp8fHx8fHx8IDEuMQpsaW5lIDIK
+bGluZSAzCj09PT09PT0KbGluZSAzCj4+Pj4+Pj4gMS4yCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- run-anchored-deletion-A.err.base64 --
+-- run-anchored-deletion-E.status --
+1
+-- run-anchored-deletion-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4dAo9PT09PT09CmxpbmUgMwo+Pj4+
+Pj4+IDEuMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- run-anchored-deletion-E.err.base64 --
+-- run-anchored-deletion-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4dAo9PT09PT09CmxpbmUgMwo+Pj4+
+Pj4+IDEuMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- run-anchored-deletion-write.status --
+1
+-- run-anchored-deletion-write.out.base64 --
+-- run-anchored-deletion-write.err.base64 --
+-- run-extended-context.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 1
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 4
+line 4
+line 4
+line 4
+@
+
+
+1.1
+log
+@base
+@
+text
+@d11 1
+@
+-- run-extended-context.txt.base64 --
+bGluZSAwCmxpbmUgNApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNAo=
+-- run-extended-context-A.status --
+0
+-- run-extended-context-A.out.base64 --
+bGluZSAwCmxpbmUgNApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAyCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwpsaW5lIDQKbGluZSA0CmxpbmUgNApsaW5lIDQK
+-- run-extended-context-A.err.base64 --
+-- run-separate-deletions.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 2
+line 8
+line 3
+line 4
+line 5
+line 6
+line 0
+line 7
+line 7
+line 8
+@
+
+
+1.1
+log
+@base
+@
+text
+@d3 1
+d7 1
+a8 2
+line 3
+line 4
+d12 1
+a12 1
+line 6
+@
+-- run-separate-deletions.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSA0CmxpbmUgNwps
+aW5lIDQKbGluZSA0CmxpbmUgNQpsaW5lIDYKbGluZSA3CmxpbmUgNwpsaW5lIDgK
+-- run-separate-deletions-A.status --
+1
+-- run-separate-deletions-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDgKbGluZSAzCmxpbmUgNAo8
+PDw8PDw8IGlucHV0LnR4dApsaW5lIDcKbGluZSA0CmxpbmUgNAp8fHx8fHx8IDEuMQpsaW5lIDQK
+PT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDUKbGluZSA2Cjw8PDw8PDwgaW5wdXQudHh0Cnx8fHx8
+fHwgMS4xCmxpbmUgNgo9PT09PT09CmxpbmUgMAo+Pj4+Pj4+IDEuMgpsaW5lIDcKbGluZSA3Cmxp
+bmUgOAo=
+-- run-separate-deletions-A.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1809,3 +2117,47 @@ printf '%s\n' '-- eof-separate.txt.base64 --'
 base64 eof-separate.txt
 record eof-separate-A eof-separate.rcs eof-separate.txt no -q -A -p1.1
 record eof-separate-E eof-separate.rcs eof-separate.txt no -q -E -p1.1
+
+# Keep the initial insertion separate from a deletion spanning two runs.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+run_local=(0 0 0 0 1 1 1 1 1 2 3 2 2 2 3 3 3 3)
+run_incoming=(2 0 0 0 1 1 2 2 2 2 3 1 3 3 3)
+repeat_archive run-adjacent-deletions.rcs "${run_incoming[@]}"
+printf 'line %s\n' "${run_local[@]}" > run-adjacent-deletions.txt
+printf '%s\n' '-- run-adjacent-deletions.txt.base64 --'
+base64 run-adjacent-deletions.txt
+record run-adjacent-deletions-A run-adjacent-deletions.rcs run-adjacent-deletions.txt no -q -A -p1.1
+record run-adjacent-deletions-E run-adjacent-deletions.rcs run-adjacent-deletions.txt no -q -E -p1.1
+record run-adjacent-deletions-write run-adjacent-deletions.rcs run-adjacent-deletions.txt yes -q -E -r1.1 -r1.2
+
+# The unchanged run of 1s separates a replacement from the deletion of a 2.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+run_local=(0 0 0 0 1 1 1 1 2 2 2 3 3 3)
+run_incoming=(0 0 0 2 1 1 1 1 2 2 2 3 3 3 3)
+repeat_archive run-anchored-deletion.rcs "${run_incoming[@]}"
+printf 'line %s\n' "${run_local[@]}" > run-anchored-deletion.txt
+printf '%s\n' '-- run-anchored-deletion.txt.base64 --'
+base64 run-anchored-deletion.txt
+record run-anchored-deletion-A run-anchored-deletion.rcs run-anchored-deletion.txt no -q -A -p1.1
+record run-anchored-deletion-E run-anchored-deletion.rcs run-anchored-deletion.txt no -q -E -p1.1
+record run-anchored-deletion-write run-anchored-deletion.rcs run-anchored-deletion.txt yes -q -E -r1.1 -r1.2
+
+# The replacement adds to the intervening run of 1s.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3 4 4 4 4)
+run_local=(0 4 0 0 1 1 1 1 1 2 2 2 3 3 3 3 4 4 4 4)
+run_incoming=(0 0 0 0 1 1 1 1 2 2 1 2 2 3 3 3 3 4 4 4 4)
+repeat_archive run-extended-context.rcs "${run_incoming[@]}"
+printf 'line %s\n' "${run_local[@]}" > run-extended-context.txt
+printf '%s\n' '-- run-extended-context.txt.base64 --'
+base64 run-extended-context.txt
+record run-extended-context-A run-extended-context.rcs run-extended-context.txt no -q -A -p1.1
+
+# Keep the replacement when the next deletion removes only one line.
+repeat_base=(0 0 1 1 2 3 3 4 4 5 6 6 7 7 8)
+run_local=(0 0 1 2 3 3 4 7 4 4 5 6 7 7 8)
+run_incoming=(0 0 0 1 1 2 8 3 4 5 6 0 7 7 8)
+repeat_archive run-separate-deletions.rcs "${run_incoming[@]}"
+printf 'line %s\n' "${run_local[@]}" > run-separate-deletions.txt
+printf '%s\n' '-- run-separate-deletions.txt.base64 --'
+base64 run-separate-deletions.txt
+record run-separate-deletions-A run-separate-deletions.rcs run-separate-deletions.txt no -q -A -p1.1
