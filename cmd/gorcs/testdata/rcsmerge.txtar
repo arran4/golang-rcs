@@ -2572,6 +2572,397 @@ PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDAKfHx8fHx8fCAxLjEK
 bGluZSAxCmxpbmUgMgpsaW5lIDIKPT09PT09PQpsaW5lIDIKPj4+Pj4+PiAxLjIKbGluZSAyCmxp
 bmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
 -- between-edits-following-copy-A.err.base64 --
+-- edit-boundary-repeat.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 1
+line 3
+line 3
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+line 3
+line 0
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a2 1
+line 2
+d4 1
+a4 1
+line 0
+d11 1
+@
+-- edit-boundary-repeat.txt.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDMKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwps
+aW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxp
+bmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- edit-boundary-repeat-A.status --
+1
+-- edit-boundary-repeat-A.out.base64 --
+bGluZSAwCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDMKfHx8fHx8fCAxLjEKbGluZSAy
+Cj09PT09PT0KPj4+Pj4+PiAxLjIKbGluZSAzCmxpbmUgMwpsaW5lIDEKbGluZSAyCmxpbmUgMwps
+aW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxp
+bmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGlu
+ZSAzCg==
+-- edit-boundary-repeat-A.err.base64 --
+-- edit-boundary-repeat-E.status --
+1
+-- edit-boundary-repeat-E.out.base64 --
+bGluZSAwCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDMKPT09PT09PQo+Pj4+Pj4+IDEu
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAy
+CmxpbmUgMwpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEK
+bGluZSAyCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- edit-boundary-repeat-E.err.base64 --
+-- edit-boundary-repeat-write.working.base64 --
+bGluZSAwCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDMKPT09PT09PQo+Pj4+Pj4+IDEu
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAy
+CmxpbmUgMwpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMApsaW5lIDEK
+bGluZSAyCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- edit-boundary-repeat-write.status --
+1
+-- edit-boundary-repeat-write.out.base64 --
+-- edit-boundary-repeat-write.err.base64 --
+-- edit-boundary-delete.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 1
+line 3
+line 3
+line 2
+line 3
+line 2
+line 2
+line 3
+line 3
+line 3
+line 0
+line 3
+line 3
+line 2
+line 2
+line 3
+line 0
+line 0
+line 0
+line 0
+line 1
+line 3
+line 0
+line 3
+line 0
+line 0
+line 0
+line 0
+line 2
+line 1
+line 3
+line 2
+line 1
+line 0
+line 3
+line 1
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d4 1
+a4 1
+line 1
+d16 1
+a16 1
+line 2
+d25 1
+a25 2
+line 2
+line 1
+a33 1
+line 2
+@
+-- edit-boundary-delete.txt.base64 --
+bGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAxCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAyCmxp
+bmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMApsaW5lIDMKbGlu
+ZSAyCmxpbmUgMQpsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAxCmxpbmUgMwpsaW5l
+IDIKbGluZSAxCmxpbmUgMgpsaW5lIDAKbGluZSAzCmxpbmUgMQpsaW5lIDIKbGluZSAzCg==
+-- edit-boundary-delete-A.status --
+0
+-- edit-boundary-delete-A.out.base64 --
+bGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAyCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAzCmxp
+bmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMApsaW5lIDMKbGlu
+ZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMgpsaW5lIDEKbGluZSAzCmxpbmUgMgpsaW5l
+IDEKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAyCmxpbmUgMwo=
+-- edit-boundary-delete-A.err.base64 --
+-- edit-boundary-delete-E.status --
+0
+-- edit-boundary-delete-E.out.base64 --
+bGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAyCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAzCmxp
+bmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMApsaW5lIDMKbGlu
+ZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMgpsaW5lIDEKbGluZSAzCmxpbmUgMgpsaW5l
+IDEKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAyCmxpbmUgMwo=
+-- edit-boundary-delete-E.err.base64 --
+-- edit-boundary-delete-write.working.base64 --
+bGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAyCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgMQpsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDIKbGluZSAzCmxp
+bmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMApsaW5lIDMKbGlu
+ZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMgpsaW5lIDEKbGluZSAzCmxpbmUgMgpsaW5l
+IDEKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAyCmxpbmUgMwo=
+-- edit-boundary-delete-write.status --
+0
+-- edit-boundary-delete-write.out.base64 --
+-- edit-boundary-delete-write.err.base64 --
+-- edit-boundary-distinct.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 1
+line 4
+line 3
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+line 3
+line 0
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+line 0
+line 1
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d3 1
+a3 1
+line 2
+a4 1
+line 0
+d11 1
+@
+-- edit-boundary-distinct.txt.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDQKbGluZSAzCmxpbmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwps
+aW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxp
+bmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- edit-boundary-distinct-E.status --
+0
+-- edit-boundary-distinct-E.out.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDQKbGluZSAzCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxpbmUgMAps
+aW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAzCmxp
+bmUgMApsaW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDAKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- edit-boundary-distinct-E.err.base64 --
+-- edit-boundary-different-insertion.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 1
+line 3
+line 3
+line 1
+line 3
+line 2
+line 2
+line 3
+line 3
+line 3
+line 0
+line 3
+line 3
+line 3
+line 2
+line 2
+line 0
+line 0
+line 0
+line 1
+line 3
+line 0
+line 3
+line 2
+line 1
+line 0
+line 0
+line 0
+line 2
+line 1
+line 3
+line 2
+line 1
+line 2
+line 0
+line 3
+line 1
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d14 1
+a14 1
+line 2
+@
+-- edit-boundary-different-insertion.txt.base64 --
+bGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAxCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgNApsaW5lIDAKbGluZSAyCmxpbmUgMgpsaW5lIDAKbGluZSA0Cmxp
+bmUgMApsaW5lIDEKbGluZSAzCmxpbmUgMApsaW5lIDMKbGluZSAyCmxpbmUgMQpsaW5lIDAKbGlu
+ZSAwCmxpbmUgMApsaW5lIDIKbGluZSAxCmxpbmUgMwpsaW5lIDIKbGluZSAxCmxpbmUgMgpsaW5l
+IDAKbGluZSAzCmxpbmUgMQpsaW5lIDIKbGluZSAzCg==
+-- edit-boundary-different-insertion-E.status --
+1
+-- edit-boundary-different-insertion-E.out.base64 --
+bGluZSAxCmxpbmUgMwpsaW5lIDMKbGluZSAxCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwps
+aW5lIDMKbGluZSAzCmxpbmUgNApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAyCj09PT09
+PT0KbGluZSAzCmxpbmUgMwpsaW5lIDMKPj4+Pj4+PiAxLjIKbGluZSAyCmxpbmUgMApsaW5lIDQK
+bGluZSAwCmxpbmUgMQpsaW5lIDMKbGluZSAwCmxpbmUgMwpsaW5lIDIKbGluZSAxCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMgpsaW5lIDEKbGluZSAzCmxpbmUgMgpsaW5lIDEKbGluZSAyCmxp
+bmUgMApsaW5lIDMKbGluZSAxCmxpbmUgMgpsaW5lIDMK
+-- edit-boundary-different-insertion-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -2982,3 +3373,47 @@ printf 'line %s\n' "${between_local[@]}" > between-edits-following-copy.txt
 printf '%s\n' '-- between-edits-following-copy.txt.base64 --'
 base64 between-edits-following-copy.txt
 record between-edits-following-copy-A between-edits-following-copy.rcs between-edits-following-copy.txt no -q -A -p1.1
+
+# The replacement copies a line across the repeated edit boundary.
+repeat_base=(0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3)
+edit_boundary_local=(0 1 3 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3)
+edit_boundary_incoming=(0 1 3 3 1 2 3 0 1 2 3 3 0 1 2 3 0 1 2 3 0 1 2 3)
+repeat_archive edit-boundary-repeat.rcs "${edit_boundary_incoming[@]}"
+printf 'line %s\n' "${edit_boundary_local[@]}" > edit-boundary-repeat.txt
+printf '%s\n' '-- edit-boundary-repeat.txt.base64 --'
+base64 edit-boundary-repeat.txt
+record edit-boundary-repeat-A edit-boundary-repeat.rcs edit-boundary-repeat.txt no -q -A -p1.1
+record edit-boundary-repeat-E edit-boundary-repeat.rcs edit-boundary-repeat.txt no -q -E -p1.1
+record edit-boundary-repeat-write edit-boundary-repeat.rcs edit-boundary-repeat.txt yes -q -E -r1.1 -r1.2
+
+# The first deleted line joins an earlier deletion through repeated context.
+repeat_base=(1 3 3 1 3 2 2 3 3 3 0 3 3 2 2 2 0 0 0 0 1 3 0 3 2 1 0 0 0 2 1 3 2 1 2 0 3 1 2 3)
+edit_boundary_local=(1 3 3 1 3 2 2 3 3 3 1 3 0 0 2 2 0 0 1 0 1 3 0 3 2 1 0 0 0 2 1 3 2 1 2 0 3 1 2 3)
+edit_boundary_incoming=(1 3 3 2 3 2 2 3 3 3 0 3 3 2 2 3 0 0 0 0 1 3 0 3 0 0 0 0 2 1 3 2 1 0 3 1 2 3)
+repeat_archive edit-boundary-delete.rcs "${edit_boundary_incoming[@]}"
+printf 'line %s\n' "${edit_boundary_local[@]}" > edit-boundary-delete.txt
+printf '%s\n' '-- edit-boundary-delete.txt.base64 --'
+base64 edit-boundary-delete.txt
+record edit-boundary-delete-A edit-boundary-delete.rcs edit-boundary-delete.txt no -q -A -p1.1
+record edit-boundary-delete-E edit-boundary-delete.rcs edit-boundary-delete.txt no -q -E -p1.1
+record edit-boundary-delete-write edit-boundary-delete.rcs edit-boundary-delete.txt yes -q -E -r1.1 -r1.2
+
+# The replacement contributes a distinct line at the earlier edit.
+repeat_base=(0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3)
+edit_boundary_local=(0 1 4 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3)
+edit_boundary_incoming=(0 1 4 3 1 2 3 0 1 2 3 3 0 1 2 3 0 1 2 3 0 1 2 3)
+repeat_archive edit-boundary-distinct.rcs "${edit_boundary_incoming[@]}"
+printf 'line %s\n' "${edit_boundary_local[@]}" > edit-boundary-distinct.txt
+printf '%s\n' '-- edit-boundary-distinct.txt.base64 --'
+base64 edit-boundary-distinct.txt
+record edit-boundary-distinct-E edit-boundary-distinct.rcs edit-boundary-distinct.txt no -q -E -p1.1
+
+# The following insertion does not copy a line from the next run.
+repeat_base=(1 3 3 1 3 2 2 3 3 3 0 3 3 2 2 2 0 0 0 1 3 0 3 2 1 0 0 0 2 1 3 2 1 2 0 3 1 2 3)
+edit_boundary_local=(1 3 3 1 3 2 2 3 3 3 4 0 2 2 0 4 0 1 3 0 3 2 1 0 0 0 2 1 3 2 1 2 0 3 1 2 3)
+edit_boundary_incoming=(1 3 3 1 3 2 2 3 3 3 0 3 3 3 2 2 0 0 0 1 3 0 3 2 1 0 0 0 2 1 3 2 1 2 0 3 1 2 3)
+repeat_archive edit-boundary-different-insertion.rcs "${edit_boundary_incoming[@]}"
+printf 'line %s\n' "${edit_boundary_local[@]}" > edit-boundary-different-insertion.txt
+printf '%s\n' '-- edit-boundary-different-insertion.txt.base64 --'
+base64 edit-boundary-different-insertion.txt
+record edit-boundary-different-insertion-E edit-boundary-different-insertion.rcs edit-boundary-different-insertion.txt no -q -E -p1.1
