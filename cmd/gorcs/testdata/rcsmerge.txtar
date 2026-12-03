@@ -2215,6 +2215,363 @@ CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
 bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
 aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 -- prefix-following-run-E.err.base64 --
+-- between-edits-conflict.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 2
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a7 2
+line 1
+line 2
+d13 1
+a13 1
+line 3
+@
+-- between-edits-conflict.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMApsaW5lIDIKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAyCmxpbmUgMwpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- between-edits-conflict-A.status --
+1
+-- between-edits-conflict-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMApsaW5lIDIKbGluZSAxCmxpbmUgMQo8
+PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAyCmxpbmUgMwp8fHx8fHx8IDEuMQpsaW5lIDEK
+bGluZSAyCmxpbmUgMgo9PT09PT09CmxpbmUgMgo+Pj4+Pj4+IDEuMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMwpsaW5lIDMKbGluZSAyCmxpbmUgMwo=
+-- between-edits-conflict-A.err.base64 --
+-- between-edits-conflict-E.status --
+1
+-- between-edits-conflict-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMApsaW5lIDIKbGluZSAxCmxpbmUgMQo8
+PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAyCmxpbmUgMwo9PT09PT09CmxpbmUgMgo+Pj4+
+Pj4+IDEuMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAyCmxpbmUgMwo=
+-- between-edits-conflict-E.err.base64 --
+-- between-edits-conflict-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAzCmxpbmUgMApsaW5lIDIKbGluZSAxCmxpbmUgMQo8
+PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAyCmxpbmUgMwo9PT09PT09CmxpbmUgMgo+Pj4+
+Pj4+IDEuMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAyCmxpbmUgMwo=
+-- between-edits-conflict-write.status --
+1
+-- between-edits-conflict-write.out.base64 --
+-- between-edits-conflict-write.err.base64 --
+-- between-edits-clean.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 2
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d16 1
+a16 1
+line 1
+d43 1
+@
+-- between-edits-clean.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- between-edits-clean-A.status --
+0
+-- between-edits-clean-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAyCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- between-edits-clean-A.err.base64 --
+-- between-edits-clean-E.status --
+0
+-- between-edits-clean-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAyCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- between-edits-clean-E.err.base64 --
+-- between-edits-clean-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAyCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- between-edits-clean-write.status --
+0
+-- between-edits-clean-write.out.base64 --
+-- between-edits-clean-write.err.base64 --
+-- between-edits-new-line.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a5 2
+line 1
+line 2
+@
+-- between-edits-new-line.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgb3Ro
+ZXIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- between-edits-new-line-E.status --
+0
+-- between-edits-new-line-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgb3Ro
+ZXIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- between-edits-new-line-E.err.base64 --
+-- between-edits-following-copy.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 1
+line 0
+line 1
+line 2
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d3 1
+a3 1
+line 0
+d6 1
+a8 2
+line 1
+line 2
+a11 1
+line 3
+@
+-- between-edits-following-copy.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- between-edits-following-copy-A.status --
+1
+-- between-edits-following-copy-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAwCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMQo8
+PDw8PDw8IGlucHV0LnR4dApsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDAKfHx8fHx8fCAxLjEK
+bGluZSAxCmxpbmUgMgpsaW5lIDIKPT09PT09PQpsaW5lIDIKPj4+Pj4+PiAxLjIKbGluZSAyCmxp
+bmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- between-edits-following-copy-A.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -2581,3 +2938,47 @@ record transition-leading-replacement-write transition-leading-replacement.rcs t
 
 # Anchoring the insertion leaves the later deletion separate.
 record prefix-following-run-E prefix-following-run.rcs prefix-following-run.txt no -q -E -p1.1
+
+# A deleted line joins each of the two insertions.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+between_local=(0 0 0 3 0 2 1 1 1 2 3 2 2 3 3 3 3)
+between_incoming=(0 0 0 0 1 1 1 2 2 2 3 3 2 3)
+repeat_archive between-edits-conflict.rcs "${between_incoming[@]}"
+printf 'line %s\n' "${between_local[@]}" > between-edits-conflict.txt
+printf '%s\n' '-- between-edits-conflict.txt.base64 --'
+base64 between-edits-conflict.txt
+record between-edits-conflict-A between-edits-conflict.rcs between-edits-conflict.txt no -q -A -p1.1
+record between-edits-conflict-E between-edits-conflict.rcs between-edits-conflict.txt no -q -E -p1.1
+record between-edits-conflict-write between-edits-conflict.rcs between-edits-conflict.txt yes -q -E -r1.1 -r1.2
+
+# The remaining deletion joins the final deletion at the run boundary.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+between_local=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 0 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3)
+between_incoming=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+repeat_archive between-edits-clean.rcs "${between_incoming[@]}"
+printf 'line %s\n' "${between_local[@]}" > between-edits-clean.txt
+printf '%s\n' '-- between-edits-clean.txt.base64 --'
+base64 between-edits-clean.txt
+record between-edits-clean-A between-edits-clean.rcs between-edits-clean.txt no -q -A -p1.1
+record between-edits-clean-E between-edits-clean.rcs between-edits-clean.txt no -q -E -p1.1
+record between-edits-clean-write between-edits-clean.rcs between-edits-clean.txt yes -q -E -r1.1 -r1.2
+
+# The second insertion adds a distinct line.
+repeat_base=(0 0 0 1 1 1 2 2 2 2 3 3 3 3)
+between_local=(0 0 0 0 1 1 2 other 2 2 3 3 3 3)
+between_incoming=(0 0 0 1 1 2 2 2 3 3 3 3)
+repeat_archive between-edits-new-line.rcs "${between_incoming[@]}"
+printf 'line %s\n' "${between_local[@]}" > between-edits-new-line.txt
+printf '%s\n' '-- between-edits-new-line.txt.base64 --'
+base64 between-edits-new-line.txt
+record between-edits-new-line-E between-edits-new-line.rcs between-edits-new-line.txt no -q -E -p1.1
+
+# The first insertion copies a line from a later run.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+between_local=(0 0 0 0 1 1 1 1 1 2 0 2 2 3 3 3 3)
+between_incoming=(0 0 1 0 1 2 1 1 2 2 2 3 3 3)
+repeat_archive between-edits-following-copy.rcs "${between_incoming[@]}"
+printf 'line %s\n' "${between_local[@]}" > between-edits-following-copy.txt
+printf '%s\n' '-- between-edits-following-copy.txt.base64 --'
+base64 between-edits-following-copy.txt
+record between-edits-following-copy-A between-edits-following-copy.rcs between-edits-following-copy.txt no -q -A -p1.1

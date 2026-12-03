@@ -120,6 +120,14 @@ func TestMergeCommand(t *testing.T) {
 		{name: "transition-leading-replacement-A", working: "transition-leading-replacement.txt", archive: "transition-leading-replacement.rcs", args: []string{"-q", "-A", "-p1.1"}},
 		{name: "transition-leading-replacement-E", working: "transition-leading-replacement.txt", archive: "transition-leading-replacement.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "transition-leading-replacement-write", working: "transition-leading-replacement.txt", archive: "transition-leading-replacement.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "between-edits-conflict-A", working: "between-edits-conflict.txt", archive: "between-edits-conflict.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "between-edits-conflict-E", working: "between-edits-conflict.txt", archive: "between-edits-conflict.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "between-edits-conflict-write", working: "between-edits-conflict.txt", archive: "between-edits-conflict.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "between-edits-clean-A", working: "between-edits-clean.txt", archive: "between-edits-clean.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "between-edits-clean-E", working: "between-edits-clean.txt", archive: "between-edits-clean.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "between-edits-clean-write", working: "between-edits-clean.txt", archive: "between-edits-clean.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "between-edits-new-line-E", working: "between-edits-new-line.txt", archive: "between-edits-new-line.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "between-edits-following-copy-A", working: "between-edits-following-copy.txt", archive: "between-edits-following-copy.rcs", args: []string{"-q", "-A", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
