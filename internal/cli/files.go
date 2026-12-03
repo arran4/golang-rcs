@@ -74,6 +74,11 @@ func replaceArchive(path string, data []byte) error {
 	return replaceStagedFile(temp, target)
 }
 
+func sameFileSnapshot(current, previous os.FileInfo) bool {
+	return os.SameFile(current, previous) && current.Mode() == previous.Mode() &&
+		current.Size() == previous.Size() && current.ModTime().Equal(previous.ModTime())
+}
+
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
 	file, err := os.CreateTemp(filepath.Dir(target), ".gorcs-*")
 	if err != nil {
