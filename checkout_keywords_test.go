@@ -81,4 +81,13 @@ func TestCheckoutKeywordOptions(t *testing.T) {
 			t.Fatal("failed checkout changed locks")
 		}
 	}
+
+	file.RevisionContents[0].Text = "$Author$Revision$"
+	got, err = file.Checkout("tester", WithKeywordMode("kv"), WithKeywordSet{"Revision"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "$Author$Revision: 1.1 $"; got.Content != want {
+		t.Errorf("checkout with a restricted keyword set = %q, want %q", got.Content, want)
+	}
 }
