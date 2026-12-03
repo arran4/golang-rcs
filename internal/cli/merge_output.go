@@ -90,6 +90,34 @@ func mergeHunks(base, changed []string) []mergeHunk {
 	return result
 }
 
+// alignSharedDeletion recognizes equal-length deletions within a run of the
+// same line when an unchanged line anchors the end of the run.
+func alignSharedDeletion(base []string, local, remote []mergeHunk) {
+	if len(local) == 0 || len(remote) == 0 {
+		return
+	}
+	earlier, later := local, remote
+	if local[0].baseStart > remote[0].baseStart {
+		earlier, later = remote, local
+	}
+	a, b := &earlier[0], later[0]
+	if !a.deletion() || !b.deletion() || a.baseEnd >= b.baseStart ||
+		a.baseEnd-a.baseStart != b.baseEnd-b.baseStart || b.baseEnd == len(base) ||
+		len(earlier) > 1 && earlier[1].baseStart <= b.baseEnd {
+		return
+	}
+	repeated := base[a.baseStart]
+	if base[b.baseEnd] == repeated {
+		return
+	}
+	for _, line := range base[a.baseStart+1 : b.baseEnd] {
+		if line != repeated {
+			return
+		}
+	}
+	a.shift(b.baseStart - a.baseStart)
+}
+
 func mergeContents(working, base, incoming string, labels mergeLabels, showBase bool) (string, bool) {
 	baseLines := slices.Collect(strings.Lines(base))
 	workingLines := slices.Collect(strings.Lines(working))
@@ -100,6 +128,7 @@ func mergeContents(working, base, incoming string, labels mergeLabels, showBase 
 	conflict := false
 	end := 0
 	for len(local) != 0 || len(remote) != 0 {
+		alignSharedDeletion(baseLines, local, remote)
 		start := nextMergeStart(local, remote)
 		appendMergeLines(&out, baseLines[end:start])
 		localCount, remoteCount, nextEnd := mergeRegion(local, remote, start)

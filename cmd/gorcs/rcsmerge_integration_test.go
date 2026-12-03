@@ -82,6 +82,11 @@ func TestMergeCommand(t *testing.T) {
 		{name: "repeat-boundary-E", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "repeat-boundary-write", working: "repeat-boundary.txt", archive: "repeat-boundary.rcs", args: []string{"-q", "-A", "-r1.1", "-r1.2"}, write: true},
 		{name: "repeat-boundary-clean", working: "repeat-boundary.txt", archive: "repeat-boundary-clean.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "shared-deletion-A", working: "shared-deletion.txt", archive: "shared-deletion.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "shared-deletion-E", working: "shared-deletion.txt", archive: "shared-deletion.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "shared-deletion-write", working: "shared-deletion.txt", archive: "shared-deletion.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "trailing-deletions-A", working: "trailing-deletions.txt", archive: "trailing-deletions.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "trailing-deletions-E", working: "trailing-deletions.txt", archive: "trailing-deletions.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()

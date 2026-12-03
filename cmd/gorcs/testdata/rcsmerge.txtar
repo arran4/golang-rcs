@@ -751,6 +751,157 @@ bGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMgps
 aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxp
 bmUgMwpsaW5lIDMK
 -- repeat-boundary-clean.err.base64 --
+-- shared-deletion.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 2
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d2 1
+a2 1
+line 0
+a8 1
+line 2
+@
+-- shared-deletion.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- shared-deletion-A.status --
+1
+-- shared-deletion-A.out.base64 --
+bGluZSAwCmxpbmUgMgpsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCjw8PDw8PDwgMS4xCmxpbmUgMgo9PT09PT09Cj4+Pj4+Pj4gMS4yCmxpbmUg
+MwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- shared-deletion-A.err.base64 --
+-- shared-deletion-E.status --
+0
+-- shared-deletion-E.out.base64 --
+bGluZSAwCmxpbmUgMgpsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- shared-deletion-E.err.base64 --
+-- shared-deletion-write.working.base64 --
+bGluZSAwCmxpbmUgMgpsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- shared-deletion-write.status --
+0
+-- shared-deletion-write.out.base64 --
+-- shared-deletion-write.err.base64 --
+-- trailing-deletions.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 0
+line 2
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d11 1
+a12 2
+line 2
+line 3
+@
+-- trailing-deletions.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- trailing-deletions-A.status --
+0
+-- trailing-deletions-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwo=
+-- trailing-deletions-A.err.base64 --
+-- trailing-deletions-E.status --
+0
+-- trailing-deletions-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMApsaW5lIDIKbGluZSAzCmxpbmUgMwo=
+-- trailing-deletions-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -931,3 +1082,22 @@ record repeat-boundary-write repeat-boundary.rcs repeat-boundary.txt yes -q -A -
 boundary_clean_incoming=(0 0 3 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
 repeat_archive repeat-boundary-clean.rcs "${boundary_clean_incoming[@]}"
 record repeat-boundary-clean repeat-boundary-clean.rcs repeat-boundary.txt no -q -A -p1.1
+
+shared_deletion_local=(0 0 0 1 1 1 1 2 2 2 3 3 3 3)
+shared_deletion_incoming=(0 2 0 0 1 1 1 1 2 2 2 3 3 3 3)
+repeat_archive shared-deletion.rcs "${shared_deletion_incoming[@]}"
+printf 'line %s\n' "${shared_deletion_local[@]}" > shared-deletion.txt
+printf '%s\n' '-- shared-deletion.txt.base64 --'
+base64 shared-deletion.txt
+record shared-deletion-A shared-deletion.rcs shared-deletion.txt no -q -A -p1.1
+record shared-deletion-E shared-deletion.rcs shared-deletion.txt no -q -E -p1.1
+record shared-deletion-write shared-deletion.rcs shared-deletion.txt yes -q -E -r1.1 -r1.2
+
+trailing_deletions_local=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3)
+trailing_deletions_incoming=(0 0 0 0 1 1 1 1 2 2 0 2 3 3 3)
+repeat_archive trailing-deletions.rcs "${trailing_deletions_incoming[@]}"
+printf 'line %s\n' "${trailing_deletions_local[@]}" > trailing-deletions.txt
+printf '%s\n' '-- trailing-deletions.txt.base64 --'
+base64 trailing-deletions.txt
+record trailing-deletions-A trailing-deletions.rcs trailing-deletions.txt no -q -A -p1.1
+record trailing-deletions-E trailing-deletions.rcs trailing-deletions.txt no -q -E -p1.1

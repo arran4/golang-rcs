@@ -478,8 +478,10 @@ also exits `1`. Archive and staged-write failures exit `2`. The working file
 is replaced only after the result is staged.
 
 Repeated lines can admit several valid alignments. A deletion may align with a
-later identical line and overlap an edit on that line. The merge can choose
-different conflict boundaries or an exit status different from GNU `rcsmerge`.
+later identical line and overlap an edit on that line. Equal deletions within
+a repeated run can count as a shared edit when a different line follows the run.
+The merge can choose different conflict boundaries or an exit status different
+from GNU `rcsmerge`.
 
 ### `gorcs clean`
 
