@@ -4,6 +4,7 @@ head	1.3;
 access;
 symbols
 	1:1.1
+	MAJOR:1
 	MAGIC:1.1.0.2
 	SIDE:1.1.2
 	BRANCHGAP:1.1.2.2
@@ -146,6 +147,73 @@ YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
 0
 -- branch-tag.out.base64 --
 YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- compound-branch-floor.status --
+0
+-- compound-branch-floor.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- compound-branch-above.status --
+0
+-- compound-branch-above.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- compound-branch-point.status --
+0
+-- compound-branch-point.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- compound-nested-symbol.status --
+0
+-- compound-nested-symbol.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- compound-relative-trunk.status --
+0
+-- compound-relative-trunk.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- compound-missing-symbol.status --
+1
+-- compound-missing-symbol.out.base64 --
+-- compound-relative-reset.status --
+0
+-- compound-relative-reset.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- compound-below.status --
+1
+-- compound-below.out.base64 --
+-- compound-branch-filter.status --
+0
+-- compound-branch-filter.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- compound-fixed-filter.status --
+1
+-- compound-fixed-filter.out.base64 --
+-- compound-symbol-terminal.status --
+0
+-- compound-symbol-terminal.out.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- compound-branch-terminal.status --
+0
+-- compound-branch-terminal.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- compound-numeric-terminal.status --
+0
+-- compound-numeric-terminal.out.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- compound-invalid-terminal.status --
+1
+-- compound-invalid-terminal.out.base64 --
+-- compound-padded-terminal.status --
+1
+-- compound-padded-terminal.out.base64 --
+-- compound-cvs.status --
+0
+-- compound-cvs.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- compound-diff.status --
+1
+-- compound-diff.out.base64 --
+MWMxCjwgYnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAotLS0KPiBi
+cmFuY2ggZm91ciBAICRSZXZpc2lvbjogMS4xLjIuNCAkICROYW1lOiAgJAo=
+-- compound-diff-unknown.status --
+2
+-- compound-diff-unknown.out.base64 --
 -- cvs-branch.status --
 0
 -- cvs-branch.out.base64 --
@@ -194,6 +262,7 @@ branch	1.1.2.2;
 access;
 symbols
 	1:1.1
+	MAJOR:1
 	MAGIC:1.1.0.2
 	SIDE:1.1.2
 	BRANCHGAP:1.1.2.2
@@ -278,6 +347,10 @@ YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
 0
 -- relative-default.out.base64 --
 YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- compound-relative-default.status --
+0
+-- compound-relative-default.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
 -- relative-branch-tip.status --
 0
 -- relative-branch-tip.out.base64 --
@@ -299,6 +372,7 @@ head	1.3;
 access;
 symbols
 	1:1.1
+	MAJOR:1
 	MAGIC:1.1.0.2
 	SIDE:1.1.2
 	BRANCHGAP:1.1.2.2
@@ -307,6 +381,93 @@ symbols
 	EXACT:1.1;
 locks
 	tester:1.1; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- compound-lock.status --
+0
+-- compound-lock.out.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- compound-locked.rcs --
+head	1.3;
+access;
+symbols
+	1:1.1
+	MAJOR:1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks
+	tester:1.1.2.1; strict;
 comment	@# @;
 
 
@@ -394,7 +555,7 @@ printf 'branch one @ $Revision$ $Name$\n' > input.txt
 ci -q -l -r1.1.2.1 -mb1 -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
 printf 'branch four @ $Revision$ $Name$\n' > input.txt
 ci -q -u -r1.1.2.4 -mb4 -wtester -sRel -d2026-01-05T03:04:05Z input.txt </dev/null
-rcs -q -nEXACT:1.1 -nTRUNKGAP:1.2 -nZEROTAG:01.01 -nBRANCHGAP:1.1.2.2 -nSIDE:1.1.2 -nMAGIC:1.1.0.2 -n1:1.1 input.txt
+rcs -q -nEXACT:1.1 -nTRUNKGAP:1.2 -nZEROTAG:01.01 -nBRANCHGAP:1.1.2.2 -nSIDE:1.1.2 -nMAGIC:1.1.0.2 -nMAJOR:1 -n1:1.1 input.txt
 cp input.txt,v input.rcs
 cp input.txt working.txt
 
@@ -431,6 +592,25 @@ record padded-tag co -q -pZEROTAG
 record dangling-trunk co -q -pTRUNKGAP
 record dangling-branch co -q -pBRANCHGAP
 record branch-tag co -q -pSIDE
+record compound-branch-floor co -q -pSIDE.2
+record compound-branch-above co -q -pSIDE.8
+record compound-branch-point co -q -pEXACT.2.4
+record compound-nested-symbol co -q -pMAJOR.MAJOR
+record compound-relative-trunk co -q -p.MAJOR
+record compound-missing-symbol co -q -pUNKNOWN.1
+record compound-relative-reset co -q -pEXACT..2
+record compound-below co -q -pSIDE.0
+record compound-branch-filter co -q -pEXACT.2 -sExp
+record compound-fixed-filter co -q -pSIDE.8 -sExp
+record compound-symbol-terminal co -q -pEXACT.
+record compound-branch-terminal co -q -pSIDE.
+record compound-numeric-terminal co -q -p1.1.2.
+record compound-invalid-terminal co -q -pEXACT.2.
+record compound-padded-terminal co -q -p01.
+# GNU uses the equivalent ordinary branch number for this CVS extension.
+record compound-cvs co -q -p1.1.2.2
+record compound-diff rcsdiff -q -rSIDE.2 -rEXACT.2.4
+record compound-diff-unknown rcsdiff -q -rUNKNOWN.1
 # Use the equivalent GNU numeric branch selector as the oracle for a CVS magic name.
 record cvs-branch co -q -p1.1.2
 record raw-trunk co -q -ko -p1.2
@@ -451,16 +631,22 @@ printf '%s\n' '-- bounded.rcs --'
 cat "$archive"
 record default-ceiling co -q -p
 record relative-default co -q -p.8
+record compound-relative-default co -q -p.MAJOR
 record relative-branch-tip co -q -p.
 record default-rejected-state co -q -p -sRel
 record diff-default-ceiling rcsdiff -q
 
 # Reset the archive before checking that a lock lands on the selected number.
-rm -f input.txt,v
-cp input.rcs input.txt,v
-co -q -p -l1.2 input.txt >stdout.txt
-cmp working.txt input.txt
-printf '%s\n' '-- lock.status --' 0 '-- lock.out.base64 --'
-base64 stdout.txt
-printf '%s\n' '-- locked.rcs --'
-cat input.txt,v
+record_lock() {
+    local name=$1 revision=$2 locked_archive=$3
+    rm -f input.txt,v
+    cp input.rcs input.txt,v
+    co -q -p "-l$revision" input.txt >stdout.txt
+    cmp working.txt input.txt
+    printf '%s\n' "-- $name.status --" 0 "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $locked_archive --"
+    cat input.txt,v
+}
+record_lock lock 1.2 locked.rcs
+record_lock compound-lock SIDE.2 compound-locked.rcs
