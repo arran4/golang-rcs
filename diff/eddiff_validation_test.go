@@ -30,6 +30,10 @@ func TestEdDiffRejectsInvalidCoordinates(t *testing.T) {
 		{"duplicate deletion", EdDiff{Delete{1, 1}, Delete{1, 2}}},
 		{"negative addition", EdDiff{Add{LineStart: -1, Lines: []string{"new"}}}},
 		{"addition inside deletion", EdDiff{Delete{1, 2}, Add{LineStart: 1, Lines: []string{"new"}}}},
+		{"nil command", EdDiff{nil}},
+		{"nil addition pointer", EdDiff{(*Add)(nil)}},
+		{"nil deletion pointer", EdDiff{(*Delete)(nil)}},
+		{"invalid deletion pointer", EdDiff{&Delete{1, 0}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			unexpectedRead := errors.New("validation attempted to read the source")
@@ -64,10 +68,10 @@ func TestEdDiffRejectsCommandsBeyondEOF(t *testing.T) {
 func TestEdDiffPreservesAddsAtDeletionBoundaries(t *testing.T) {
 	t.Parallel()
 	edit := EdDiff{
-		Delete{3, 1},
+		&Delete{3, 1},
 		Add{LineStart: 2, Lines: []string{"first"}},
 		Delete{1, 2},
-		Add{LineStart: 2, Lines: []string{"second"}},
+		&Add{LineStart: 2, Lines: []string{"second"}},
 		Add{LineStart: 0, Lines: []string{"start"}},
 	}
 	source := rcstesting.NewStringLineReader([]string{"a", "b", "c", "remain"})

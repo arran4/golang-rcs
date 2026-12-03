@@ -16,6 +16,20 @@ func (ed EdDiff) Apply(onto LineReader, into LineWriter) error {
 	var deletes []Delete
 
 	for _, cmd := range ed {
+		switch p := cmd.(type) {
+		case nil:
+			return fmt.Errorf("nil edit command")
+		case *Add:
+			if p == nil {
+				return fmt.Errorf("nil addition")
+			}
+			cmd = *p
+		case *Delete:
+			if p == nil {
+				return fmt.Errorf("nil deletion")
+			}
+			cmd = *p
+		}
 		switch c := cmd.(type) {
 		case Add:
 			if len(c.Lines) == 0 {
