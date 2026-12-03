@@ -7,19 +7,19 @@ import (
 	"testing"
 	"time"
 
+	"github.com/arran4/golang-rcs/internal/testing/txtarfixture"
 	"github.com/google/go-cmp/cmp"
-	"golang.org/x/tools/txtar"
 )
 
 //go:embed testdata/co/checkout-keywords.txtar
 var checkoutKeywordFixture []byte
 
 func TestCheckoutKeywordModes(t *testing.T) {
-	parts := make(map[string][]byte)
-	for _, item := range txtar.Parse(checkoutKeywordFixture).Files {
-		parts[item.Name] = item.Data
+	ar, err := txtarfixture.Parse(checkoutKeywordFixture)
+	if err != nil {
+		t.Fatal(err)
 	}
-	parsed, err := ParseFile(bytes.NewReader(parts["input.rcs"]))
+	parsed, err := ParseFile(bytes.NewReader(ar.MustBytes(t, "input.rcs")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +28,7 @@ func TestCheckoutKeywordModes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if diff := cmp.Diff(string(parts["o.txt"]), raw.Content); diff != "" {
+	if diff := cmp.Diff(ar.MustString(t, "o.txt"), raw.Content); diff != "" {
 		t.Errorf("default checkout changed raw bytes (-want +got):\n%s", diff)
 	}
 	for _, mode := range []string{"kv", "kvl", "k", "o", "b", "v", "zoned"} {
@@ -43,7 +43,7 @@ func TestCheckoutKeywordModes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if diff := cmp.Diff(string(parts[mode+".txt"]), got.Content); diff != "" {
+			if diff := cmp.Diff(ar.MustString(t, mode+".txt"), got.Content); diff != "" {
 				t.Errorf("checkout differs from GNU co (-want +got):\n%s", diff)
 			}
 		})
@@ -80,5 +80,14 @@ func TestCheckoutKeywordOptions(t *testing.T) {
 		if len(file.Locks) != 0 {
 			t.Fatal("failed checkout changed locks")
 		}
+	}
+
+	file.RevisionContents[0].Text = "$Author$Revision$"
+	got, err = file.Checkout("tester", WithKeywordMode("kv"), WithKeywordSet{"Revision"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "$Author$Revision: 1.1 $"; got.Content != want {
+		t.Errorf("checkout with a restricted keyword set = %q, want %q", got.Content, want)
 	}
 }
