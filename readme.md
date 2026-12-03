@@ -487,6 +487,8 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STA
 ```
 
 - `-f[REV]` and `--force` replace a writable working file. Attach a revision or symbolic name to `-f` to select it, as in `-f1.1`.
+  Checkout preserves edits detected while preparing the replacement, including
+  same-size edits to readable files.
 - `-r REV`: Select a revision or symbolic name.
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.

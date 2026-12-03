@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -65,7 +64,7 @@ func runFormat(stdin io.Reader, stdout io.Writer, output string, force, overwrit
 			if err != nil {
 				return fmt.Errorf("prepare output %s: %w", destination, err)
 			}
-			if destination == fn && forced.before != nil {
+			if destination == fn && forced.previous.info != nil {
 				readPath = forced.target
 			}
 		}
@@ -114,10 +113,9 @@ func readFormatInput(stdin io.Reader, path string, keepTruncatedYears, useMmap b
 }
 
 type formatOutput struct {
-	path   string
-	target string
-	before os.FileInfo
-	digest *[sha256.Size]byte
+	path     string
+	target   string
+	previous fileContentsSnapshot
 }
 
 func prepareFormatOutput(path string) (formatOutput, error) {
@@ -130,29 +128,22 @@ func prepareFormatOutput(path string) (formatOutput, error) {
 	if err != nil {
 		return formatOutput{}, err
 	}
-	output := formatOutput{path: path, target: target, before: before}
-	digest, err := readFileDigest(target, before)
-	var openErr *os.PathError
-	if errors.As(err, &openErr) && openErr.Op == "open" && errors.Is(err, os.ErrPermission) {
-		// Directory permissions may allow replacement of a write-only file.
-		return output, nil
-	}
+	previous, err := captureFileContents(target, before)
 	if err != nil {
 		return formatOutput{}, err
 	}
-	output.digest = &digest
-	return output, nil
+	return formatOutput{path: path, target: target, previous: previous}, nil
 }
 
 func (output formatOutput) write(data []byte) error {
-	if output.before == nil {
+	if output.previous.info == nil {
 		err := writeFileExclusive(output.path, data, 0644)
 		if errors.Is(err, os.ErrExist) {
 			return fmt.Errorf("output appeared while preparing the update: %w", err)
 		}
 		return err
 	}
-	return stageArchiveReplacement(output.target, output.before.Mode().Perm(), data, output.recheck)
+	return stageArchiveReplacement(output.target, output.previous.info.Mode().Perm(), data, output.recheck)
 }
 
 func (output formatOutput) recheck() error {
@@ -163,17 +154,7 @@ func (output formatOutput) recheck() error {
 	if target != output.target {
 		return fmt.Errorf("output target changed while preparing the update")
 	}
-	if output.digest == nil {
-		return checkUnchanged(target, output.before)
-	}
-	current, err := readFileDigest(target, output.before)
-	if err != nil {
-		return err
-	}
-	if current != *output.digest {
-		return fmt.Errorf("%s changed while preparing the update", output.path)
-	}
-	return nil
+	return output.previous.recheck(target)
 }
 
 func processReader(r io.Reader, keepTruncatedYears bool) (string, error) {

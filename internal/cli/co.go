@@ -163,11 +163,17 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		return COVerdict{}, fmt.Errorf("archive %s is not a regular file", archive)
 	}
 
-	var workingInfo os.FileInfo
+	var existing fileContentsSnapshot
 	if !opts.print {
-		workingInfo, err = checkWorkingFile(working, archiveInfo, opts.force)
+		workingInfo, err := checkWorkingFile(working, archiveInfo, opts.force)
 		if err != nil {
 			return COVerdict{}, err
+		}
+		if workingInfo != nil {
+			existing, err = captureFileContents(working, workingInfo)
+			if err != nil {
+				return COVerdict{}, fmt.Errorf("read working file %s: %w", working, err)
+			}
 		}
 	}
 	parsed, original, err := readCheckoutArchive(target, opts.lock != rcs.WithNoLockChange)
@@ -238,7 +244,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		if !valueOnly && writable {
 			mode |= 0200
 		}
-		if workingInfo == nil {
+		if existing.info == nil {
 			install = func() error {
 				return installNewWorkingFile(working, verdict.Content, mode)
 			}
@@ -249,10 +255,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 			}
 			defer func() { _ = removeStagedFile(staged) }()
 			install = func() error {
-				if err := checkUnchanged(working, workingInfo); err != nil {
-					return err
-				}
-				return replaceStagedFile(staged, working)
+				return installExistingWorkingFile(staged, working, existing)
 			}
 		}
 	}
@@ -272,6 +275,13 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		FileModified: archiveModified, LockSet: archiveModified && verdict.LockSet,
 		LockCleared: archiveModified && verdict.LockCleared, CheckedOutLen: len(verdict.Content),
 	}, nil
+}
+
+func installExistingWorkingFile(staged, working string, existing fileContentsSnapshot) error {
+	if err := existing.recheck(working); err != nil {
+		return err
+	}
+	return replaceStagedFile(staged, working)
 }
 
 func installNewWorkingFile(destination, content string, mode os.FileMode) error {
