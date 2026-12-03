@@ -567,6 +567,108 @@ dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
 CkAK
 -- timestamp-absent-error.mode --
 missing
+-- archive-time-lock.status --
+0
+-- archive-time-lock.stdout.base64 --
+-- archive-time-lock.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpA
+QAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgox
+LjEKbG9nCkBmaXJzdApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAk
+ICRMb2NrZXIkIEBACkAK
+-- archive-time-lock.archive-mtime --
+1700000000123456700
+-- archive-time-lock.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- archive-time-lock.mode --
+writable
+-- archive-time-unpreserved.status --
+0
+-- archive-time-unpreserved.stdout.base64 --
+-- archive-time-unpreserved.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpA
+QAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgox
+LjEKbG9nCkBmaXJzdApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAk
+ICRMb2NrZXIkIEBACkAK
+-- archive-time-unpreserved.archive-mtime --
+updated
+-- archive-time-unpreserved.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- archive-time-unpreserved.mode --
+writable
+-- archive-time-unlock.status --
+0
+-- archive-time-unlock.stdout.base64 --
+-- archive-time-unlock.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIFJlbDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBmaXJzdApACnRleHQKQHJldmlz
+aW9uICRSZXZpc2lvbjogNy43ICQgJExvY2tlciQgQEAKQAo=
+-- archive-time-unlock.archive-mtime --
+1700000000123456700
+-- archive-time-unlock.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiAgJCBACg==
+-- archive-time-unlock.mode --
+readonly
+-- archive-time-print.status --
+0
+-- archive-time-print.stdout.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- archive-time-print.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpA
+QAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgox
+LjEKbG9nCkBmaXJzdApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAk
+ICRMb2NrZXIkIEBACkAK
+-- archive-time-print.archive-mtime --
+1700000000123456700
+-- archive-time-print.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- archive-time-print.mode --
+writable
+-- archive-time-with-working-time.status --
+0
+-- archive-time-with-working-time.stdout.base64 --
+-- archive-time-with-working-time.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjE7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4w
+NC4wNTsJYXV0aG9yIHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpA
+QAoKCjEuMgpsb2cKQHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgox
+LjEKbG9nCkBmaXJzdApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAk
+ICRMb2NrZXIkIEBACkAK
+-- archive-time-with-working-time.archive-mtime --
+1700000000123456700
+-- archive-time-with-working-time.working.base64 --
+cmV2aXNpb24gJFJldmlzaW9uOiAxLjEgJCAkTG9ja2VyOiB0ZXN0ZXIgJCBACg==
+-- archive-time-with-working-time.mtime --
+1767323045
+-- archive-time-with-working-time.mode --
+writable
+-- archive-time-invalid.status --
+1
+-- archive-time-invalid.stdout.base64 --
+-- archive-time-invalid.archive.base64 --
+aGVhZAkxLjI7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMgpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4xOwoKMS4xCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgUmVsOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAQAoKCjEuMgpsb2cK
+QHNlY29uZApACnRleHQKQG5ldyByZXZpc2lvbiAkUmV2aXNpb24kCkAKCgoxLjEKbG9nCkBmaXJz
+dApACnRleHQKQGQxIDEKYTEgMQpyZXZpc2lvbiAkUmV2aXNpb246IDcuNyAkICRMb2NrZXIkIEBA
+CkAK
+-- archive-time-invalid.archive-mtime --
+1700000000123456700
+-- archive-time-invalid.working.base64 --
+bG9jYWxseSBtb2RpZmllZAo=
+-- archive-time-invalid.mode --
+writable
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -620,6 +722,9 @@ record() {
     shift 4
     rm -f input.txt input.txt,v
     cp "$archive.rcs" input.txt,v
+    if [[ $name == archive-time-* ]]; then
+        touch -d @1700000000.123456700 input.txt,v
+    fi
     if [[ $work != missing ]]; then
         cp "$work.txt" input.txt
         touch -d @1700000000 input.txt
@@ -629,12 +734,21 @@ record() {
     base64 stdout.txt
     printf '%s\n' "-- $name.archive.base64 --"
     base64 input.txt,v
+    if [[ $name == archive-time-* ]]; then
+        printf '%s\n' "-- $name.archive-mtime --"
+        stamp=$(date -r input.txt,v +%s%N)
+        if [[ $stamp == 1700000000123456700 ]]; then
+            printf '%s\n' "$stamp"
+        else
+            printf '%s\n' updated
+        fi
+    fi
     if [[ -f input.txt ]]; then
         printf '%s\n' "-- $name.working.base64 --"
         base64 input.txt
         mode=readonly
         [[ $(stat -c %A input.txt) != ??w* ]] || mode=writable
-        if [[ $name == timestamp-* ]]; then
+        if [[ $name == timestamp-* || $name == archive-time-with-working-time ]]; then
             printf '%s\n' "-- $name.mtime --"
             stat -c %Y input.txt
         fi
@@ -670,3 +784,10 @@ record timestamp-protected state modified tester -M1.1
 record timestamp-invalid state modified tester -f -MMISSING
 record timestamp-rejected-state state modified tester -f -M1.1 -sExp
 record timestamp-absent-error state missing tester -MMISSING
+
+record archive-time-lock state missing tester -T -l1.1
+record archive-time-unpreserved state missing tester -l1.1
+record archive-time-unlock locked modified tester -f -T -u1.1
+record archive-time-print state modified tester -T -p -l1.1
+record archive-time-with-working-time state modified tester -f -T -M1.1 -l
+record archive-time-invalid state modified tester -f -T -rMISSING

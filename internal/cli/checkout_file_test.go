@@ -22,7 +22,7 @@ func TestCheckoutRestoresArchiveWhenInstallFails(t *testing.T) {
 	}
 
 	installErr := errors.New("working file replacement failed")
-	err = commitCheckout(path, previous, original, []byte("locked archive"), func() error {
+	err = commitCheckout(path, previous, original, []byte("locked archive"), false, func() error {
 		assertFileContent(t, path, "locked archive")
 		return installErr
 	})

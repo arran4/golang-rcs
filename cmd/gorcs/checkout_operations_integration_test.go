@@ -76,6 +76,12 @@ func TestCheckoutOperations(t *testing.T) {
 		{name: "timestamp-invalid", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-MMISSING"}},
 		{name: "timestamp-rejected-state", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-M1.1", "-sExp"}},
 		{name: "timestamp-absent-error", archive: "state.rcs", args: []string{"-MMISSING"}},
+		{name: "archive-time-lock", archive: "state.rcs", args: []string{"-T", "-l1.1"}},
+		{name: "archive-time-unpreserved", archive: "state.rcs", args: []string{"-l1.1"}},
+		{name: "archive-time-unlock", archive: "locked.rcs", working: "modified.txt", args: []string{"-f", "-T", "-u1.1"}},
+		{name: "archive-time-print", archive: "state.rcs", working: "modified.txt", args: []string{"-T", "-p", "-l1.1"}},
+		{name: "archive-time-with-working-time", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-T", "-M1.1", "-l"}},
+		{name: "archive-time-invalid", archive: "state.rcs", working: "modified.txt", args: []string{"-f", "-T", "-rMISSING"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -86,6 +92,12 @@ func TestCheckoutOperations(t *testing.T) {
 			}
 			if err := os.WriteFile(archive, fixture(t, input), 0600); err != nil {
 				t.Fatal(err)
+			}
+			archiveStamp := time.Unix(1700000000, 123456700)
+			if _, ok := parts[tc.name+".archive-mtime"]; ok {
+				if err := os.Chtimes(archive, archiveStamp, archiveStamp); err != nil {
+					t.Fatal(err)
+				}
 			}
 			if tc.working != "" {
 				if err := os.WriteFile(working, fixture(t, tc.working), 0600); err != nil {
@@ -126,6 +138,19 @@ func TestCheckoutOperations(t *testing.T) {
 			gotArchive, err := os.ReadFile(archive)
 			if want := fixture(t, tc.name+".archive.base64"); err != nil || !bytes.Equal(gotArchive, want) {
 				t.Errorf("archive = %q, %v, want %q", gotArchive, err, want)
+			}
+			if stamp, ok := parts[tc.name+".archive-mtime"]; ok {
+				info, err := os.Stat(archive)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if want := strings.TrimSpace(string(stamp)); want == "updated" {
+					if info.ModTime().Equal(archiveStamp) {
+						t.Error("archive mtime still equals its original timestamp")
+					}
+				} else if got := strconv.FormatInt(info.ModTime().UnixNano(), 10); got != want {
+					t.Errorf("archive mtime (ns) = %s, want %s", got, want)
+				}
 			}
 			wantMode := strings.TrimSpace(string(fixture(t, tc.name+".mode")))
 			info, err := os.Stat(working)
