@@ -90,36 +90,55 @@ func mergeHunks(base, changed []string) []mergeHunk {
 	return result
 }
 
-// alignSharedDeletion recognizes equal-length deletions within a run of the
-// same line when unchanged context anchors the run.
-func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int) {
+// alignSharedDeletion recognizes deletions within a run of the same line when
+// unchanged context anchors the run. It returns any separate deletion prefix
+// that must be applied before the shared edit.
+func alignSharedDeletion(base []string, local, remote []mergeHunk, mergedEnd int, deletionsOnly bool, lastLocal, lastRemote mergeHunk) (int, int) {
 	if len(local) == 0 || len(remote) == 0 {
-		return
+		return 0, 0
 	}
-	earlier, later := local, remote
+	earlier, later, previous := local, remote, lastLocal
 	if local[0].baseStart > remote[0].baseStart {
-		earlier, later = remote, local
+		earlier, later, previous = remote, local, lastRemote
 	}
 	a, b := &earlier[0], later[0]
-	if !a.deletion() || !b.deletion() || a.baseEnd >= b.baseStart ||
-		a.baseEnd-a.baseStart != b.baseEnd-b.baseStart ||
+	suffix := a.baseEnd - (b.baseEnd - b.baseStart)
+	if !a.deletion() || !b.deletion() || a.baseEnd >= b.baseStart || suffix < a.baseStart ||
 		len(earlier) > 1 && earlier[1].baseStart <= b.baseEnd {
-		return
+		return 0, 0
 	}
-	repeated := base[a.baseStart]
+	repeated := base[suffix]
+	if suffix > a.baseStart {
+		// A grouped deletion can bridge into the trailing run. Split off its
+		// one-line prefix when the previous single deletion leads directly
+		// into the untouched run before the shared tail.
+		if !deletionsOnly || b.baseEnd != len(base) || suffix-a.baseStart != 1 ||
+			previous.baseEnd != mergedEnd || previous.baseEnd-previous.baseStart != 1 ||
+			base[suffix-1] == repeated {
+			return 0, 0
+		}
+		for _, line := range base[mergedEnd:a.baseStart] {
+			if line != base[a.baseStart] {
+				return 0, 0
+			}
+		}
+	}
 	if b.baseEnd == len(base) {
-		if !hasUnchangedRunBefore(base, a.baseStart, mergedEnd) {
-			return
+		if !hasUnchangedRunBefore(base, suffix, mergedEnd) {
+			return 0, 0
 		}
 	} else if base[b.baseEnd] == repeated {
-		return
+		return 0, 0
 	}
-	for _, line := range base[a.baseStart+1 : b.baseEnd] {
+	for _, line := range base[suffix+1 : b.baseEnd] {
 		if line != repeated {
-			return
+			return 0, 0
 		}
 	}
-	a.shift(b.baseStart - a.baseStart)
+	prefixStart := a.baseStart
+	a.baseStart = suffix
+	a.shift(b.baseStart - suffix)
+	return prefixStart, suffix
 }
 
 // At EOF, use the preceding run as an anchor only if both sides left it whole.
@@ -144,11 +163,18 @@ func mergeContents(working, base, incoming string, labels mergeLabels, showBase 
 	incomingLines := slices.Collect(strings.Lines(incoming))
 	local := mergeHunks(baseLines, workingLines)
 	remote := mergeHunks(baseLines, incomingLines)
+	hasInsertion := func(hunk mergeHunk) bool { return !hunk.deletion() }
+	deletionsOnly := !slices.ContainsFunc(local, hasInsertion) && !slices.ContainsFunc(remote, hasInsertion)
 	var out strings.Builder
 	conflict := false
 	end := 0
+	var lastLocal, lastRemote mergeHunk
 	for len(local) != 0 || len(remote) != 0 {
-		alignSharedDeletion(baseLines, local, remote, end)
+		prefixStart, prefixEnd := alignSharedDeletion(baseLines, local, remote, end, deletionsOnly, lastLocal, lastRemote)
+		if prefixStart < prefixEnd {
+			appendMergeLines(&out, baseLines[end:prefixStart])
+			end = prefixEnd
+		}
 		start := nextMergeStart(local, remote)
 		appendMergeLines(&out, baseLines[end:start])
 		localCount, remoteCount, nextEnd := mergeRegion(local, remote, start)
@@ -175,6 +201,12 @@ func mergeContents(working, base, incoming string, labels mergeLabels, showBase 
 			conflict = true
 		}
 		end = nextEnd
+		if localCount > 0 {
+			lastLocal = local[localCount-1]
+		}
+		if remoteCount > 0 {
+			lastRemote = remote[remoteCount-1]
+		}
 		local, remote = local[localCount:], remote[remoteCount:]
 	}
 	appendMergeLines(&out, baseLines[end:])

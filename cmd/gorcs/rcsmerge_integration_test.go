@@ -91,6 +91,12 @@ func TestMergeCommand(t *testing.T) {
 		{name: "eof-shared-E", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-E", "-p1.1"}},
 		{name: "eof-shared-write", working: "eof-shared.txt", archive: "eof-shared.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
 		{name: "eof-shared-swapped", working: "eof-shared-swapped.txt", archive: "eof-shared-swapped.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-grouped-A", working: "eof-grouped.txt", archive: "eof-grouped.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "eof-grouped-E", working: "eof-grouped.txt", archive: "eof-grouped.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-grouped-write", working: "eof-grouped.txt", archive: "eof-grouped.rcs", args: []string{"-q", "-E", "-r1.1", "-r1.2"}, write: true},
+		{name: "eof-grouped-swapped", working: "eof-grouped-swapped.txt", archive: "eof-grouped-swapped.rcs", args: []string{"-q", "-E", "-p1.1"}},
+		{name: "eof-separate-A", working: "eof-separate.txt", archive: "eof-separate.rcs", args: []string{"-q", "-A", "-p1.1"}},
+		{name: "eof-separate-E", working: "eof-separate.txt", archive: "eof-separate.rcs", args: []string{"-q", "-E", "-p1.1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()

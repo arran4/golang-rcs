@@ -1135,6 +1135,255 @@ ZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
 IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUg
 MwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
 -- eof-shared-swapped.err.base64 --
+-- eof-grouped.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a7 1
+line 1
+a10 2
+line 2
+line 3
+@
+-- eof-grouped.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- eof-grouped-A.status --
+1
+-- eof-grouped-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKPDw8PDw8PCAxLjEKbGluZSAzCj09PT09PT0KPj4+
+Pj4+PiAxLjIK
+-- eof-grouped-A.err.base64 --
+-- eof-grouped-E.status --
+0
+-- eof-grouped-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- eof-grouped-E.err.base64 --
+-- eof-grouped-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- eof-grouped-write.status --
+0
+-- eof-grouped-write.out.base64 --
+-- eof-grouped-write.err.base64 --
+-- eof-grouped-swapped.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a3 1
+line 0
+a11 1
+line 3
+@
+-- eof-grouped-swapped.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- eof-grouped-swapped.status --
+0
+-- eof-grouped-swapped.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- eof-grouped-swapped.err.base64 --
+-- eof-separate.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 4
+line 4
+line 4
+line 4
+line 4
+line 4
+line 4
+line 4
+line 5
+line 5
+line 5
+line 5
+line 5
+line 5
+line 5
+line 5
+line 5
+@
+
+
+1.1
+log
+@base
+@
+text
+@a13 1
+line 1
+a32 1
+line 5
+@
+-- eof-separate.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGlu
+ZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNQpsaW5l
+IDUKbGluZSA1CmxpbmUgNQpsaW5lIDUKbGluZSA1CmxpbmUgNQpsaW5lIDUKbGluZSA1Cg==
+-- eof-separate-A.status --
+1
+-- eof-separate-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCjw8PDw8PDwgMS4xCmxpbmUgMQo9PT09
+PT09Cj4+Pj4+Pj4gMS4yCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSA0CmxpbmUgNApsaW5lIDQK
+bGluZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNQpsaW5lIDUKbGluZSA1CmxpbmUgNQps
+aW5lIDUKbGluZSA1CmxpbmUgNQpsaW5lIDUK
+-- eof-separate-A.err.base64 --
+-- eof-separate-E.status --
+0
+-- eof-separate-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxp
+bmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGlu
+ZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNApsaW5lIDQKbGluZSA0CmxpbmUgNQpsaW5l
+IDUKbGluZSA1CmxpbmUgNQpsaW5lIDUKbGluZSA1CmxpbmUgNQpsaW5lIDUK
+-- eof-separate-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1357,3 +1606,32 @@ printf 'line %s\n' "${eof_incoming[@]}" > eof-shared-swapped.txt
 printf '%s\n' '-- eof-shared-swapped.txt.base64 --'
 base64 eof-shared-swapped.txt
 record eof-shared-swapped eof-shared-swapped.rcs eof-shared-swapped.txt no -q -E -p1.1
+
+# The incoming deletion bridges the two final runs. Both sides remove one 3.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+grouped_local=(0 0 0 1 1 1 1 2 2 2 2 3 3 3)
+grouped_incoming=(0 0 0 0 1 1 1 2 2 2 3 3 3)
+repeat_archive eof-grouped.rcs "${grouped_incoming[@]}"
+printf 'line %s\n' "${grouped_local[@]}" > eof-grouped.txt
+printf '%s\n' '-- eof-grouped.txt.base64 --'
+base64 eof-grouped.txt
+record eof-grouped-A eof-grouped.rcs eof-grouped.txt no -q -A -p1.1
+record eof-grouped-E eof-grouped.rcs eof-grouped.txt no -q -E -p1.1
+record eof-grouped-write eof-grouped.rcs eof-grouped.txt yes -q -E -r1.1 -r1.2
+
+repeat_archive eof-grouped-swapped.rcs "${grouped_local[@]}"
+printf 'line %s\n' "${grouped_incoming[@]}" > eof-grouped-swapped.txt
+printf '%s\n' '-- eof-grouped-swapped.txt.base64 --'
+base64 eof-grouped-swapped.txt
+record eof-grouped-swapped eof-grouped-swapped.rcs eof-grouped-swapped.txt no -q -E -p1.1
+
+# A previous deletion separated by other runs leaves the final deletions distinct.
+repeat_base=(0 0 0 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 3 3 3 3 3 3 3 4 4 4 4 4 4 4 4 5 5 5 5 5 5 5 5 5 5)
+separate_local=(0 0 0 1 1 1 1 1 1 1 1 1 1 2 2 2 2 3 3 3 3 3 3 3 4 4 4 4 4 4 4 5 5 5 5 5 5 5 5 5)
+separate_incoming=(0 0 0 1 1 1 1 1 1 1 1 1 1 2 2 2 2 3 3 3 3 3 3 3 4 4 4 4 4 4 4 4 5 5 5 5 5 5 5 5 5)
+repeat_archive eof-separate.rcs "${separate_incoming[@]}"
+printf 'line %s\n' "${separate_local[@]}" > eof-separate.txt
+printf '%s\n' '-- eof-separate.txt.base64 --'
+base64 eof-separate.txt
+record eof-separate-A eof-separate.rcs eof-separate.txt no -q -A -p1.1
+record eof-separate-E eof-separate.rcs eof-separate.txt no -q -E -p1.1

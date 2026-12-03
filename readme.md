@@ -481,8 +481,10 @@ Repeated lines can admit several valid alignments. A deletion may align with a
 later identical line and overlap an edit on that line. Equal deletions within
 a repeated run can count as a shared edit when a different line follows the run.
 At the end of the file, an unchanged preceding run can also anchor a shared
-deletion. The merge can choose different conflict boundaries or an exit status
-different from GNU `rcsmerge`.
+deletion. When a deletion crosses into the final run, the merge can separate
+its leading line from the deletion shared by both sides. Other repeated-line
+layouts can produce conflict boundaries or exit statuses that differ from GNU
+`rcsmerge`.
 
 ### `gorcs clean`
 
