@@ -2,10 +2,14 @@ package cli
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
-	rcs "github.com/arran4/golang-rcs"
 	"io"
+	"os"
 	"strings"
+	"unicode"
+
+	rcs "github.com/arran4/golang-rcs"
 )
 
 // ToMarkdown is a subcommand `gorcs to-markdown` -- Convert an RCS archive to Markdown
@@ -20,19 +24,23 @@ func ToMarkdown(output string, force bool, files ...string) error {
 	if files, err = ensureFiles(files); err != nil {
 		return err
 	}
+	return runToMarkdown(os.Stdin, os.Stdout, output, force, files...)
+}
+
+func runToMarkdown(stdin io.Reader, stdout io.Writer, output string, force bool, files ...string) error {
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
 	for _, fn := range files {
-		if err := processFileToMarkdown(fn, output, force); err != nil {
+		if err := processFileToMarkdown(stdin, stdout, fn, output, force); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func processFileToMarkdown(fn string, output string, force bool) error {
-	f, err := OpenFile(fn, false)
+func processFileToMarkdown(stdin io.Reader, stdout io.Writer, fn string, output string, force bool) error {
+	f, err := openMarkdownInput(stdin, fn, false)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
@@ -48,25 +56,14 @@ func processFileToMarkdown(fn string, output string, force bool) error {
 	if err != nil {
 		return fmt.Errorf("error converting %s to markdown: %w", fn, err)
 	}
-	b := []byte(outString)
-
-	if output == "-" {
-		fmt.Printf("%s", b)
-	} else if output != "" {
-		if err := writeOutput(output, b, force); err != nil {
-			return err
-		}
-	} else if fn == "-" {
-		// When reading from stdin and no output file specified, write to stdout
-		fmt.Printf("%s", b)
-	} else {
-		// Default output: filename + .md
-		outPath := fn + ".md"
-		if err := writeOutput(outPath, b, force); err != nil {
-			return err
-		}
+	if output == "-" || (output == "" && fn == "-") {
+		_, err := io.WriteString(stdout, outString)
+		return err
 	}
-	return nil
+	if output == "" {
+		output = fn + ".md"
+	}
+	return writeOutput(output, []byte(outString), force)
 }
 
 func rcsFileToMarkdown(f *rcs.File) (string, error) {
@@ -125,19 +122,23 @@ func FromMarkdown(output string, force, useMmap bool, files ...string) error {
 	if files, err = ensureFiles(files); err != nil {
 		return err
 	}
+	return runFromMarkdown(os.Stdin, os.Stdout, output, force, useMmap, files...)
+}
+
+func runFromMarkdown(stdin io.Reader, stdout io.Writer, output string, force, useMmap bool, files ...string) error {
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
 	for _, fn := range files {
-		if err := processFileFromMarkdown(fn, output, force, useMmap); err != nil {
+		if err := processFileFromMarkdown(stdin, stdout, fn, output, force, useMmap); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func processFileFromMarkdown(fn string, output string, force, useMmap bool) error {
-	f, err := OpenFile(fn, useMmap)
+func processFileFromMarkdown(stdin io.Reader, stdout io.Writer, fn string, output string, force, useMmap bool) error {
+	f, err := openMarkdownInput(stdin, fn, useMmap)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
@@ -150,30 +151,25 @@ func processFileFromMarkdown(fn string, output string, force, useMmap bool) erro
 		return fmt.Errorf("error parsing markdown %s: %w", fn, err)
 	}
 
-	outBytes := []byte(r.String())
-
-	if output == "-" {
-		fmt.Print(string(outBytes))
-	} else if output != "" {
-		if err := writeOutput(output, outBytes, force); err != nil {
-			return err
-		}
-	} else if fn == "-" {
-		fmt.Print(string(outBytes))
-	} else {
-		// Default output: remove .md suffix, append ,v if not present
-		outPath := fn
-		if strings.HasSuffix(fn, ".md") {
-			outPath = strings.TrimSuffix(fn, ".md")
-		}
-		if !strings.HasSuffix(outPath, ",v") {
-			outPath += ",v"
-		}
-		if err := writeOutput(outPath, outBytes, force); err != nil {
-			return err
+	archive := r.String()
+	if output == "-" || (output == "" && fn == "-") {
+		_, err := io.WriteString(stdout, archive)
+		return err
+	}
+	if output == "" {
+		output = strings.TrimSuffix(fn, ".md")
+		if !strings.HasSuffix(output, ",v") {
+			output += ",v"
 		}
 	}
-	return nil
+	return writeOutput(output, []byte(archive), force)
+}
+
+func openMarkdownInput(stdin io.Reader, filename string, useMmap bool) (io.ReadCloser, error) {
+	if filename == "-" {
+		return io.NopCloser(stdin), nil
+	}
+	return OpenFile(filename, useMmap)
 }
 
 const (
@@ -187,9 +183,7 @@ const (
 )
 
 func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
-	scanner := bufio.NewScanner(r)
-	buf := make([]byte, 0, 64*1024)
-	scanner.Buffer(buf, 1024*1024*10)
+	reader := bufio.NewReader(r)
 
 	f := rcs.NewFile()
 	var state = stateStart
@@ -205,10 +199,7 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 			return
 		}
 		inQuote = false
-		content := multilineBuilder.String()
-		if len(content) > 0 && content[len(content)-1] == '\n' {
-			content = content[:len(content)-1]
-		}
+		content := strings.TrimSuffix(multilineBuilder.String(), "\n")
 
 		switch state {
 		case stateDescription:
@@ -232,22 +223,37 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 		multilineBuilder.Reset()
 	}
 
-	for scanner.Scan() {
-		line := scanner.Text()
+	var lineEnding string
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				return nil, err
+			}
+			if line == "" {
+				break
+			}
+		}
 		trimmed := strings.TrimSpace(line)
-
-		isQuoteLine := strings.HasPrefix(trimmed, ">")
+		if lineEnding == "" && trimmed != "" {
+			// The first nonblank line determines the Markdown document's
+			// separator. Any additional carriage return belongs to the quote.
+			lineEnding = "\n"
+			if strings.HasSuffix(line, "\r\n") {
+				lineEnding = "\r\n"
+			}
+		}
+		line = strings.TrimSuffix(strings.TrimSuffix(line, lineEnding), "\n")
 
 		// Check if we expect a quote
 		expectingQuote := state == stateDescription || state == stateLog || state == stateText || (state == stateHeader && subState == "Comment")
 
-		if isQuoteLine && expectingQuote {
+		if expectingQuote && strings.HasPrefix(trimmed, ">") {
 			inQuote = true
-			content := strings.TrimPrefix(trimmed, ">")
-			if len(content) > 0 && content[0] == ' ' {
-				content = content[1:]
-			}
-			multilineBuilder.WriteString(content + "\n")
+			quote := strings.TrimLeftFunc(line, unicode.IsSpace)
+			content := strings.TrimPrefix(quote[1:], " ")
+			multilineBuilder.WriteString(content)
+			multilineBuilder.WriteByte('\n')
 			continue
 		}
 
