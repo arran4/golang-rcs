@@ -97,7 +97,7 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 	if err != nil {
 		return false, err
 	}
-	parsed, _, err := readCheckoutArchive(archiveTarget, false)
+	parsed, archiveContents, err := readCheckoutArchive(archiveTarget, !opts.print)
 	if err != nil {
 		return false, fmt.Errorf("parse %s: %w", archive, err)
 	}
@@ -140,19 +140,19 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 	if result == string(original) {
 		return conflict, nil
 	}
-	if err := checkUnchanged(archiveTarget, archiveInfo); err != nil {
+	if err := checkUnchangedContents(archiveTarget, archiveInfo, archiveContents); err != nil {
 		return false, err
 	}
-	return conflict, installMergeResult(working, workingInfo, result)
+	return conflict, installMergeResult(working, workingInfo, original, result)
 }
 
-func installMergeResult(path string, original os.FileInfo, content string) error {
-	staged, err := stageContents(path, original.Mode().Perm(), content)
+func installMergeResult(path string, info os.FileInfo, original []byte, content string) error {
+	staged, err := stageContents(path, info.Mode().Perm(), content)
 	if err != nil {
 		return fmt.Errorf("stage %s: %w", path, err)
 	}
 	defer func() { _ = removeStagedFile(staged) }()
-	if err := checkUnchanged(path, original); err != nil {
+	if err := checkUnchangedContents(path, info, original); err != nil {
 		return err
 	}
 	if err := replaceStagedFile(staged, path); err != nil {
