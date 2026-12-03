@@ -1692,6 +1692,299 @@ PT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDUKbGluZSA2Cjw8PDw8PDwgaW5wdXQudHh0Cnx8fHx8
 fHwgMS4xCmxpbmUgNgo9PT09PT09CmxpbmUgMAo+Pj4+Pj4+IDEuMgpsaW5lIDcKbGluZSA3Cmxp
 bmUgOAo=
 -- run-separate-deletions-A.err.base64 --
+-- prefix-overlap.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 2
+line 1
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a3 2
+line 0
+line 1
+d6 1
+@
+-- prefix-overlap.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-overlap-A.status --
+1
+-- prefix-overlap-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAxCnx8fHx8fHwgMS4x
+CmxpbmUgMApsaW5lIDEKPT09PT09PQo+Pj4+Pj4+IDEuMgpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDEKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- prefix-overlap-A.err.base64 --
+-- prefix-overlap-E.status --
+1
+-- prefix-overlap-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAxCj09PT09PT0KPj4+
+Pj4+PiAxLjIKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAy
+CmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-overlap-E.err.base64 --
+-- prefix-overlap-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKPDw8PDw8PCBpbnB1dC50eHQKbGluZSAxCj09PT09PT0KPj4+
+Pj4+PiAxLjIKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAy
+CmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-overlap-write.status --
+1
+-- prefix-overlap-write.out.base64 --
+-- prefix-overlap-write.err.base64 --
+-- prefix-disjoint.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 3
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 0
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d9 1
+d16 1
+a16 1
+line 3
+@
+-- prefix-disjoint.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDMKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- prefix-disjoint-A.status --
+0
+-- prefix-disjoint-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMApsaW5lIDMK
+-- prefix-disjoint-A.err.base64 --
+-- prefix-disjoint-E.status --
+0
+-- prefix-disjoint-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMApsaW5lIDMK
+-- prefix-disjoint-E.err.base64 --
+-- prefix-disjoint-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMgps
+aW5lIDIKbGluZSAzCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMApsaW5lIDMK
+-- prefix-disjoint-write.status --
+0
+-- prefix-disjoint-write.out.base64 --
+-- prefix-disjoint-write.err.base64 --
+-- prefix-following-run.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@a7 2
+line 1
+line 2
+d11 2
+@
+-- prefix-following-run.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-following-run-A.status --
+0
+-- prefix-following-run-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-following-run-A.err.base64 --
+-- prefix-earlier-deletion.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line edit
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d9 1
+@
+-- prefix-earlier-deletion.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSBlZGl0CmxpbmUg
+MgpsaW5lIDIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- prefix-earlier-deletion-E.status --
+1
+-- prefix-earlier-deletion-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMQo8PDw8PDw8IGlucHV0LnR4dAo9PT09
+PT09CmxpbmUgMQpsaW5lIGVkaXQKbGluZSAyCj4+Pj4+Pj4gMS4yCmxpbmUgMgpsaW5lIGVkaXQK
+bGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- prefix-earlier-deletion-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1987,3 +2280,47 @@ printf 'line %s\n' "${run_local[@]}" > run-separate-deletions.txt
 printf '%s\n' '-- run-separate-deletions.txt.base64 --'
 base64 run-separate-deletions.txt
 record run-separate-deletions-A run-separate-deletions.rcs run-separate-deletions.txt no -q -A -p1.1
+
+# The repeated deletion and the nearby replacement overlap.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+prefix_local=(0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+prefix_incoming=(0 0 0 1 1 2 1 2 2 2 2 3 3 3 3)
+repeat_archive prefix-overlap.rcs "${prefix_incoming[@]}"
+printf 'line %s\n' "${prefix_local[@]}" > prefix-overlap.txt
+printf '%s\n' '-- prefix-overlap.txt.base64 --'
+base64 prefix-overlap.txt
+record prefix-overlap-A prefix-overlap.rcs prefix-overlap.txt no -q -A -p1.1
+record prefix-overlap-E prefix-overlap.rcs prefix-overlap.txt no -q -E -p1.1
+record prefix-overlap-write prefix-overlap.rcs prefix-overlap.txt yes -q -E -r1.1 -r1.2
+
+# The grouped deletion and the insertion are distinct.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+prefix_local=(0 0 0 1 1 1 2 2 3 2 3 3 3 3)
+prefix_incoming=(0 0 0 0 1 1 1 1 3 2 2 2 2 3 3 0 3)
+repeat_archive prefix-disjoint.rcs "${prefix_incoming[@]}"
+printf 'line %s\n' "${prefix_local[@]}" > prefix-disjoint.txt
+printf '%s\n' '-- prefix-disjoint.txt.base64 --'
+base64 prefix-disjoint.txt
+record prefix-disjoint-A prefix-disjoint.rcs prefix-disjoint.txt no -q -A -p1.1
+record prefix-disjoint-E prefix-disjoint.rcs prefix-disjoint.txt no -q -E -p1.1
+record prefix-disjoint-write prefix-disjoint.rcs prefix-disjoint.txt yes -q -E -r1.1 -r1.2
+
+# A replacement at the end of the run stays together.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+prefix_local=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3)
+prefix_incoming=(0 0 0 0 1 1 1 2 2 2 3 3 3 3 3 3)
+repeat_archive prefix-following-run.rcs "${prefix_incoming[@]}"
+printf 'line %s\n' "${prefix_local[@]}" > prefix-following-run.txt
+printf '%s\n' '-- prefix-following-run.txt.base64 --'
+base64 prefix-following-run.txt
+record prefix-following-run-A prefix-following-run.rcs prefix-following-run.txt no -q -A -p1.1
+
+# An earlier deletion of multiple lines leaves the later edit in place.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+prefix_local=(0 0 1 1 1 2 edit 2 2 3 3 3 3)
+prefix_incoming=(0 0 0 0 1 1 1 1 edit 2 2 2 2 3 3 3 3)
+repeat_archive prefix-earlier-deletion.rcs "${prefix_incoming[@]}"
+printf 'line %s\n' "${prefix_local[@]}" > prefix-earlier-deletion.txt
+printf '%s\n' '-- prefix-earlier-deletion.txt.base64 --'
+base64 prefix-earlier-deletion.txt
+record prefix-earlier-deletion-E prefix-earlier-deletion.rcs prefix-earlier-deletion.txt no -q -E -p1.1

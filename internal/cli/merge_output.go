@@ -62,6 +62,7 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				previous.changedEnd = left.changedEnd
 				continue
 			}
+			foldRepeatedDeletionPrefix(base, changed, previous, &edit, hunks[i+1:])
 			// Fold the deletion prefix into the earlier insertion when the
 			// identical context between them can serve as either match.
 			gap := edit.baseStart - previous.baseEnd
@@ -109,6 +110,52 @@ func mergeHunks(base, changed []string) []mergeHunk {
 		result = append(result, edit)
 	}
 	return result
+}
+
+// foldRepeatedDeletionPrefix moves a deletion across identical context to
+// join an earlier deletion while leaving the matched lines intact.
+func foldRepeatedDeletionPrefix(base, changed []string, previous, edit *mergeHunk, following []linediff.Hunk[string]) {
+	if !previous.deletion() || edit.insertion() {
+		return
+	}
+	repeated := base[edit.baseStart]
+	if base[previous.baseEnd-1] == repeated ||
+		slices.ContainsFunc(base[previous.baseEnd:edit.baseStart], func(line string) bool { return line != repeated }) {
+		return
+	}
+	prefixEnd := edit.baseStart
+	for prefixEnd < edit.baseEnd && base[prefixEnd] == repeated {
+		prefixEnd++
+	}
+	if edit.deletion() {
+		// Keep the remaining deletion available to join the insertion
+		// inside the next run.
+		if prefixEnd == edit.baseEnd || prefixEnd-edit.baseStart != 1 ||
+			previous.baseEnd-previous.baseStart != 1 || len(following) == 0 {
+			return
+		}
+		next := following[0]
+		suffixLine := base[prefixEnd]
+		if next.PosX != next.EndX || next.PosX == len(base) || base[next.PosX] != suffixLine ||
+			slices.ContainsFunc(base[prefixEnd:next.PosX], func(line string) bool { return line != suffixLine }) {
+			return
+		}
+	} else {
+		// Keep a replacement together unless it lies inside the same run.
+		if prefixEnd != edit.baseEnd || edit.baseEnd == len(base) || base[edit.baseEnd] != repeated ||
+			changed[edit.changedEnd-1] == repeated {
+			return
+		}
+		// A nearby deletion uses the replacement as an alignment boundary.
+		if len(following) != 0 {
+			next := following[0]
+			if next.PosY == next.EndY && unchangedRunStart(base, next.PosX, edit.baseEnd) < 0 {
+				return
+			}
+		}
+	}
+	previous.baseEnd += prefixEnd - edit.baseStart
+	edit.baseStart = prefixEnd
 }
 
 // alignSharedDeletion recognizes deletions within a run of the same line when
