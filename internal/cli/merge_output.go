@@ -56,6 +56,15 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				previous.baseEnd += gap
 				edit.baseStart += gap
 			}
+			if previous.insertion() && !edit.insertion() && !edit.deletion() {
+				added := edit.changedEnd - edit.changedStart
+				if slices.Equal(base[previous.baseEnd:edit.baseStart], changed[previous.changedEnd+added:edit.changedEnd]) {
+					// Keep the matched gap unchanged by assigning the
+					// replacement's added lines to the earlier insertion.
+					previous.changedEnd += added
+					edit.changedStart = edit.changedEnd
+				}
+			}
 			precedingReplacement = !previous.insertion() && !previous.deletion()
 		}
 		hasNext := i+1 < len(hunks)

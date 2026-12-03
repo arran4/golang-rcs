@@ -603,6 +603,154 @@ aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
 bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAzCmxpbmUgMQps
 aW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
 -- repeat-run.err.base64 --
+-- repeat-boundary.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 3
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 1
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d3 1
+d13 1
+a13 1
+line 2
+@
+-- repeat-boundary.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMQps
+aW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxp
+bmUgMwo=
+-- repeat-boundary-A.status --
+1
+-- repeat-boundary-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4
+dAp8fHx8fHx8IDEuMQpsaW5lIDIKPT09PT09PQpsaW5lIDEKPj4+Pj4+PiAxLjIKbGluZSAzCmxp
+bmUgMwpsaW5lIDMKbGluZSAzCg==
+-- repeat-boundary-A.err.base64 --
+-- repeat-boundary-E.status --
+1
+-- repeat-boundary-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4
+dAo9PT09PT09CmxpbmUgMQo+Pj4+Pj4+IDEuMgpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- repeat-boundary-E.err.base64 --
+-- repeat-boundary-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4
+dAp8fHx8fHx8IDEuMQpsaW5lIDIKPT09PT09PQpsaW5lIDEKPj4+Pj4+PiAxLjIKbGluZSAzCmxp
+bmUgMwpsaW5lIDMKbGluZSAzCg==
+-- repeat-boundary-write.status --
+1
+-- repeat-boundary-write.out.base64 --
+-- repeat-boundary-write.err.base64 --
+-- repeat-boundary-clean.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 3
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d3 1
+@
+-- repeat-boundary-clean.status --
+0
+-- repeat-boundary-clean.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDMKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxpbmUgMgps
+aW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCmxp
+bmUgMwpsaW5lIDMK
+-- repeat-boundary-clean.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -769,3 +917,17 @@ printf 'line %s\n' "${repeat_run_local[@]}" > repeat-run.txt
 printf '%s\n' '-- repeat-run.txt.base64 --'
 base64 repeat-run.txt
 record repeat-run repeat-run.rcs repeat-run.txt no -q -A -p1.1
+
+boundary_local=(0 0 0 0 1 1 2 1 1 1 2 2 2 3 3 3 3)
+boundary_incoming=(0 0 3 0 0 1 1 1 1 2 2 2 1 3 3 3 3)
+repeat_archive repeat-boundary.rcs "${boundary_incoming[@]}"
+printf 'line %s\n' "${boundary_local[@]}" > repeat-boundary.txt
+printf '%s\n' '-- repeat-boundary.txt.base64 --'
+base64 repeat-boundary.txt
+record repeat-boundary-A repeat-boundary.rcs repeat-boundary.txt no -q -A -p1.1
+record repeat-boundary-E repeat-boundary.rcs repeat-boundary.txt no -q -E -p1.1
+record repeat-boundary-write repeat-boundary.rcs repeat-boundary.txt yes -q -A -r1.1 -r1.2
+
+boundary_clean_incoming=(0 0 3 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+repeat_archive repeat-boundary-clean.rcs "${boundary_clean_incoming[@]}"
+record repeat-boundary-clean repeat-boundary-clean.rcs repeat-boundary.txt no -q -A -p1.1
