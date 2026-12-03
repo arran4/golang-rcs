@@ -40,7 +40,8 @@ func (h mergeHunk) leftmost(base, changed []string, limit int) mergeHunk {
 func mergeHunks(base, changed []string) []mergeHunk {
 	hunks := linediff.Hunks(base, changed, linediff.Context(0))
 	result := make([]mergeHunk, 0, len(hunks))
-	for i, hunk := range hunks {
+	for i := 0; i < len(hunks); i++ {
+		hunk := hunks[i]
 		edit := mergeHunk{hunk.PosX, hunk.EndX, hunk.PosY, hunk.EndY}
 		preserveEditPosition := false
 		if len(result) != 0 {
@@ -62,6 +63,11 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				previous.changedEnd = left.changedEnd
 				continue
 			}
+			if replacement, ok := joinReplacementAcrossRun(base, changed, previous, edit, hunks[i+1:]); ok {
+				result = append(result, replacement)
+				i += 2
+				continue
+			}
 			preserveEditPosition = foldRepeatedDeletionPrefix(base, changed, previous, &edit, hunks[i+1:])
 			// Fold the deletion prefix into the earlier insertion when the
 			// identical context between them can serve as either match.
@@ -72,7 +78,7 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				previous.baseEnd += gap
 				edit.baseStart += gap
 			}
-			foldDeletionBetweenEdits(base, changed, previous, &edit, hunks[i+1:])
+			foldDeletionBetweenEdits(base, changed, previous, &edit, hunks[i+1:], len(result) == 1)
 			if previous.insertion() && !edit.insertion() && !edit.deletion() {
 				added := edit.changedEnd - edit.changedStart
 				if slices.Equal(base[previous.baseEnd:edit.baseStart], changed[previous.changedEnd+added:edit.changedEnd]) {
@@ -132,6 +138,29 @@ func mergeHunks(base, changed []string) []mergeHunk {
 	return result
 }
 
+// joinReplacementAcrossRun can use the earlier insertion to replace the
+// removed line and assign the repeated added lines to the later replacement.
+func joinReplacementAcrossRun(base, changed []string, previous *mergeHunk, edit mergeHunk, following []linediff.Hunk[string]) (mergeHunk, bool) {
+	if !previous.insertion() || edit.baseEnd-edit.baseStart != 1 ||
+		edit.deletion() || len(following) < 2 {
+		return mergeHunk{}, false
+	}
+	insertion, deletion := following[0], following[1]
+	if insertion.PosX != insertion.EndX || deletion.PosY != deletion.EndY ||
+		deletion.EndX-deletion.PosX != 1 || edit.changedEnd-edit.changedStart != deletion.PosX-insertion.PosX {
+		return mergeHunk{}, false
+	}
+	removed, repeated := base[edit.baseStart], base[edit.baseEnd]
+	if removed == repeated || base[deletion.PosX] == repeated ||
+		slices.ContainsFunc(base[previous.baseEnd:edit.baseStart], func(line string) bool { return line != removed }) ||
+		slices.ContainsFunc(base[edit.baseEnd:deletion.PosX], func(line string) bool { return line != repeated }) ||
+		slices.ContainsFunc(changed[edit.changedStart:edit.changedEnd], func(line string) bool { return line != repeated }) {
+		return mergeHunk{}, false
+	}
+	previous.baseEnd++
+	return mergeHunk{deletion.PosX, deletion.EndX, insertion.PosY, deletion.EndY}, true
+}
+
 // foldRepeatedDeletionPrefix moves a deletion across identical context to
 // join an earlier deletion while leaving the matched lines intact. It reports
 // whether the remaining insertion belongs at the start of the next run.
@@ -189,7 +218,7 @@ func foldRepeatedDeletionPrefix(base, changed []string, previous, edit *mergeHun
 
 // foldDeletionBetweenEdits lets the two lines of a grouped deletion join
 // the edits on either side when repeated context supports both moves.
-func foldDeletionBetweenEdits(base, changed []string, previous, edit *mergeHunk, following []linediff.Hunk[string]) {
+func foldDeletionBetweenEdits(base, changed []string, previous, edit *mergeHunk, following []linediff.Hunk[string], firstEdit bool) {
 	priorInsertion := previous.insertion() && previous.changedEnd-previous.changedStart == 1
 	priorDeletion := previous.deletion() && previous.baseEnd-previous.baseStart == 2 &&
 		base[previous.baseStart] == base[previous.baseStart+1]
@@ -219,7 +248,6 @@ func foldDeletionBetweenEdits(base, changed []string, previous, edit *mergeHunk,
 		}
 	} else {
 		// The final deletion begins another run and leaves a copy there.
-		// The earlier insertion copies a line from before the first run.
 		if !priorInsertion || len(following) != 1 || next.PosY != next.EndY || next.EndX-next.PosX != 1 ||
 			next.EndX == len(base) || base[next.PosX] == suffix || base[next.PosX] != base[next.EndX] {
 			return
@@ -228,7 +256,10 @@ func foldDeletionBetweenEdits(base, changed []string, previous, edit *mergeHunk,
 		for start > 0 && base[start-1] == prefix {
 			start--
 		}
-		if start == 0 || changed[previous.changedStart] != base[start-1] {
+		inserted := changed[previous.changedStart]
+		copiesEarlierRun := start > 0 && inserted == base[start-1]
+		copiesNextRun := firstEdit && inserted == suffix
+		if !copiesEarlierRun && !copiesNextRun {
 			return
 		}
 	}

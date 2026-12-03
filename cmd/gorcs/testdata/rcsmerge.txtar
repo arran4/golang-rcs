@@ -2963,6 +2963,356 @@ bGluZSAwCmxpbmUgMQpsaW5lIDMKbGluZSAwCmxpbmUgMwpsaW5lIDIKbGluZSAxCmxpbmUgMAps
 aW5lIDAKbGluZSAwCmxpbmUgMgpsaW5lIDEKbGluZSAzCmxpbmUgMgpsaW5lIDEKbGluZSAyCmxp
 bmUgMApsaW5lIDMKbGluZSAxCmxpbmUgMgpsaW5lIDMK
 -- edit-boundary-different-insertion-E.err.base64 --
+-- run-edit-final-deletion.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 2
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d21 1
+a28 2
+line 1
+line 2
+a41 1
+line 3
+@
+-- run-edit-final-deletion.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+MgpsaW5lIDAKbGluZSAyCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- run-edit-final-deletion-A.status --
+1
+-- run-edit-final-deletion-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+Mgo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDAKbGluZSAyCmxpbmUgMwp8fHx8fHx8IDEuMQpsaW5l
+IDIKbGluZSAzCj09PT09PT0KPj4+Pj4+PiAxLjIKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAz
+CmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- run-edit-final-deletion-A.err.base64 --
+-- run-edit-final-deletion-E.status --
+1
+-- run-edit-final-deletion-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+Mgo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDAKbGluZSAyCmxpbmUgMwo9PT09PT09Cj4+Pj4+Pj4g
+MS4yCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5l
+IDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- run-edit-final-deletion-E.err.base64 --
+-- run-edit-final-deletion-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMAps
+aW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMApsaW5lIDEKbGluZSAxCmxp
+bmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMQpsaW5lIDIKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGlu
+ZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAxCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5l
+IDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAyCmxpbmUg
+Mgo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDAKbGluZSAyCmxpbmUgMwo9PT09PT09Cj4+Pj4+Pj4g
+MS4yCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCmxpbmUgMwpsaW5l
+IDMKbGluZSAzCmxpbmUgMwpsaW5lIDMKbGluZSAzCg==
+-- run-edit-final-deletion-write.status --
+1
+-- run-edit-final-deletion-write.out.base64 --
+-- run-edit-final-deletion-write.err.base64 --
+-- run-edit-paired-replacements.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 0
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d12 1
+a12 2
+line 2
+line 3
+@
+-- run-edit-paired-replacements.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgpsaW5lIDIKbGluZSAwCmxpbmUgMgpsaW5lIDIKbGluZSAzCmxp
+bmUgMwpsaW5lIDMK
+-- run-edit-paired-replacements-A.status --
+1
+-- run-edit-paired-replacements-A.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDIKbGluZSAwCmxpbmUg
+MgpsaW5lIDIKfHx8fHx8fCAxLjEKbGluZSAyCmxpbmUgMwo9PT09PT09CmxpbmUgMAo+Pj4+Pj4+
+IDEuMgpsaW5lIDMKbGluZSAzCmxpbmUgMwo=
+-- run-edit-paired-replacements-A.err.base64 --
+-- run-edit-paired-replacements-E.status --
+1
+-- run-edit-paired-replacements-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDIKbGluZSAwCmxpbmUg
+MgpsaW5lIDIKPT09PT09PQpsaW5lIDAKPj4+Pj4+PiAxLjIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- run-edit-paired-replacements-E.err.base64 --
+-- run-edit-paired-replacements-write.working.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMwpsaW5lIDEKbGluZSAxCmxpbmUgMQps
+aW5lIDIKbGluZSAyCmxpbmUgMgo8PDw8PDw8IGlucHV0LnR4dApsaW5lIDIKbGluZSAwCmxpbmUg
+MgpsaW5lIDIKPT09PT09PQpsaW5lIDAKPj4+Pj4+PiAxLjIKbGluZSAzCmxpbmUgMwpsaW5lIDMK
+-- run-edit-paired-replacements-write.status --
+1
+-- run-edit-paired-replacements-write.out.base64 --
+-- run-edit-paired-replacements-write.err.base64 --
+-- run-edit-earlier-replacement.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 1
+line 0
+line 2
+line 1
+line 1
+line 2
+line 2
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d2 1
+d4 1
+a4 1
+line 0
+a6 2
+line 1
+line 2
+a8 1
+line 3
+@
+-- run-edit-earlier-replacement.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAxCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDAKbGluZSAyCmxpbmUgMwpsaW5lIDMK
+-- run-edit-earlier-replacement-E.status --
+0
+-- run-edit-earlier-replacement-E.out.base64 --
+bGluZSAwCmxpbmUgMQpsaW5lIDAKbGluZSAyCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMAps
+aW5lIDIKbGluZSAzCmxpbmUgMwo=
+-- run-edit-earlier-replacement-E.err.base64 --
+-- run-edit-unbalanced-context.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@remote
+@
+text
+@line 0
+line 0
+line 0
+line 1
+line 1
+line 1
+line 2
+line 2
+line 2
+line 4
+line 3
+line 3
+line 3
+@
+
+
+1.1
+log
+@base
+@
+text
+@d10 1
+@
+-- run-edit-unbalanced-context.txt.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDAKbGluZSAyCmxpbmUgMgpsaW5lIDMKbGluZSAzCg==
+-- run-edit-unbalanced-context-E.status --
+0
+-- run-edit-unbalanced-context-E.out.base64 --
+bGluZSAwCmxpbmUgMApsaW5lIDAKbGluZSAwCmxpbmUgMQpsaW5lIDEKbGluZSAyCmxpbmUgMgps
+aW5lIDAKbGluZSAyCmxpbmUgMgpsaW5lIDQKbGluZSAzCmxpbmUgMwo=
+-- run-edit-unbalanced-context-E.err.base64 --
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -3417,3 +3767,47 @@ printf 'line %s\n' "${edit_boundary_local[@]}" > edit-boundary-different-inserti
 printf '%s\n' '-- edit-boundary-different-insertion.txt.base64 --'
 base64 edit-boundary-different-insertion.txt
 record edit-boundary-different-insertion-E edit-boundary-different-insertion.rcs edit-boundary-different-insertion.txt no -q -E -p1.1
+
+# An early insertion copies the run before the final deletion.
+repeat_base=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3)
+run_edit_local=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 0 2 3 3 3 3 3 3 3 3 3 3 3 3 3)
+run_edit_incoming=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 2 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3)
+repeat_archive run-edit-final-deletion.rcs "${run_edit_incoming[@]}"
+printf 'line %s\n' "${run_edit_local[@]}" > run-edit-final-deletion.txt
+printf '%s\n' '-- run-edit-final-deletion.txt.base64 --'
+base64 run-edit-final-deletion.txt
+record run-edit-final-deletion-A run-edit-final-deletion.rcs run-edit-final-deletion.txt no -q -A -p1.1
+record run-edit-final-deletion-E run-edit-final-deletion.rcs run-edit-final-deletion.txt no -q -E -p1.1
+record run-edit-final-deletion-write run-edit-final-deletion.rcs run-edit-final-deletion.txt yes -q -E -r1.1 -r1.2
+
+# Repeated lines match across two reconstructed replacements.
+repeat_base=(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3)
+run_edit_local=(0 0 0 0 3 1 1 1 2 2 2 2 0 2 2 3 3 3)
+run_edit_incoming=(0 0 0 0 1 1 1 1 2 2 2 0 3 3 3)
+repeat_archive run-edit-paired-replacements.rcs "${run_edit_incoming[@]}"
+printf 'line %s\n' "${run_edit_local[@]}" > run-edit-paired-replacements.txt
+printf '%s\n' '-- run-edit-paired-replacements.txt.base64 --'
+base64 run-edit-paired-replacements.txt
+record run-edit-paired-replacements-A run-edit-paired-replacements.rcs run-edit-paired-replacements.txt no -q -A -p1.1
+record run-edit-paired-replacements-E run-edit-paired-replacements.rcs run-edit-paired-replacements.txt no -q -E -p1.1
+record run-edit-paired-replacements-write run-edit-paired-replacements.rcs run-edit-paired-replacements.txt yes -q -E -r1.1 -r1.2
+
+# A replacement comes before the insertion in the first run.
+repeat_base=(0 0 0 1 1 1 2 2 2 3 3 3)
+run_edit_local=(0 0 0 1 1 1 2 2 0 2 3 3)
+run_edit_incoming=(0 1 0 2 1 1 2 2 3 3)
+repeat_archive run-edit-earlier-replacement.rcs "${run_edit_incoming[@]}"
+printf 'line %s\n' "${run_edit_local[@]}" > run-edit-earlier-replacement.txt
+printf '%s\n' '-- run-edit-earlier-replacement.txt.base64 --'
+base64 run-edit-earlier-replacement.txt
+record run-edit-earlier-replacement-E run-edit-earlier-replacement.rcs run-edit-earlier-replacement.txt no -q -E -p1.1
+
+# The extra lines do not cover the whole gap before the last deletion.
+repeat_base=(0 0 0 1 1 1 2 2 2 3 3 3)
+run_edit_local=(0 0 0 0 1 1 2 2 0 2 2 3 3)
+run_edit_incoming=(0 0 0 1 1 1 2 2 2 4 3 3 3)
+repeat_archive run-edit-unbalanced-context.rcs "${run_edit_incoming[@]}"
+printf 'line %s\n' "${run_edit_local[@]}" > run-edit-unbalanced-context.txt
+printf '%s\n' '-- run-edit-unbalanced-context.txt.base64 --'
+base64 run-edit-unbalanced-context.txt
+record run-edit-unbalanced-context-E run-edit-unbalanced-context.rcs run-edit-unbalanced-context.txt no -q -E -p1.1
