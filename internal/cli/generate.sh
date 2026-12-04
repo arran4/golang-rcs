@@ -12,6 +12,7 @@ go run "$generator" template export --output "$temp_dir/templates"
 overlay="$temp_dir/overlay"
 mkdir -p "$overlay/cmd/cli-parsers"
 # Preserve clean's Boolean -q and short flag groups alongside GNU -qREV.
+# The new long option uses two dashes so its name cannot hide a short flag group.
 awk '
     /^[[:space:]]*arg := args\[i\]$/ {
         print
@@ -53,7 +54,7 @@ awk '
         print "\t\t\tif len(name) > 1 || assigned {"
         print "\t\t\t\tif name == \"help\""
         print "{{- range .Parameters }}"
-        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) -}}"
+        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) (ne .Name \"quietRevision\") -}}"
         print " || name == \"{{.Name}}\"{{$paramName := .Name}}{{range .FlagAliases}}{{if ne . $paramName}} || name == \"{{.}}\"{{end}}{{end}}"
         print "{{- end }}{{- end }} {"
         print "\t\t\t\t\targ = \"-\" + arg"

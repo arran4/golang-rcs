@@ -74,7 +74,7 @@ func (c *Clean) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "zone" || name == "z" || name == "preserveArchiveTime" || name == "T" || name == "quiet" || name == "q" || name == "quietRevision" || name == "quiet-revision" {
+				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "zone" || name == "z" || name == "preserveArchiveTime" || name == "T" || name == "quiet" || name == "q" {
 					arg = "-" + arg
 				}
 			}
