@@ -1,0 +1,138 @@
+GNU RCS clean with a keyword time zone.
+-- input.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@/* $Id$ */
+/*
+ * $Log$
+ */
+Date $Date$
+@
+-- east.txt --
+/* $Id: input.txt,v 1.1 2026-01-02 05:34:05+02:30 tester Exp $ */
+/*
+ * $Log: input.txt,v $
+ * Revision 1.1  2026-01-02 05:34:05+02:30  tester
+ * initial
+ *
+ */
+Date $Date: 2026-01-02 05:34:05+02:30 $
+-- west.txt --
+/* $Id: input.txt,v 1.1 2026-01-01 22:04:05-05 tester Exp $ */
+/*
+ * $Log: input.txt,v $
+ * Revision 1.1  2026-01-01 22:04:05-05  tester
+ * initial
+ *
+ */
+Date $Date: 2026-01-01 22:04:05-05 $
+-- default.txt --
+/* $Id: input.txt,v 1.1 2026/01/02 03:04:05 tester Exp $ */
+/*
+ * $Log: input.txt,v $
+ * Revision 1.1  2026/01/02 03:04:05  tester
+ * initial
+ *
+ */
+Date $Date: 2026/01/02 03:04:05 $
+-- edited.txt --
+/* $Id: input.txt,v 1.1 2026-01-02 05:34:05+02:30 tester Exp $ */
+/*
+ * $Log: input.txt,v $
+ * Revision 1.1  2026-01-02 05:34:05+02:30  tester
+ * initial
+ *
+ */
+Edited $Date: 2026-01-02 05:34:05+02:30 $
+-- east-remove.status --
+0
+-- east-remove.stdout --
+rm -f input.txt
+-- east-remove.exists --
+no
+-- west-preview.status --
+0
+-- west-preview.stdout --
+rm -f input.txt
+-- west-preview.exists --
+yes
+-- default-remove.status --
+0
+-- default-remove.stdout --
+rm -f input.txt
+-- default-remove.exists --
+no
+-- modified-text.status --
+0
+-- modified-text.stdout --
+-- modified-text.exists --
+yes
+-- invalid-zone.status --
+1
+-- invalid-zone.stdout --
+-- invalid-zone.exists --
+yes
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+printf '/* $Id$ */\n/*\n * $Log$\n */\nDate $Date$\n' >input.txt
+ci -q -minitial -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+co -q -p -z+0230 input.txt >east.txt
+co -q -p -z-05 input.txt >west.txt
+co -q -p input.txt >default.txt
+sed 's/^Date /Edited /' east.txt >edited.txt
+
+printf '%s\n' 'GNU RCS clean with a keyword time zone.' '-- input.rcs --'
+cat input.txt,v
+for name in east west default edited; do
+    printf '%s\n' "-- $name.txt --"
+    cat "$name.txt"
+done
+
+record() {
+    local name=$1 work=$2 code=0
+    shift 2
+    rm -f input.txt
+    cp "$work.txt" input.txt
+    rcsclean "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout --"
+    cat stdout.txt
+    printf '%s\n' "-- $name.exists --"
+    if [[ -f input.txt ]]; then
+        printf '%s\n' yes
+        cmp input.txt "$work.txt"
+    else
+        printf '%s\n' no
+    fi
+}
+
+record east-remove east -z+0230
+record west-preview west -n -z-05
+record default-remove default
+record modified-text edited -z+0230
+record invalid-zone east -zUnknownZone

@@ -429,12 +429,13 @@ Remove working files that match the selected revision byte for byte after
 keyword substitution. With no filenames, inspect the current directory.
 
 ```shell
-gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-q] [file ...]
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
 held by the current user. Modified files and files locked by another user are
 preserved. `gorcs locks clean` only unlocks and preserves the working file.
+Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
 
 ### `gorcs locks`
 

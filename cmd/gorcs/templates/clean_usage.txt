@@ -9,6 +9,7 @@ Flags:
     {{formatFlagRow 15 0 "-u [=*string]" "" "Unlock the selected revision if owned by the current user"}}
     {{formatFlagRow 15 0 "-n [=*string]" "" "Show what would be removed without changing anything"}}
     {{formatFlagRow 15 0 "-k string" "" "Keyword substitution mode for the comparison"}}
+    {{formatFlagRow 15 0 "-z string" "" "Time zone for keyword dates in the comparison"}}
     {{formatFlagRow 15 0 "-q" "" "Suppress status output"}}
     {{formatFlagRow 15 0 "-h, --help" "" "Print this help message"}}
 
