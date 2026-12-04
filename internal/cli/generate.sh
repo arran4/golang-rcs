@@ -16,8 +16,9 @@ mkdir -p "$overlay/cmd/cli-parsers"
 awk '
     /^[[:space:]]*arg := args\[i\]$/ {
         print
-        print "{{- if not .IsAppRoot }}"
-        print "{{- if eq .SubCommandFunctionName \"Clean\" }}"
+        print "{{- $cleanCommand := false }}"
+        print "{{- if not .IsAppRoot }}{{ $cleanCommand = eq .SubCommandFunctionName \"Clean\" }}{{ end }}"
+        print "{{- if $cleanCommand }}"
         print "{{- $switches := \"\" }}"
         print "{{- $valueFlags := \"h\" }}"
         print "{{- range .Parameters }}{{ if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) }}"
@@ -29,15 +30,15 @@ awk '
         print "\t\tif revision, ok := cli.AttachedCleanQuietRevision(arg, {{printf \"%q\" $switches}}, {{printf \"%q\" $valueFlags}}); ok {"
         print "\t\t\targ = \"--quiet-revision=\" + revision"
         print "\t\t}"
-        print "{{- end }}{{ end }}"
+        print "{{- end }}"
         quietRevisions++
         next
     }
     /^[[:space:]]*case \{\{ range \$i, \$n := \$uniqueLongs \}\}/ {
         print
-        print "{{- if not $.IsAppRoot }}{{ if and (eq $.SubCommandFunctionName \"Clean\") (eq $param.Name \"quietRevision\") }}"
+        print "{{- if and $cleanCommand (eq $param.Name \"quietRevision\") }}"
         print "\t\t\t\tc.quiet = true"
-        print "{{- end }}{{ end }}"
+        print "{{- end }}"
         quietFlags++
         next
     }
@@ -54,7 +55,7 @@ awk '
         print "\t\t\tif len(name) > 1 || assigned {"
         print "\t\t\t\tif name == \"help\""
         print "{{- range .Parameters }}"
-        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) (ne .Name \"quietRevision\") -}}"
+        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) (not (and $cleanCommand (eq .Name \"quietRevision\"))) -}}"
         print " || name == \"{{.Name}}\"{{$paramName := .Name}}{{range .FlagAliases}}{{if ne . $paramName}} || name == \"{{.}}\"{{end}}{{end}}"
         print "{{- end }}{{- end }} {"
         print "\t\t\t\t\targ = \"-\" + arg"
