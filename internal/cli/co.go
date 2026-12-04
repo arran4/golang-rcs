@@ -124,8 +124,8 @@ func runCheckout(opts checkoutOptions, files []string) error {
 
 func checkoutPaths(files []string) (working, archive string, tail []string, err error) {
 	first := files[0]
-	firstArchive := strings.HasSuffix(first, ",v")
-	if len(files) > 1 && firstArchive != strings.HasSuffix(files[1], ",v") {
+	firstArchive := isCheckoutArchive(first)
+	if len(files) > 1 && firstArchive != isCheckoutArchive(files[1]) {
 		archive, working := first, files[1]
 		if !firstArchive {
 			archive, working = working, archive
@@ -137,14 +137,25 @@ func checkoutPaths(files []string) (working, archive string, tail []string, err 
 	if firstArchive {
 		return strings.TrimSuffix(filepath.Base(first), ",v"), first, files[1:], nil
 	}
-	archive = filepath.Join(filepath.Dir(first), "RCS", filepath.Base(first)+",v")
-	if _, err := os.Lstat(archive); err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return "", "", nil, fmt.Errorf("access %s: %w", archive, err)
+	base := filepath.Base(first)
+	rcsDir := filepath.Join(filepath.Dir(first), "RCS")
+	sidecar := first + ",v"
+	// GNU RCS tries the suffixed locations before the suffixless archive.
+	for _, candidate := range []string{filepath.Join(rcsDir, base+",v"), sidecar, filepath.Join(rcsDir, base)} {
+		_, err := os.Lstat(candidate)
+		if err == nil {
+			return first, candidate, files[1:], nil
 		}
-		archive = first + ",v"
+		if !errors.Is(err, os.ErrNotExist) {
+			return "", "", nil, fmt.Errorf("access %s: %w", candidate, err)
+		}
 	}
-	return first, archive, files[1:], nil
+	return first, sidecar, files[1:], nil
+}
+
+func isCheckoutArchive(path string) bool {
+	unqualified := path[len(filepath.VolumeName(path)):]
+	return strings.HasSuffix(path, ",v") || strings.Contains("/"+filepath.ToSlash(unqualified), "/RCS/")
 }
 
 func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, error) {
