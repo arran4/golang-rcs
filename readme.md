@@ -599,7 +599,7 @@ For an initialized archive with zero revisions, default selection matches an
 empty working file. An explicit revision selector requires a stored revision.
 
 ```shell
-gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-T] [-q] [file ...]
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-T] [-q[REV]] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
@@ -613,6 +613,10 @@ Unlocking preserves the surrounding archive bytes. Use `-T` to preserve
 the archive's modification time when unlocking. Modified files and files
 locked by another user are preserved. `gorcs locks clean` only unlocks and
 preserves the working file.
+Use `-q` to suppress output and `-qREV` to also select a revision. Existing
+short flag groups such as `-qn` keep their meaning. Use
+`--quiet-revision=REV` for a symbolic name that resembles a short flag group.
+Conflicting explicit revision selectors fail before clean changes any files.
 
 ### `gorcs locks`
 

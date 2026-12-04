@@ -11,7 +11,35 @@ go run "$generator" template export --output "$temp_dir/templates"
 # and their arguments to subcommands before parsing child flags.
 overlay="$temp_dir/overlay"
 mkdir -p "$overlay/cmd/cli-parsers"
+# Preserve clean's Boolean -q and short flag groups alongside GNU -qREV.
 awk '
+    /^[[:space:]]*arg := args\[i\]$/ {
+        print
+        print "{{- if not .IsAppRoot }}"
+        print "{{- if eq .SubCommandFunctionName \"Clean\" }}"
+        print "{{- $switches := \"\" }}"
+        print "{{- $valueFlags := \"h\" }}"
+        print "{{- range .Parameters }}{{ if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) }}"
+        print "{{- $flag := . }}"
+        print "{{- $aliases := list .Name }}{{ range .FlagAliases }}{{ $aliases = append $aliases . }}{{ end }}"
+        print "{{- range $aliases }}{{ if eq (len .) 1 }}"
+        print "{{- if and $flag.IsBool (not $flag.OptionalValue) }}{{ $switches = printf \"%s%s\" $switches . }}{{ else }}{{ $valueFlags = printf \"%s%s\" $valueFlags . }}{{ end }}"
+        print "{{- end }}{{ end }}{{ end }}{{ end }}"
+        print "\t\tif revision, ok := cli.AttachedCleanQuietRevision(arg, {{printf \"%q\" $switches}}, {{printf \"%q\" $valueFlags}}); ok {"
+        print "\t\t\targ = \"--quiet-revision=\" + revision"
+        print "\t\t}"
+        print "{{- end }}{{ end }}"
+        quietRevisions++
+        next
+    }
+    /^[[:space:]]*case \{\{ range \$i, \$n := \$uniqueLongs \}\}/ {
+        print
+        print "{{- if not $.IsAppRoot }}{{ if and (eq $.SubCommandFunctionName \"Clean\") (eq $param.Name \"quietRevision\") }}"
+        print "\t\t\t\tc.quiet = true"
+        print "{{- end }}{{ end }}"
+        quietFlags++
+        next
+    }
     /^[[:space:]]*dashDashSeen = true$/ {
         print "{{- if not .IsAppRoot }}"
         print
@@ -57,7 +85,7 @@ awk '
         next
     }
     { print }
-    END { if (delimiters != 1 || longFlags != 1 || longNames != 2 || positionals != 1) exit 1 }
+    END { if (delimiters != 1 || quietRevisions != 1 || quietFlags != 1 || longFlags != 1 || longNames != 2 || positionals != 1) exit 1 }
 ' "$temp_dir/templates/cmd/cli-parsers/gnu.gotmpl" > "$overlay/cmd/cli-parsers/gnu.gotmpl"
 
 # Before regeneration, errors parsing the application's own flags used

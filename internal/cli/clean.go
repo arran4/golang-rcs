@@ -23,9 +23,13 @@ import (
 //	mode: -k Keyword substitution mode for the comparison
 //	zone: -z Time zone for keyword dates in the comparison
 //	preserveArchiveTime: -T Preserve the archive modification time
-//	quiet: -q Suppress status output
+//	quiet: -q Suppress status output, with an attached revision selector
+//	quietRevision: --quiet-revision Select a revision and suppress status output
 //	files: ... Working files or RCS archives (defaults to the current directory)
-func Clean(revision, unlock, preview *string, mode, zone string, preserveArchiveTime, quiet bool, files ...string) error {
+func Clean(revision, unlock, preview *string, mode, zone string, preserveArchiveTime, quiet bool, quietRevision *string, files ...string) error {
+	if quietRevision != nil && *quietRevision == "" {
+		return fmt.Errorf("quiet revision must not be empty")
+	}
 	if err := validateKeywordMode(mode); err != nil {
 		return err
 	}
@@ -37,7 +41,7 @@ func Clean(revision, unlock, preview *string, mode, zone string, preserveArchive
 		}
 		opts.zone = location
 	}
-	for _, rev := range []*string{revision, unlock, preview} {
+	for _, rev := range []*string{revision, unlock, preview, quietRevision} {
 		if rev != nil && *rev != "" {
 			if opts.revision != "" && opts.revision != *rev {
 				return fmt.Errorf("conflicting clean revisions %q and %q", opts.revision, *rev)
@@ -46,6 +50,23 @@ func Clean(revision, unlock, preview *string, mode, zone string, preserveArchive
 		}
 	}
 	return runClean(os.Stdout, opts, files)
+}
+
+// AttachedCleanQuietRevision recognizes -qREV while preserving short flag groups.
+func AttachedCleanQuietRevision(arg, switches, valueFlags string) (string, bool) {
+	revision, ok := strings.CutPrefix(arg, "-q")
+	if !ok || revision == "" || strings.HasPrefix(revision, "=") {
+		return "", false
+	}
+	for _, flag := range revision {
+		if strings.ContainsRune(valueFlags, flag) {
+			return "", false
+		}
+		if !strings.ContainsRune(switches, flag) {
+			return revision, true
+		}
+	}
+	return "", false
 }
 
 type cleanOptions struct {

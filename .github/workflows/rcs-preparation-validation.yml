@@ -70,6 +70,7 @@ jobs:
               "cmd/gorcs/testdata/checkout-batch.txtar",
               "cmd/gorcs/testdata/rcsclean.txtar",
               "cmd/gorcs/testdata/clean-zone.txtar",
+              "cmd/gorcs/testdata/clean-quiet-revision.txtar",
               "cmd/gorcs/testdata/lock-administration.txtar",
               "cmd/gorcs/testdata/comment-leader.txtar",
               "cmd/gorcs/testdata/access-edit.txtar",
