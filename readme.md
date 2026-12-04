@@ -595,7 +595,7 @@ For an initialized archive with zero revisions, default selection matches an
 empty working file. An explicit revision selector requires a stored revision.
 
 ```shell
-gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-T] [-q] [file ...]
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-T] [-q] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
@@ -604,6 +604,7 @@ lock when they have one. Specify a revision if the caller holds multiple locks.
 Use `-r'$'` to select the revision from expanded working-file keywords.
 The byte comparison also recognizes an intact checkout made with a
 symbolic name for the same revision.
+Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
 Unlocking preserves the surrounding archive bytes. Use `-T` to preserve
 the archive's modification time when unlocking. Modified files and files
 locked by another user are preserved. `gorcs locks clean` only unlocks and

@@ -68,6 +68,7 @@ jobs:
               "cmd/gorcs/testdata/checkout-lock-edit.txtar",
               "cmd/gorcs/testdata/checkout-branch.txtar",
               "cmd/gorcs/testdata/rcsclean.txtar",
+              "cmd/gorcs/testdata/clean-zone.txtar",
               "cmd/gorcs/testdata/lock-administration.txtar",
               "cmd/gorcs/testdata/comment-leader.txtar",
               "cmd/gorcs/testdata/access-edit.txtar",

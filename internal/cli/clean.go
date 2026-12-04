@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	rcs "github.com/arran4/golang-rcs"
 )
@@ -20,14 +21,22 @@ import (
 //	unlock: (optional value) -u Unlock the selected revision if owned by the current user
 //	preview: (optional value) -n Show what would be removed without changing anything
 //	mode: -k Keyword substitution mode for the comparison
+//	zone: -z Time zone for keyword dates in the comparison
 //	preserveArchiveTime: -T Preserve the archive modification time
 //	quiet: -q Suppress status output
 //	files: ... Working files or RCS archives (defaults to the current directory)
-func Clean(revision, unlock, preview *string, mode string, preserveArchiveTime, quiet bool, files ...string) error {
+func Clean(revision, unlock, preview *string, mode, zone string, preserveArchiveTime, quiet bool, files ...string) error {
 	if err := validateKeywordMode(mode); err != nil {
 		return err
 	}
 	opts := cleanOptions{user: currentLoggedInUser(), mode: mode, unlock: unlock != nil, preview: preview != nil, quiet: quiet, preserveArchiveTime: preserveArchiveTime}
+	if zone != "" {
+		location, err := rcs.ParseZone(zone)
+		if err != nil {
+			return fmt.Errorf("invalid zone %q: %w", zone, err)
+		}
+		opts.zone = location
+	}
 	for _, rev := range []*string{revision, unlock, preview} {
 		if rev != nil && *rev != "" {
 			if opts.revision != "" && opts.revision != *rev {
@@ -43,6 +52,7 @@ type cleanOptions struct {
 	user                string
 	revision            string
 	mode                string
+	zone                *time.Location
 	unlock              bool
 	preview             bool
 	quiet               bool
@@ -143,7 +153,7 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 			}
 			return &rcs.COVerdict{}, len(content) == 0, nil
 		}
-		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source)}
+		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source), rcs.WithKeywordZone{Location: opts.zone}}
 		if revision != "" {
 			args = append(args, rcs.WithRevision(revision))
 		}
