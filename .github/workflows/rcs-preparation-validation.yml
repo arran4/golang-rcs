@@ -63,6 +63,7 @@ jobs:
               "cmd/gorcs/testdata/checkin-options.txtar",
               "cmd/gorcs/testdata/checkout-force.txtar",
               "cmd/gorcs/testdata/checkout-operations.txtar",
+              "cmd/gorcs/testdata/checkout-date-only.txtar",
               "cmd/gorcs/testdata/checkout-lock-edit.txtar",
               "cmd/gorcs/testdata/checkout-branch.txtar",
               "cmd/gorcs/testdata/rcsclean.txtar",
