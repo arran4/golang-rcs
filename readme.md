@@ -608,6 +608,7 @@ lock when they have one. Specify a revision if the caller holds multiple locks.
 Use `-r'$'` to select the revision from expanded working-file keywords.
 The byte comparison also recognizes an intact checkout made with a
 symbolic name for the same revision.
+Clean uses the same revision ceilings and compound selectors as checkout.
 Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
 Unlocking preserves the surrounding archive bytes. Use `-T` to preserve
 the archive's modification time when unlocking. Modified files and files

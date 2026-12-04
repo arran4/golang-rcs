@@ -176,10 +176,7 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 		}
 		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source), rcs.WithKeywordZone{Location: opts.zone}}
 		if revision != "" {
-			args = append(args, rcs.WithRevision(revision))
-		}
-		if keywords.revision != "" {
-			args = append(args, rcs.WithRevisionCeiling(true))
+			args = append(args, rcs.WithRevision(revision), rcs.WithRevisionCeiling(true))
 		}
 		result, err := parsed.Checkout(opts.user, args...)
 		if err != nil {
