@@ -49,6 +49,7 @@ func TestCheckoutBatch(t *testing.T) {
 		{name: "directory-refusal", first: "directory", diagnostics: []string{"not a regular file"}},
 		{name: "foreign-lock", first: "foreign", args: append([]string{"-l"}, both...), diagnostics: []string{"locked by other"}},
 		{name: "foreign-unlock", first: "foreign", args: append([]string{"-u"}, both...), diagnostics: []string{"locked by other"}},
+		{name: "archive-permission", first: "read-only-directory", args: append([]string{"-l"}, both...), diagnostics: []string{"write checkout first"}},
 		{name: "value-only-lock", first: "value-only", args: append([]string{"-l"}, both...), diagnostics: []string{"cannot be combined with locking"}},
 		{name: "missing-symbol", args: append([]string{"-pTARGET"}, both...), diagnostics: []string{"TARGET"}},
 		{name: "missing-state", args: append([]string{"-sRel"}, both...), diagnostics: []string{"state", "Rel"}},
@@ -71,6 +72,11 @@ func TestCheckoutBatch(t *testing.T) {
 				if err := os.Mkdir(filepath.Join(dir, "first.txt,v"), 0700); err != nil {
 					t.Fatal(err)
 				}
+			} else if first == "read-only-directory" {
+				if err := os.Mkdir(filepath.Join(dir, "RCS"), 0700); err != nil {
+					t.Fatal(err)
+				}
+				inputs["RCS/first.txt,v"] = fixture(t, "first.rcs")
 			} else {
 				inputs["first.txt,v"] = fixture(t, first+".rcs")
 			}
@@ -79,6 +85,28 @@ func TestCheckoutBatch(t *testing.T) {
 			}
 			for path, data := range inputs {
 				if err := os.WriteFile(filepath.Join(dir, path), data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if first == "read-only-directory" {
+				rcsDir := filepath.Join(dir, "RCS")
+				if err := os.Chmod(rcsDir, 0500); err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if err := os.Chmod(rcsDir, 0700); err != nil {
+						t.Error(err)
+					}
+				})
+				probe, err := os.CreateTemp(rcsDir, ".permission-check-*")
+				if err == nil {
+					name := probe.Name()
+					if err := errors.Join(probe.Close(), os.Remove(name)); err != nil {
+						t.Fatal(err)
+					}
+					t.Skip("the running user can create files in a read-only directory")
+				}
+				if !errors.Is(err, os.ErrPermission) {
 					t.Fatal(err)
 				}
 			}
