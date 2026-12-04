@@ -1,0 +1,163 @@
+GNU RCS quiet clean revision selection.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	iet-revision:1.2
+	release:1.1
+	n:1.1
+	REL:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second revision
+@
+
+
+1.1
+log
+@initial
+@
+text
+@d1 1
+a1 1
+first revision
+@
+-- old.txt --
+first revision
+-- head.txt --
+second revision
+-- edited.txt --
+edited first revision
+-- numeric.status --
+0
+-- numeric.stdout --
+-- numeric.exists --
+no
+-- symbolic.status --
+0
+-- symbolic.stdout --
+-- symbolic.exists --
+no
+-- ambiguous-symbol.status --
+0
+-- ambiguous-symbol.stdout --
+-- ambiguous-symbol.exists --
+no
+-- symbol-starting-with-r.status --
+0
+-- symbol-starting-with-r.stdout --
+-- symbol-starting-with-r.exists --
+no
+-- bare-old.status --
+0
+-- bare-old.stdout --
+-- bare-old.exists --
+yes
+-- bare-head.status --
+0
+-- bare-head.stdout --
+-- bare-head.exists --
+no
+-- noisy-head.status --
+0
+-- noisy-head.stdout --
+rm -f input.txt
+-- noisy-head.exists --
+no
+-- quiet-unlock-group.status --
+0
+-- quiet-unlock-group.stdout --
+-- quiet-unlock-group.exists --
+no
+-- dry-run.status --
+0
+-- dry-run.stdout --
+-- dry-run.exists --
+yes
+-- edited.status --
+0
+-- edited.stdout --
+-- edited.exists --
+yes
+-- unknown.status --
+1
+-- unknown.stdout --
+-- unknown.exists --
+yes
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first revision\n' >input.txt
+ci -q -l -minitial -wtester -nREL -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'second revision\n' >input.txt
+ci -q -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+rcs -q -nn:1.1 -nrelease:1.1 -niet-revision:1.2 input.txt
+co -q -p1.1 input.txt >old.txt
+co -q -p1.2 input.txt >head.txt
+printf 'edited first revision\n' >edited.txt
+
+printf '%s\n' 'GNU RCS quiet clean revision selection.' '-- input.rcs --'
+cat input.txt,v
+for name in old head edited; do
+    printf '%s\n' "-- $name.txt --"
+    cat "$name.txt"
+done
+
+record() {
+    local name=$1 work=$2 code=0
+    shift 2
+    rm -f input.txt
+    cp "$work.txt" input.txt
+    rcsclean "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout --"
+    cat stdout.txt
+    printf '%s\n' "-- $name.exists --"
+    if [[ -f input.txt ]]; then
+        printf '%s\n' yes
+        cmp input.txt "$work.txt"
+    else
+        printf '%s\n' no
+    fi
+}
+
+cp input.txt,v original.rcs
+record numeric old -q1.1
+record symbolic old -qREL
+record ambiguous-symbol old -qn
+record symbol-starting-with-r old -qrelease
+record bare-old old -q
+record bare-head head -q
+record noisy-head head
+record quiet-unlock-group head -q -uiet-revision
+record dry-run old -q1.1 -n
+record edited edited -q1.1
+record unknown old -qMISSING
+cmp input.txt,v original.rcs
