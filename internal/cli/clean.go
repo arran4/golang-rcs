@@ -116,7 +116,7 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 	matches := func(mode string) (*rcs.COVerdict, bool, error) {
 		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source)}
 		if revision != "" {
-			args = append(args, rcs.WithRevision(revision))
+			args = append(args, rcs.WithRevision(revision), rcs.WithRevisionCeiling(true))
 		}
 		result, err := parsed.Checkout(opts.user, args...)
 		if err != nil {
