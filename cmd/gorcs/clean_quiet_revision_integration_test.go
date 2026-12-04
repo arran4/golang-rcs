@@ -91,6 +91,7 @@ func TestCleanQuietRevision(t *testing.T) {
 		{"bare-old", "old", []string{"-q"}},
 		{"bare-head", "head", []string{"-q"}},
 		{"noisy-head", "head", nil},
+		{"quiet-unlock-group", "head", []string{"-quiet-revision"}},
 		{"dry-run", "old", []string{"-q1.1", "-n"}},
 		{"edited", "edited", []string{"-q1.1"}},
 		{"unknown", "old", []string{"-qMISSING"}},

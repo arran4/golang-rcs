@@ -3,6 +3,7 @@ GNU RCS quiet clean revision selection.
 head	1.2;
 access;
 symbols
+	iet-revision:1.2
 	release:1.1
 	n:1.1
 	REL:1.1;
@@ -85,6 +86,11 @@ no
 rm -f input.txt
 -- noisy-head.exists --
 no
+-- quiet-unlock-group.status --
+0
+-- quiet-unlock-group.stdout --
+-- quiet-unlock-group.exists --
+no
 -- dry-run.status --
 0
 -- dry-run.stdout --
@@ -113,7 +119,7 @@ printf 'first revision\n' >input.txt
 ci -q -l -minitial -wtester -nREL -d2026-01-02T03:04:05Z input.txt </dev/null
 printf 'second revision\n' >input.txt
 ci -q -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
-rcs -q -nn:1.1 -nrelease:1.1 input.txt
+rcs -q -nn:1.1 -nrelease:1.1 -niet-revision:1.2 input.txt
 co -q -p1.1 input.txt >old.txt
 co -q -p1.2 input.txt >head.txt
 printf 'edited first revision\n' >edited.txt
@@ -150,6 +156,7 @@ record symbol-starting-with-r old -qrelease
 record bare-old old -q
 record bare-head head -q
 record noisy-head head
+record quiet-unlock-group head -q -uiet-revision
 record dry-run old -q1.1 -n
 record edited edited -q1.1
 record unknown old -qMISSING
