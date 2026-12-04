@@ -570,11 +570,16 @@ selectors with `-r`. `-E` marks overlapping changes by default. `-A` also
 shows the base and reports identical changes on both sides. Use `-k MODE`
 and `-z ZONE` to control keyword substitution.
 
+When both selectors resolve to the same revision, the working file stays
+untouched. With `-p`, a symlink or hard link can supply the working contents.
+An in-place merge between distinct revisions requires a writable regular working
+file and rejects symlinks and hard links to the archive.
+
 A clean merge exits `0`. A conflict exits `1` and delivers the result with
-markers. A missing working file or an attempt to overwrite a read-only one
-also exits `1`, as does an archive with zero revisions. Archive read and
-staged-write failures exit `2`. The working file
-is replaced only after the result is staged.
+markers. A working file that cannot be read, an attempt to overwrite a read-only
+one, or an archive with zero revisions also exits `1`. Archive read and
+staged-write failures exit `2`. The working file is replaced only after the
+result is staged.
 
 Repeated lines can admit several valid alignments. A deletion may align with a
 later identical line and overlap an edit on that line. A different line after a

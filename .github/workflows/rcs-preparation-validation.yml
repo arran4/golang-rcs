@@ -86,6 +86,7 @@ jobs:
               "cmd/gorcs/testdata/revision-deletion.txtar",
               "cmd/gorcs/testdata/normalize-revisions.txtar",
               "cmd/gorcs/testdata/rcsmerge.txtar",
+              "cmd/gorcs/testdata/merge-read-inputs.txtar",
           )
           for name in fixtures:
               snapshot, generator = Path(name).read_bytes().split(b"-- generator.sh --\n", 1)

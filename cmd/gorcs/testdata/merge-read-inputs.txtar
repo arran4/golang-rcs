@@ -1,0 +1,172 @@
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	TIP:1.2
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@first
+head
+last
+@
+
+
+1.1
+log
+@first
+@
+text
+@d2 1
+a2 1
+base
+@
+-- head.txt --
+first
+head
+last
+-- working.txt --
+local
+base
+last
+-- readonly-equal.status --
+0
+-- readonly-equal.stdout.base64 --
+-- readonly-distinct.status --
+1
+-- readonly-distinct.stdout.base64 --
+-- readonly-print.status --
+1
+-- readonly-print.stdout.base64 --
+PDw8PDw8PCBpbnB1dC50eHQKbG9jYWwKYmFzZQo9PT09PT09CmZpcnN0CmhlYWQKPj4+Pj4+PiAx
+LjIKbGFzdAo=
+-- readonly-invalid.status --
+2
+-- readonly-invalid.stdout.base64 --
+-- unreadable-equal.status --
+1
+-- unreadable-equal.stdout.base64 --
+-- symlink-equal.status --
+0
+-- symlink-equal.stdout.base64 --
+-- symlink-print.status --
+1
+-- symlink-print.stdout.base64 --
+PDw8PDw8PCBpbnB1dC50eHQKbG9jYWwKYmFzZQo9PT09PT09CmZpcnN0CmhlYWQKPj4+Pj4+PiAx
+LjIKbGFzdAo=
+-- archive-hardlink-equal.status --
+0
+-- archive-hardlink-equal.stdout.base64 --
+-- archive-hardlink-print.status --
+1
+-- archive-hardlink-print.stdout.base64 --
+PDw8PDw8PCBpbnB1dC50eHQKaGVhZAkxLjI7CmFjY2VzczsKc3ltYm9scwoJVElQOjEuMgoJQkFT
+RToxLjE7CmxvY2tzOyBzdHJpY3Q7CmNvbW1lbnQJQCMgQDsKCgoxLjIKZGF0ZQkyMDI2LjAxLjAz
+LjAzLjA0LjA1OwlhdXRob3IgdGVzdGVyOwlzdGF0ZSBFeHA7CmJyYW5jaGVzOwpuZXh0CTEuMTsK
+CjEuMQpkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjIKbG9nCkBzZWNvbmQKQAp0ZXh0CkBmaXJz
+dApoZWFkCmxhc3QKQAoKCjEuMQpsb2cKQGZpcnN0CkAKdGV4dApAZDIgMQphMiAxCmJhc2UKQAo9
+PT09PT09CmZpcnN0CmhlYWQKbGFzdAo+Pj4+Pj4+IDEuMgo=
+-- dangling-print.status --
+1
+-- dangling-print.stdout.base64 --
+-- directory-print.status --
+1
+-- directory-print.stdout.base64 --
+-- missing-print.status --
+1
+-- missing-print.stdout.base64 --
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cd "$scratch"
+
+printf 'first\nbase\nlast\n' > input.txt
+ci -q -l -mfirst -wtester -nBASE -d2026-01-02T03:04:05Z input.txt
+printf 'first\nhead\nlast\n' > input.txt
+ci -q -msecond -wtester -nTIP -d2026-01-03T03:04:05Z input.txt
+co -q -pTIP input.txt > head.txt
+printf 'local\nbase\nlast\n' > working.txt
+
+emit() {
+    printf '%s\n' "-- $1 --"
+    cat "$2"
+}
+
+emit input.rcs input.txt,v
+emit head.txt head.txt
+emit working.txt working.txt
+
+run_case() (
+    name=$1
+    shape=$2
+    shift 2
+    mkdir "$name"
+    cd "$name"
+    cp ../input.txt,v input.txt,v
+    case "$shape" in
+        readonly) cp ../working.txt input.txt; chmod 0444 input.txt ;;
+        head-readonly) cp ../head.txt input.txt; chmod 0444 input.txt ;;
+        unreadable) cp ../working.txt input.txt; chmod 0000 input.txt ;;
+        symlink) cp ../working.txt target.txt; ln -s target.txt input.txt ;;
+        hardlink) ln input.txt,v input.txt ;;
+        dangling) ln -s missing.txt input.txt ;;
+        directory) mkdir input.txt ;;
+        missing) ;;
+    esac
+    status=0
+    rcsmerge -q "$@" input.txt > stdout 2> stderr || status=$?
+    printf '%s\n%s\n' "-- $name.status --" "$status"
+    printf '%s\n' "-- $name.stdout.base64 --"
+    base64 < stdout
+    cmp ../input.txt,v input.txt,v
+    case "$shape" in
+        readonly) test ! -w input.txt; cmp ../working.txt input.txt ;;
+        head-readonly) test ! -w input.txt; cmp ../head.txt input.txt ;;
+        unreadable) test ! -r input.txt; chmod 0600 input.txt; cmp ../working.txt input.txt ;;
+        symlink) test "$(readlink input.txt)" = target.txt; cmp ../working.txt target.txt ;;
+        hardlink) test input.txt -ef input.txt,v ;;
+        dangling) test "$(readlink input.txt)" = missing.txt; test ! -e missing.txt ;;
+        directory) test -d input.txt ;;
+        missing) test ! -e input.txt && test ! -L input.txt ;;
+    esac
+)
+
+run_case readonly-equal readonly -rTIP -r1.9
+run_case readonly-distinct head-readonly -rBASE -rTIP
+run_case readonly-print readonly -p -rBASE -rTIP
+run_case readonly-invalid readonly -rMISSING -rTIP
+run_case unreadable-equal unreadable -rTIP -r1.9
+run_case symlink-equal symlink -rTIP -r1.9
+run_case symlink-print symlink -p -rBASE -rTIP
+run_case archive-hardlink-equal hardlink -rTIP -r1.9
+run_case archive-hardlink-print hardlink -p -rBASE -rTIP
+run_case dangling-print dangling -p -rBASE -rTIP
+run_case directory-print directory -p -rBASE -rTIP
+run_case missing-print missing -p -rBASE -rTIP
