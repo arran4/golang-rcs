@@ -431,6 +431,11 @@ func commitCheckout(archive string, previous os.FileInfo, original, updated []by
 	}
 	pending, err := stageArchive(updated)
 	if err != nil {
+		// A denied open refuses the lock before any output is written.
+		var pathErr *os.PathError
+		if errors.As(err, &pathErr) && pathErr.Op == "open" && errors.Is(pathErr, os.ErrPermission) {
+			return &checkout.Refusal{Err: err}
+		}
 		return err
 	}
 	defer func() { _ = removeStagedFile(pending) }()

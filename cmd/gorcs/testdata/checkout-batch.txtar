@@ -217,6 +217,38 @@ text
 -- foreign-unlock.out --
 -- foreign-unlock/later.txt --
 later saved
+-- archive-permission.status --
+1
+-- archive-permission.out --
+-- archive-permission/later.txt --
+later saved
+-- archive-permission/later.txt,v --
+head	1.1;
+access;
+symbols
+	TARGET:1.1;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@later saved
+@
 -- value-only-lock.status --
 1
 -- value-only-lock.out --
@@ -332,6 +364,11 @@ record() (
     cd "$name"
     case $kind in
         directory) mkdir first.txt,v ;;
+        read-only-directory)
+            mkdir RCS
+            cp ../first.rcs RCS/first.txt,v
+            chmod 0500 RCS
+            ;;
         *) cp "../$kind.rcs" first.txt,v ;;
     esac
     cp ../later.rcs later.txt,v
@@ -339,6 +376,10 @@ record() (
         cp ../edited.txt first.txt
     fi
     co -q "$@" >../stdout 2>../stderr || code=$?
+    if [[ $kind == read-only-directory ]]; then
+        chmod 0700 RCS
+        cmp RCS/first.txt,v ../first.rcs
+    fi
     printf '%s\n' "-- $name.status --" "$code" "-- $name.out --"
     cat ../stdout
     for path in first.txt later.txt; do
@@ -367,6 +408,7 @@ record writable-refusal first edited first.txt later.txt
 record directory-refusal directory absent first.txt later.txt
 record foreign-lock foreign absent -l first.txt later.txt
 record foreign-unlock foreign absent -u first.txt later.txt
+record archive-permission read-only-directory absent -l first.txt later.txt
 record value-only-lock value-only absent -l first.txt later.txt
 record missing-symbol first absent -pTARGET first.txt later.txt
 record missing-state first absent -sRel first.txt later.txt
