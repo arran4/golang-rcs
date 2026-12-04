@@ -24,6 +24,9 @@ import (
 //	quiet: -q Suppress status output
 //	files: ... Working files or RCS archives (defaults to the current directory)
 func Clean(revision, unlock, preview *string, mode string, preserveArchiveTime, quiet bool, files ...string) error {
+	if err := validateKeywordMode(mode); err != nil {
+		return err
+	}
 	opts := cleanOptions{user: currentLoggedInUser(), mode: mode, unlock: unlock != nil, preview: preview != nil, quiet: quiet, preserveArchiveTime: preserveArchiveTime}
 	for _, rev := range []*string{revision, unlock, preview} {
 		if rev != nil && *rev != "" {
@@ -99,14 +102,15 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 	if err != nil {
 		return err
 	}
+	empty := archiveHasNoRevisions(parsed)
 	revision := opts.revision
-	if revision == "" && opts.unlock {
+	if revision == "" && opts.unlock && !empty {
 		revision, err = soleOwnedLock(parsed, opts.user)
 		if err != nil {
 			return fmt.Errorf("clean %s: %w", working, err)
 		}
 	}
-	if revision == "" {
+	if revision == "" && !empty {
 		revision = parsed.Branch
 	}
 	mode := opts.mode
@@ -130,6 +134,15 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 		revision = keywords.revision
 	}
 	compare := func(mode, revision string) (*rcs.COVerdict, bool, error) {
+		if empty {
+			if err := validateKeywordMode(mode); err != nil {
+				return nil, false, err
+			}
+			if revision != "" {
+				return nil, false, fmt.Errorf("RCS file empty")
+			}
+			return &rcs.COVerdict{}, len(content) == 0, nil
+		}
 		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source)}
 		if revision != "" {
 			args = append(args, rcs.WithRevision(revision))
@@ -158,7 +171,7 @@ func cleanFile(out io.Writer, opts cleanOptions, working, archive string) error 
 
 	unlock := false
 	for _, entry := range parsed.Locks {
-		if entry.Revision == result.Revision {
+		if result.Revision != "" && entry.Revision == result.Revision {
 			if !opts.unlock || entry.User != opts.user {
 				return nil
 			}

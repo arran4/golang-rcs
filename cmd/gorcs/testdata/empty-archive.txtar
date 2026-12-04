@@ -1,0 +1,295 @@
+GNU RCS command behavior for archives with zero revisions.
+-- plain.txt,v --
+head	;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+
+desc
+@@
+-- branch.txt,v --
+head	;
+branch	1.1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+
+desc
+@@
+-- edited.txt --
+local changes
+-- keyword.txt --
+$Revision: 1.1 $
+-- co-print.status --
+0
+-- co-print.stdout.base64 --
+-- co-print.mode --
+absent
+-- co-create.status --
+0
+-- co-create.stdout.base64 --
+-- co-create.working.base64 --
+-- co-create.mode --
+readonly
+-- co-numeric.status --
+0
+-- co-numeric.stdout.base64 --
+-- co-numeric.working.base64 --
+-- co-numeric.mode --
+readonly
+-- co-tag.status --
+0
+-- co-tag.stdout.base64 --
+-- co-tag.mode --
+absent
+-- co-working-selector.status --
+0
+-- co-working-selector.stdout.base64 --
+-- co-working-selector.mode --
+absent
+-- co-lock.status --
+0
+-- co-lock.stdout.base64 --
+-- co-lock.working.base64 --
+-- co-lock.mode --
+writable
+-- co-unlock.status --
+0
+-- co-unlock.stdout.base64 --
+-- co-unlock.working.base64 --
+-- co-unlock.mode --
+readonly
+-- co-value-lock.status --
+0
+-- co-value-lock.stdout.base64 --
+-- co-value-lock.working.base64 --
+-- co-value-lock.mode --
+writable
+-- co-mtime.status --
+0
+-- co-mtime.stdout.base64 --
+-- co-mtime.working.base64 --
+-- co-mtime.mode --
+readonly
+-- co-guard.status --
+1
+-- co-guard.stdout.base64 --
+-- co-guard.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- co-guard.mode --
+writable
+-- co-force.status --
+0
+-- co-force.stdout.base64 --
+-- co-force.working.base64 --
+-- co-force.mode --
+readonly
+-- co-print-existing.status --
+0
+-- co-print-existing.stdout.base64 --
+-- co-print-existing.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- co-print-existing.mode --
+writable
+-- co-date.status --
+0
+-- co-date.stdout.base64 --
+-- co-date.mode --
+absent
+-- co-bad-date.status --
+1
+-- co-bad-date.stdout.base64 --
+-- co-bad-date.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- co-bad-date.mode --
+writable
+-- co-bad-mode.status --
+1
+-- co-bad-mode.stdout.base64 --
+-- co-bad-mode.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- co-bad-mode.mode --
+writable
+-- clean-preview.status --
+0
+-- clean-preview.stdout.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-preview.working.base64 --
+-- clean-preview.mode --
+writable
+-- clean-remove.status --
+0
+-- clean-remove.stdout.base64 --
+-- clean-remove.mode --
+absent
+-- clean-unlock-empty.status --
+0
+-- clean-unlock-empty.stdout.base64 --
+-- clean-unlock-empty.mode --
+absent
+-- clean-default-branch.status --
+0
+-- clean-default-branch.stdout.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-default-branch.working.base64 --
+-- clean-default-branch.mode --
+writable
+-- clean-edited.status --
+0
+-- clean-edited.stdout.base64 --
+-- clean-edited.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- clean-edited.mode --
+writable
+-- clean-explicit-revision.status --
+1
+-- clean-explicit-revision.stdout.base64 --
+-- clean-explicit-revision.working.base64 --
+-- clean-explicit-revision.mode --
+writable
+-- clean-explicit-tag.status --
+1
+-- clean-explicit-tag.stdout.base64 --
+-- clean-explicit-tag.working.base64 --
+-- clean-explicit-tag.mode --
+writable
+-- clean-missing-keyword.status --
+1
+-- clean-missing-keyword.stdout.base64 --
+-- clean-missing-keyword.working.base64 --
+-- clean-missing-keyword.mode --
+writable
+-- clean-keyword.status --
+1
+-- clean-keyword.stdout.base64 --
+-- clean-keyword.working.base64 --
+JFJldmlzaW9uOiAxLjEgJAo=
+-- clean-keyword.mode --
+writable
+-- clean-missing-file.status --
+0
+-- clean-missing-file.stdout.base64 --
+-- clean-missing-file.mode --
+absent
+-- clean-bad-mode.status --
+1
+-- clean-bad-mode.stdout.base64 --
+-- clean-bad-mode.working.base64 --
+-- clean-bad-mode.mode --
+writable
+-- diff-empty.status --
+2
+-- diff-empty.stdout.base64 --
+-- diff-empty.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- diff-empty.mode --
+writable
+-- diff-selector.status --
+2
+-- diff-selector.stdout.base64 --
+-- diff-selector.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- diff-selector.mode --
+writable
+-- merge-empty.status --
+1
+-- merge-empty.stdout.base64 --
+-- merge-empty.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- merge-empty.mode --
+writable
+-- merge-working-selector.status --
+1
+-- merge-working-selector.stdout.base64 --
+-- merge-working-selector.working.base64 --
+-- merge-working-selector.mode --
+writable
+-- merge-in-place.status --
+1
+-- merge-in-place.stdout.base64 --
+-- merge-in-place.working.base64 --
+bG9jYWwgY2hhbmdlcwo=
+-- merge-in-place.mode --
+writable
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+rcs -q -i -t- plain.txt,v
+rcs -q -i -t- -b1.1.2 branch.txt,v
+printf 'local changes\n' >edited.txt
+printf '$Revision: 1.1 $\n' >keyword.txt
+
+printf '%s\n' 'GNU RCS command behavior for archives with zero revisions.'
+for seed in plain.txt,v branch.txt,v edited.txt keyword.txt; do
+    printf '%s\n' "-- $seed --"
+    cat "$seed"
+done
+
+record() {
+    local name=$1 archive=$2 work=$3 code=0 mode=absent
+    shift 3
+    mkdir "$name"
+    cp "$archive" "$name/input.txt,v"
+    case "$work" in
+        empty) : >"$name/input.txt" ;;
+        edited|keyword) cp "$work.txt" "$name/input.txt" ;;
+    esac
+    pushd "$name" >/dev/null
+
+        "$@" input.txt >stdout.txt 2>stderr.txt </dev/null || code=$?
+    popd >/dev/null
+    cmp "$archive" "$name/input.txt,v"
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout.base64 --"
+    base64 "$name/stdout.txt"
+    if [[ -e $name/input.txt ]]; then
+        printf '%s\n' "-- $name.working.base64 --"
+        base64 "$name/input.txt"
+        mode=readonly
+        [[ $(stat -c %A "$name/input.txt") != ??w* ]] || mode=writable
+    fi
+    printf '%s\n' "-- $name.mode --" "$mode"
+}
+
+record co-print plain.txt,v absent co -q -p
+record co-create plain.txt,v absent co -q
+record co-numeric plain.txt,v absent co -q -r1.1
+record co-tag plain.txt,v absent co -q -pUNKNOWN
+record co-working-selector plain.txt,v absent co -q '-p$'
+record co-lock plain.txt,v absent co -q -l
+record co-unlock plain.txt,v absent co -q -u
+record co-value-lock plain.txt,v absent co -q -kv -l
+record co-mtime plain.txt,v absent co -q -M
+record co-guard plain.txt,v edited co -q
+record co-force plain.txt,v edited co -q -f
+record co-print-existing plain.txt,v edited co -q -p -l
+record co-date plain.txt,v absent co -q -p -d2026-01-05T03:04:05Z
+record co-bad-date plain.txt,v edited co -q -f -dBAD_DATE
+record co-bad-mode plain.txt,v edited co -q -f -kINVALID
+record clean-preview plain.txt,v empty rcsclean -n
+record clean-remove plain.txt,v empty rcsclean -q
+record clean-unlock-empty plain.txt,v empty rcsclean -q -u
+record clean-default-branch branch.txt,v empty rcsclean -n
+record clean-edited plain.txt,v edited rcsclean -n
+record clean-explicit-revision plain.txt,v empty rcsclean -n -r1.1
+record clean-explicit-tag plain.txt,v empty rcsclean -n -rUNKNOWN
+record clean-missing-keyword plain.txt,v empty rcsclean -n '-r$'
+record clean-keyword plain.txt,v keyword rcsclean -n '-r$'
+record clean-missing-file plain.txt,v absent rcsclean -n -rUNKNOWN
+record clean-bad-mode plain.txt,v empty rcsclean -n -kINVALID
+record diff-empty plain.txt,v edited rcsdiff -q
+record diff-selector plain.txt,v edited rcsdiff -q -r1.1 -r2.1
+record merge-empty plain.txt,v edited rcsmerge -q -p -r1.1
+record merge-working-selector plain.txt,v empty rcsmerge -q -p '-r$'
+record merge-in-place plain.txt,v edited rcsmerge -q -r1.1
