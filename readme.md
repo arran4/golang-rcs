@@ -432,6 +432,10 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+With several files, checkout continues after a file-specific refusal and
+returns status 1 if any operand failed. A malformed archive, failed
+revision reconstruction, or failed output write stops the batch.
+
 ### `gorcs clean`
 
 Remove working files that match the selected revision byte for byte after
