@@ -83,19 +83,13 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 	if err != nil {
 		return false, err
 	}
-	workingInfo, err := checkWorkingFile(working, archiveInfo, true)
+	workingInfo, err := regularFileInfo(working)
 	if err != nil {
-		return false, err
-	}
-	if workingInfo == nil {
-		return false, &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("read %s: %w", working, os.ErrNotExist)}
-	}
-	if !opts.print && workingInfo.Mode().Perm()&0222 == 0 {
-		return false, &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("write %s: %w", working, os.ErrPermission)}
+		return false, &cmd.ErrExitCode{Code: 1, Err: err}
 	}
 	original, err := os.ReadFile(working)
 	if err != nil {
-		return false, err
+		return false, &cmd.ErrExitCode{Code: 1, Err: err}
 	}
 	parsed, archiveContents, err := readCheckoutArchive(archiveTarget, !opts.print)
 	if err != nil {
@@ -117,6 +111,18 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 			_, err = stdout.Write(original)
 		}
 		return false, err
+	}
+	if !opts.print {
+		destination, err := checkWorkingFile(working, archiveInfo, true)
+		if err != nil {
+			return false, err
+		}
+		if destination == nil || !sameFileSnapshot(destination, workingInfo) {
+			return false, fmt.Errorf("%s changed while preparing the update", working)
+		}
+		if destination.Mode().Perm()&0222 == 0 {
+			return false, &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("write %s: %w", working, os.ErrPermission)}
+		}
 	}
 	suffix := ""
 	if opts.print {
