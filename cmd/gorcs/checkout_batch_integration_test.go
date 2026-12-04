@@ -68,16 +68,17 @@ func TestCheckoutBatch(t *testing.T) {
 			if first == "" {
 				first = "first"
 			}
-			if first == "directory" {
+			switch first {
+			case "directory":
 				if err := os.Mkdir(filepath.Join(dir, "first.txt,v"), 0700); err != nil {
 					t.Fatal(err)
 				}
-			} else if first == "read-only-directory" {
+			case "read-only-directory":
 				if err := os.Mkdir(filepath.Join(dir, "RCS"), 0700); err != nil {
 					t.Fatal(err)
 				}
 				inputs["RCS/first.txt,v"] = fixture(t, "first.rcs")
-			} else {
+			default:
 				inputs["first.txt,v"] = fixture(t, first+".rcs")
 			}
 			if tc.edited {
