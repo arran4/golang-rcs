@@ -1,0 +1,421 @@
+GNU checkout batches with recoverable and fatal errors.
+-- first.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@first saved
+@
+-- foreign.rcs --
+head	1.1;
+access;
+symbols;
+locks
+	other:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@first saved
+@
+-- value-only.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+expand	@v@;
+
+
+1.1
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@first saved
+@
+-- bad-delta.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@newer revision
+@
+
+
+1.1
+log
+@initial
+@
+text
+@d1 x
+a1 1
+first saved
+@
+-- later.rcs --
+head	1.1;
+access;
+symbols
+	TARGET:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@later saved
+@
+-- malformed.rcs --
+not an RCS archive
+-- edited.txt --
+local edit
+-- success.status --
+0
+-- success.out --
+-- success/first.txt --
+first saved
+-- success/later.txt --
+later saved
+-- missing-pair.status --
+1
+-- missing-pair.out --
+-- missing-pair/first.txt --
+first saved
+-- missing-pair/later.txt --
+later saved
+-- multiple-missing.status --
+1
+-- multiple-missing.out --
+-- multiple-missing/first.txt --
+first saved
+-- multiple-missing/later.txt --
+later saved
+-- writable-refusal.status --
+1
+-- writable-refusal.out --
+-- writable-refusal/first.txt --
+local edit
+-- writable-refusal/later.txt --
+later saved
+-- directory-refusal.status --
+1
+-- directory-refusal.out --
+-- directory-refusal/later.txt --
+later saved
+-- foreign-lock.status --
+1
+-- foreign-lock.out --
+-- foreign-lock/later.txt --
+later saved
+-- foreign-lock/later.txt,v --
+head	1.1;
+access;
+symbols
+	TARGET:1.1;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@later saved
+@
+-- foreign-unlock.status --
+1
+-- foreign-unlock.out --
+-- foreign-unlock/later.txt --
+later saved
+-- archive-permission.status --
+1
+-- archive-permission.out --
+-- archive-permission/later.txt --
+later saved
+-- archive-permission/later.txt,v --
+head	1.1;
+access;
+symbols
+	TARGET:1.1;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@later saved
+@
+-- value-only-lock.status --
+1
+-- value-only-lock.out --
+-- value-only-lock/later.txt --
+later saved
+-- value-only-lock/later.txt,v --
+head	1.1;
+access;
+symbols
+	TARGET:1.1;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@later saved
+@
+-- missing-symbol.status --
+1
+-- missing-symbol.out --
+later saved
+-- missing-state.status --
+1
+-- missing-state.out --
+-- missing-state/later.txt --
+later saved
+-- missing-date.status --
+1
+-- missing-date.out --
+-- missing-date/later.txt --
+later saved
+-- invalid-date.status --
+1
+-- invalid-date.out --
+-- invalid-mode.status --
+1
+-- invalid-mode.out --
+-- corrupt-header.status --
+1
+-- corrupt-header.out --
+-- corrupt-header/first.txt --
+local edit
+-- corrupt-delta.status --
+1
+-- corrupt-delta.out --
+-- protected-corrupt-delta.status --
+1
+-- protected-corrupt-delta.out --
+-- protected-corrupt-delta/first.txt --
+local edit
+-- protected-corrupt-delta/later.txt --
+later saved
+-- failed-output.status --
+1
+-- failed-output.out --
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first saved\n' >first.txt
+ci -q -minitial -wtester -sExp -d2026-01-03T03:04:05Z first.txt </dev/null
+cp first.txt,v first.rcs
+LOGNAME=other USER=other rcs -q -l1.1 first.txt
+cp first.txt,v foreign.rcs
+rm -f first.txt,v
+cp first.rcs first.txt,v
+rcs -q -kv first.txt
+cp first.txt,v value-only.rcs
+rm -f first.txt,v
+cp first.rcs first.txt,v
+co -q -l first.txt
+printf 'newer revision\n' >first.txt
+ci -q -msecond -wtester -d2026-01-05T03:04:05Z first.txt </dev/null
+grep -qx '@d1 1' first.txt,v
+sed 's/^@d1 1$/@d1 x/' first.txt,v >bad-delta.rcs
+
+printf 'later saved\n' >later.txt
+ci -q -minitial -wtester -sRel -nTARGET -d2026-01-02T03:04:05Z later.txt </dev/null
+cp later.txt,v later.rcs
+printf 'not an RCS archive\n' >malformed.rcs
+printf 'local edit\n' >edited.txt
+
+printf '%s\n' 'GNU checkout batches with recoverable and fatal errors.'
+for name in first.rcs foreign.rcs value-only.rcs bad-delta.rcs later.rcs malformed.rcs edited.txt; do
+    printf '%s\n' "-- $name --"
+    cat "$name"
+done
+
+record() (
+    local name=$1 kind=$2 working=$3 code=0
+    shift 3
+    mkdir "$name"
+    cd "$name"
+    case $kind in
+        directory) mkdir first.txt,v ;;
+        read-only-directory)
+            mkdir RCS
+            cp ../first.rcs RCS/first.txt,v
+            chmod 0500 RCS
+            ;;
+        *) cp "../$kind.rcs" first.txt,v ;;
+    esac
+    cp ../later.rcs later.txt,v
+    if [[ $working == edited ]]; then
+        cp ../edited.txt first.txt
+    fi
+    co -q "$@" >../stdout 2>../stderr || code=$?
+    if [[ $kind == read-only-directory ]]; then
+        chmod 0700 RCS
+        cmp RCS/first.txt,v ../first.rcs
+    fi
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out --"
+    cat ../stdout
+    for path in first.txt later.txt; do
+        if [[ -f $path ]]; then
+            printf '%s\n' "-- $name/$path --"
+            cat "$path"
+        fi
+    done
+    for path in first.txt,v later.txt,v; do
+        if [[ $path == first.txt,v ]]; then
+            original="../$kind.rcs"
+        else
+            original=../later.rcs
+        fi
+        if [[ -f $path ]] && ! cmp -s "$path" "$original"; then
+            printf '%s\n' "-- $name/$path --"
+            cat "$path"
+        fi
+    done
+)
+
+record success first absent first.txt later.txt
+record missing-pair first absent first.txt missing.txt,v out/missing.txt later.txt
+record multiple-missing first absent missing.txt absent.txt first.txt later.txt
+record writable-refusal first edited first.txt later.txt
+record directory-refusal directory absent first.txt later.txt
+record foreign-lock foreign absent -l first.txt later.txt
+record foreign-unlock foreign absent -u first.txt later.txt
+record archive-permission read-only-directory absent -l first.txt later.txt
+record value-only-lock value-only absent -l first.txt later.txt
+record missing-symbol first absent -pTARGET first.txt later.txt
+record missing-state first absent -sRel first.txt later.txt
+record missing-date first absent '-d2026/01/02 03:04:05' first.txt later.txt
+record invalid-date first absent -d2026-02-29 missing.txt first.txt later.txt
+record invalid-mode first absent -kinvalid missing.txt first.txt later.txt
+record corrupt-header malformed edited missing.txt first.txt later.txt
+record corrupt-delta bad-delta absent -r1.1 first.txt later.txt
+record protected-corrupt-delta bad-delta edited -r1.1 first.txt later.txt
+record failed-output first absent -l first.txt,v missing/first.txt later.txt
