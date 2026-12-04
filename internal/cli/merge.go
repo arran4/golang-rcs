@@ -97,6 +97,13 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 	if err != nil {
 		return false, err
 	}
+	parsed, archiveContents, err := readCheckoutArchive(archiveTarget, !opts.print)
+	if err != nil {
+		return false, fmt.Errorf("parse %s: %w", archive, err)
+	}
+	if archiveHasNoRevisions(parsed) {
+		return false, &cmd.ErrExitCode{Code: 1, Err: fmt.Errorf("%s: no revisions present", archive)}
+	}
 	if opts.base == "$" || opts.incoming == "$" {
 		keywords, err := workingRevisionAt(working, string(original))
 		if err != nil {
@@ -104,10 +111,6 @@ func mergeArchive(stdout, progress io.Writer, opts mergeOptions, working, archiv
 		}
 		opts.base = keywords.resolve(opts.base)
 		opts.incoming = keywords.resolve(opts.incoming)
-	}
-	parsed, archiveContents, err := readCheckoutArchive(archiveTarget, !opts.print)
-	if err != nil {
-		return false, fmt.Errorf("parse %s: %w", archive, err)
 	}
 	if _, err := fmt.Fprintf(progress, "RCS file: %s\n", archive); err != nil {
 		return false, err
