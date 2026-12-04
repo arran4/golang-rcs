@@ -165,6 +165,9 @@ func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat
 			return false, err
 		}
 	}
+	if archiveHasNoRevisions(parsed) {
+		return false, fmt.Errorf("%s: no revisions present", archive)
+	}
 	left, err := diffRevision(parsed, archive, keywords.resolve(first), opts)
 	if err != nil {
 		return false, err

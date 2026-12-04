@@ -458,6 +458,10 @@ gorcs co [-f] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-T] [-k MOD
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+An initialized archive with zero revisions yields an empty checkout, subject
+to the usual overwrite checks. Lock flags still control the working file's
+permissions.
+
 Both `co` and `diff` treat a complete revision number as an upper bound on its
 branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
 same branch. For checkout, a date or state filter must match the revision
@@ -484,7 +488,8 @@ output, `-U NUM` or `-C NUM` to set the number of context lines, and `-n`
 for an RCS edit script. `-a` treats binary inputs as text and `-q` suppresses
 progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
 time zone for labels and keyword substitution. The exit status is `0` for
-equal inputs, `1` for differences, and `2` for comparison errors.
+equal inputs, `1` for differences, and `2` for comparison errors, including
+an archive with zero revisions.
 
 ### `gorcs merge`
 
@@ -508,13 +513,16 @@ and `-z ZONE` to control keyword substitution.
 
 A clean merge exits `0`. A conflict exits `1` and delivers the result with
 markers. A missing working file or an attempt to overwrite a read-only one
-also exits `1`. Archive and staged-write failures exit `2`. The working file
+also exits `1`, as does an archive with zero revisions. Archive read and
+staged-write failures exit `2`. The working file
 is replaced only after the result is staged.
 
 ### `gorcs clean`
 
 Remove working files that match the selected revision byte for byte after
 keyword substitution. With no filenames, inspect the current directory.
+For an initialized archive with zero revisions, default selection matches an
+empty working file. An explicit revision selector requires a stored revision.
 
 ```shell
 gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-T] [-q] [file ...]

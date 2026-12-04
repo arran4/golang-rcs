@@ -61,6 +61,9 @@ type checkoutOptions struct {
 //	mode: -k Keyword mode (kv, kvl, k, o, b, or v)
 //	files: ... Working files or RCS archives
 func CheckoutCommand(revision string, lock, unlock, printRevision *string, user string, force bool, mtimeRevision *string, preserveArchiveTime, quiet bool, date, zone, mode, state string, files ...string) error {
+	if err := validateKeywordMode(mode); err != nil {
+		return err
+	}
 	opts := checkoutOptions{
 		revision: revision, user: user, force: force, quiet: quiet, print: printRevision != nil,
 		date: date, zone: zone, mode: mode, state: state, mtime: mtimeRevision != nil, native: true,
@@ -169,49 +172,57 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		return COVerdict{}, fmt.Errorf("archive %s is not a regular file", archive)
 	}
 
-	var existing fileContentsSnapshot
-	fromWorking := opts.native && opts.revision == "$"
-	writes := !opts.print || opts.lock != rcs.WithNoLockChange
-	if !opts.print || fromWorking {
-		var workingInfo os.FileInfo
-		if !writes {
-			workingInfo, err = regularFileInfo(working)
-		} else {
-			workingInfo, err = checkWorkingFile(working, archiveInfo, opts.print || opts.force)
-		}
+	var workingInfo os.FileInfo
+	if !opts.print {
+		workingInfo, err = checkWorkingFile(working, archiveInfo, opts.force)
 		if err != nil {
 			return COVerdict{}, err
 		}
-		switch {
-		case fromWorking:
-			if workingInfo == nil {
-				return COVerdict{}, fmt.Errorf("read %s: %w", working, os.ErrNotExist)
-			}
-			content, err := os.ReadFile(working)
-			if err != nil {
-				return COVerdict{}, err
-			}
-			keywords, err := workingRevisionAt(working, string(content))
-			if err != nil {
-				return COVerdict{}, err
-			}
-			opts.revision = keywords.revision
-			if writes {
-				digest := sha256.Sum256(content)
-				existing = fileContentsSnapshot{info: workingInfo, digest: &digest}
-			}
-		case workingInfo != nil:
-			existing, err = captureFileContents(working, workingInfo)
-			if err != nil {
-				return COVerdict{}, fmt.Errorf("read working file %s: %w", working, err)
-			}
-		}
 	}
+
 	parsed, original, err := readCheckoutArchive(target, opts.lock != rcs.WithNoLockChange)
 	if err != nil {
 		return COVerdict{}, fmt.Errorf("parse %s: %w", archive, err)
 	}
-	if opts.native && opts.lock != rcs.WithNoLockChange {
+	empty := opts.native && archiveHasNoRevisions(parsed)
+	fromWorking := opts.native && !empty && opts.revision == "$"
+	if opts.print && fromWorking {
+		if opts.lock == rcs.WithNoLockChange {
+			workingInfo, err = regularFileInfo(working)
+		} else {
+			workingInfo, err = checkWorkingFile(working, archiveInfo, true)
+		}
+		if err != nil {
+			return COVerdict{}, err
+		}
+	}
+
+	var existing fileContentsSnapshot
+	switch {
+	case fromWorking:
+		if workingInfo == nil {
+			return COVerdict{}, fmt.Errorf("read %s: %w", working, os.ErrNotExist)
+		}
+		content, err := os.ReadFile(working)
+		if err != nil {
+			return COVerdict{}, err
+		}
+		keywords, err := workingRevisionAt(working, string(content))
+		if err != nil {
+			return COVerdict{}, err
+		}
+		opts.revision = keywords.revision
+		if !opts.print || opts.lock != rcs.WithNoLockChange {
+			digest := sha256.Sum256(content)
+			existing = fileContentsSnapshot{info: workingInfo, digest: &digest}
+		}
+	case workingInfo != nil:
+		existing, err = captureFileContents(working, workingInfo)
+		if err != nil {
+			return COVerdict{}, fmt.Errorf("read working file %s: %w", working, err)
+		}
+	}
+	if opts.native && !empty && opts.lock != rcs.WithNoLockChange {
 		locked, err := soleOwnedLock(parsed, opts.user)
 		if err != nil {
 			return COVerdict{}, fmt.Errorf("co %s: %w", archive, err)
@@ -236,9 +247,19 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 			}
 		}
 	}
-	verdict, err := parsed.Checkout(opts.user, ops...)
-	if err != nil {
-		return COVerdict{}, fmt.Errorf("co %s: %w", archive, err)
+	var verdict *rcs.COVerdict
+	if empty {
+		verdict = &rcs.COVerdict{}
+		if opts.mode == "" {
+			if err := validateKeywordMode(parsed.Expand); err != nil {
+				return COVerdict{}, err
+			}
+		}
+	} else {
+		verdict, err = parsed.Checkout(opts.user, ops...)
+		if err != nil {
+			return COVerdict{}, fmt.Errorf("co %s: %w", archive, err)
+		}
 	}
 	for _, entry := range otherLocks {
 		if entry.Revision == verdict.Revision {
@@ -272,7 +293,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 		}
 	} else {
 		var modified []time.Time
-		if opts.mtime {
+		if opts.mtime && !empty {
 			index := slices.IndexFunc(parsed.RevisionHeads, func(head *rcs.RevisionHead) bool {
 				return head.Revision.String() == verdict.Revision
 			})
@@ -286,7 +307,7 @@ func checkoutFile(opts checkoutOptions, working, archive string) (COVerdict, err
 			modified = append(modified, stamp)
 		}
 		mode := archiveInfo.Mode().Perm() &^ 0222
-		valueOnly := opts.mode == "v" || (opts.mode == "" && parsed.Expand == "v")
+		valueOnly := !empty && (opts.mode == "v" || (opts.mode == "" && parsed.Expand == "v"))
 		writable := isLockedBy(parsed, opts.user, verdict.Revision)
 		if opts.native {
 			writable = !parsed.Strict || opts.lock == rcs.WithSetLock
@@ -381,6 +402,19 @@ func readCheckoutArchive(path string, saveOriginal bool) (*rcs.File, []byte, err
 	}
 	parsed, err := rcs.ParseFile(input)
 	return parsed, nil, errors.Join(err, input.Close())
+}
+
+func archiveHasNoRevisions(file *rcs.File) bool {
+	return file.Head == "" && len(file.RevisionHeads) == 0 && len(file.RevisionContents) == 0
+}
+
+func validateKeywordMode(mode string) error {
+	switch mode {
+	case "", "kv", "kvl", "k", "o", "b", "v":
+		return nil
+	default:
+		return fmt.Errorf("unknown keyword mode %q", mode)
+	}
 }
 
 func (opts checkoutOptions) checkoutArgs(archive, archiveMode string) ([]any, error) {
