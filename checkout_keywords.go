@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/arran4/golang-rcs/internal/checkout"
 )
 
 // WithKeywordMode enables keyword substitution in Checkout. Use "kv", "kvl",
@@ -58,7 +60,7 @@ func (f *File) substituteCheckoutKeywords(content, revision, symbol, user string
 	case "kv", "kvl", "k":
 	case "v":
 		if lock == WithSetLock {
-			return "", fmt.Errorf("keyword mode v cannot be combined with locking")
+			return "", &checkout.Refusal{Err: fmt.Errorf("keyword mode v cannot be combined with locking")}
 		}
 	default:
 		return "", fmt.Errorf("unknown keyword mode %q", options.mode)

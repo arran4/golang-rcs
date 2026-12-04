@@ -511,6 +511,10 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-T] [-
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+With several files, checkout continues after a file-specific refusal and
+returns status 1 if any operand failed. A malformed archive, failed
+revision reconstruction, or failed output write stops the batch.
+
 An initialized archive with zero revisions yields an empty checkout, subject
 to the usual overwrite checks. Lock flags still control the working file's
 permissions.
