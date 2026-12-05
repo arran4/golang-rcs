@@ -1,0 +1,51 @@
+GNU RCS 5.10.1 initial 1.0 check-in and 1.1 follow-up.
+-- after-init.rcs.base64 --
+aGVhZAkxLjA7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjA7IHN0cmljdDsKY29t
+bWVudAlAIyBAOwoKCjEuMApkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQGhpc3RvcmljYWwKQAoKCjEuMAps
+b2cKQGluaXRpYWwgMS4wCkAKdGV4dApAZmlyc3QNCm5vIGZpbmFsIG5ld2xpbmVACg==
+-- after-second.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
+CjEuMQpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
+YnJhbmNoZXM7Cm5leHQJMS4wOwoKMS4wCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
+IHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAaGlzdG9yaWNhbApA
+CgoKMS4xCmxvZwpAZm9sbG93LXVwIDEuMQpACnRleHQKQHNlY29uZAp3aXRoIG5ld2xpbmUKQAoK
+CjEuMApsb2cKQGluaXRpYWwgMS4wCkAKdGV4dApAZDEgMgphMiAyCmZpcnN0DQpubyBmaW5hbCBu
+ZXdsaW5lQAo=
+-- rev1.0.base64 --
+Zmlyc3QNCm5vIGZpbmFsIG5ld2xpbmU=
+-- rev1.1.base64 --
+c2Vjb25kCndpdGggbmV3bGluZQo=
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+umask 022
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first\r\nno final newline' > input.txt
+rcs -q -i -t-'historical' input.txt
+ci -q -l -r1.0 -m'initial 1.0' -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+cp input.txt,v after-init.rcs
+co -q -p1.0 input.txt > out-1.0.txt
+
+printf 'second\nwith newline\n' > input.txt
+ci -q -u -m'follow-up 1.1' -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v after-second.rcs
+co -q -p1.0 input.txt > out-1.0-after.txt
+co -q -p1.1 input.txt > out-1.1.txt
+
+cmp out-1.0.txt out-1.0-after.txt
+
+printf '%s\n' 'GNU RCS 5.10.1 initial 1.0 check-in and 1.1 follow-up.'
+printf '%s\n' '-- after-init.rcs.base64 --'
+base64 after-init.rcs
+printf '%s\n' '-- after-second.rcs.base64 --'
+base64 after-second.rcs
+printf '%s\n' '-- rev1.0.base64 --'
+base64 out-1.0.txt
+printf '%s\n' '-- rev1.1.base64 --'
+base64 out-1.1.txt
