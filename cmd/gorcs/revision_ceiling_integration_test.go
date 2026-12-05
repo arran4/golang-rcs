@@ -95,6 +95,14 @@ func TestNativeRevisionCeiling(t *testing.T) {
 		{name: "compound-relative-default", args: []string{"-p.MAJOR"}, bounded: true},
 		{name: "lock", args: []string{"-p", "-l1.2", "-wtester"}, lockedArchive: "locked.rcs"},
 		{name: "compound-lock", args: []string{"-p", "-lSIDE.2", "-wtester"}, lockedArchive: "compound-locked.rcs"},
+		{name: "clean-trunk-gap", command: "clean", args: []string{"-r1.2"}},
+		{name: "clean-branch-gap", command: "clean", args: []string{"-r1.1.2.2"}},
+		{name: "clean-compound-gap", command: "clean", args: []string{"-rSIDE.2"}},
+		{name: "clean-compound-tip", command: "clean", args: []string{"-rEXACT.2"}},
+		{name: "clean-mismatch", command: "clean", args: []string{"-r1.9"}},
+		{name: "clean-preview", command: "clean", args: []string{"-nSIDE.2"}},
+		{name: "clean-unknown", command: "clean", args: []string{"-rUNKNOWN.1"}},
+		{name: "clean-bounded-default", command: "clean", bounded: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -103,6 +111,19 @@ func TestNativeRevisionCeiling(t *testing.T) {
 				archiveName = "bounded.rcs"
 			}
 			originalArchive, originalWorking := fixture(t, archiveName), fixture(t, "working.txt")
+			keepWorking := true
+			if tc.command == "clean" {
+				var err error
+				originalWorking, err = base64.StdEncoding.DecodeString(string(fixture(t, tc.name+".working.base64")))
+				if err != nil {
+					t.Fatal(err)
+				}
+				exists := strings.TrimSpace(string(fixture(t, tc.name+".working-exists")))
+				if exists != "yes" && exists != "no" {
+					t.Fatalf("invalid native working file state %q", exists)
+				}
+				keepWorking = exists == "yes"
+			}
 			archive, working := filepath.Join(dir, "input.txt,v"), filepath.Join(dir, "input.txt")
 			for path, data := range map[string][]byte{archive: originalArchive, working: originalWorking} {
 				if err := os.WriteFile(path, data, 0600); err != nil {
@@ -113,7 +134,11 @@ func TestNativeRevisionCeiling(t *testing.T) {
 			if command == "" {
 				command = "co"
 			}
-			args := append([]string{command, "-q"}, tc.args...)
+			args := []string{command}
+			if command != "clean" {
+				args = append(args, "-q")
+			}
+			args = append(args, tc.args...)
 			child := exec.Command(binary, append(args, "input.txt")...)
 			child.Dir = dir
 			var stdout, stderr bytes.Buffer
@@ -144,7 +169,7 @@ func TestNativeRevisionCeiling(t *testing.T) {
 				originalArchive = fixture(t, tc.lockedArchive)
 			}
 			assertDiffFile(t, archive, originalArchive, true)
-			assertDiffFile(t, working, originalWorking, true)
+			assertDiffFile(t, working, originalWorking, keepWorking)
 		})
 	}
 }

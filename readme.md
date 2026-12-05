@@ -566,6 +566,7 @@ lock when they have one. Specify a revision if the caller holds multiple locks.
 Unlocking preserves the surrounding archive bytes. Modified files and files
 locked by another user are preserved. `gorcs locks clean` only unlocks and
 preserves the working file.
+Clean uses the same revision ceilings and compound selectors as checkout.
 Use `-q` to suppress output and `-qREV` to also select a revision. Existing
 short flag groups such as `-qn` keep their meaning. Use
 `--quiet-revision=REV` for a symbolic name that resembles a short flag group.

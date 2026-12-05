@@ -537,6 +537,68 @@ text
 a1 1
 branch four @@ $Revision$ $Name$
 @
+-- clean-trunk-gap.status --
+0
+-- clean-trunk-gap.out.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-trunk-gap.working.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- clean-trunk-gap.working-exists --
+no
+-- clean-branch-gap.status --
+0
+-- clean-branch-gap.out.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-branch-gap.working.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- clean-branch-gap.working-exists --
+no
+-- clean-compound-gap.status --
+0
+-- clean-compound-gap.out.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-compound-gap.working.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- clean-compound-gap.working-exists --
+no
+-- clean-compound-tip.status --
+0
+-- clean-compound-tip.out.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-compound-tip.working.base64 --
+YnJhbmNoIGZvdXIgQCAkUmV2aXNpb246IDEuMS4yLjQgJCAkTmFtZTogICQK
+-- clean-compound-tip.working-exists --
+no
+-- clean-mismatch.status --
+0
+-- clean-mismatch.out.base64 --
+-- clean-mismatch.working.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- clean-mismatch.working-exists --
+yes
+-- clean-preview.status --
+0
+-- clean-preview.out.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-preview.working.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- clean-preview.working-exists --
+yes
+-- clean-unknown.status --
+1
+-- clean-unknown.out.base64 --
+-- clean-unknown.working.base64 --
+dHJ1bmsgb25lIEAgJFJldmlzaW9uOiAxLjEgJCAkTmFtZTogICQK
+-- clean-unknown.working-exists --
+yes
+-- clean-bounded-default.status --
+0
+-- clean-bounded-default.out.base64 --
+cm0gLWYgaW5wdXQudHh0Cg==
+-- clean-bounded-default.working.base64 --
+YnJhbmNoIG9uZSBAICRSZXZpc2lvbjogMS4xLjIuMSAkICROYW1lOiAgJAo=
+-- clean-bounded-default.working-exists --
+no
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -650,3 +712,33 @@ record_lock() {
 }
 record_lock lock 1.2 locked.rcs
 record_lock compound-lock SIDE.2 compound-locked.rcs
+
+record_clean() {
+    local name=$1 archive=$2 checkout=$3 code=0
+    shift 3
+    rm -f input.txt,v input.txt
+    cp "$archive" input.txt,v
+    co -q "-p$checkout" input.txt >clean-working.txt
+    cp clean-working.txt input.txt
+    rcsclean "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    cmp "$archive" input.txt,v
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.working.base64 --"
+    base64 clean-working.txt
+    printf '%s\n' "-- $name.working-exists --"
+    if [[ -f input.txt ]]; then
+        cmp clean-working.txt input.txt
+        printf '%s\n' yes
+    else
+        printf '%s\n' no
+    fi
+}
+record_clean clean-trunk-gap input.rcs 1.1 -r1.2
+record_clean clean-branch-gap input.rcs 1.1.2.1 -r1.1.2.2
+record_clean clean-compound-gap input.rcs 1.1.2.1 -rSIDE.2
+record_clean clean-compound-tip input.rcs 1.1.2.4 -rEXACT.2
+record_clean clean-mismatch input.rcs 1.1 -r1.9
+record_clean clean-preview input.rcs 1.1.2.1 -nSIDE.2
+record_clean clean-unknown input.rcs 1.1 -rUNKNOWN.1
+record_clean clean-bounded-default bounded.rcs ''
