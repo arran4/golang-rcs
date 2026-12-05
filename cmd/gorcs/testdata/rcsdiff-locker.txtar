@@ -1,0 +1,487 @@
+GNU rcsdiff output and exit statuses for locker keyword comparisons.
+-- default.rcs --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.2; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@$Id$
+$Locker$
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d3 1
+a3 1
+base
+@
+-- explicit-kv.rcs --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.2; strict;
+comment	@# @;
+expand	@kv@;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@$Id$
+$Locker$
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d3 1
+a3 1
+base
+@
+-- mode-kk.rcs --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.2; strict;
+comment	@# @;
+expand	@k@;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@$Id$
+$Locker$
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d3 1
+a3 1
+base
+@
+-- mode-ko.rcs --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.2; strict;
+comment	@# @;
+expand	@o@;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@$Id$
+$Locker$
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d3 1
+a3 1
+base
+@
+-- mode-kv.rcs --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.2; strict;
+comment	@# @;
+expand	@v@;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@$Id$
+$Locker$
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d3 1
+a3 1
+base
+@
+-- locked-1.1.rcs --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@$Id$
+$Locker$
+second
+@
+
+
+1.1
+log
+@first
+@
+text
+@d3 1
+a3 1
+base
+@
+-- locked-head.txt.base64 --
+JElkOiBpbnB1dC50eHQsdiAxLjIgMjAyNi8wMS8wMyAwMzowNDowNSB0ZXN0ZXIgRXhwIHRlc3Rl
+ciAkCiRMb2NrZXI6IHRlc3RlciAkCnNlY29uZAo=
+-- edited-head.txt.base64 --
+JElkOiBpbnB1dC50eHQsdiAxLjIgMjAyNi8wMS8wMyAwMzowNDowNSB0ZXN0ZXIgRXhwIHRlc3Rl
+ciAkCiRMb2NrZXI6IHRlc3RlciAkCmVkaXRlZAo=
+-- locked-1.1.txt.base64 --
+JElkOiBpbnB1dC50eHQsdiAxLjEgMjAyNi8wMS8wMiAwMzowNDowNSB0ZXN0ZXIgRXhwIHRlc3Rl
+ciAkCiRMb2NrZXI6IHRlc3RlciAkCmJhc2UK
+-- locked-unchanged.status --
+0
+-- locked-unchanged.out.base64 --
+-- locked-unchanged.err.base64 --
+-- locked-edited.status --
+1
+-- locked-edited.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACiAkSWQ6IGlucHV0LnR4dCx2IDEuMiAyMDI2
+LzAxLzAzIDAzOjA0OjA1IHRlc3RlciBFeHAgdGVzdGVyICQKICRMb2NrZXI6IHRlc3RlciAkCi1z
+ZWNvbmQKK2VkaXRlZAo=
+-- locked-edited.err.base64 --
+-- locked-explicit-kkv.status --
+1
+-- locked-explicit-kkv.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQ6IGlucHV0LnR4dCx2IDEuMiAyMDI2
+LzAxLzAzIDAzOjA0OjA1IHRlc3RlciBFeHAgJAotJExvY2tlcjogICQKKyRJZDogaW5wdXQudHh0
+LHYgMS4yIDIwMjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCB0ZXN0ZXIgJAorJExvY2tlcjog
+dGVzdGVyICQKIHNlY29uZAo=
+-- locked-explicit-kkv.err.base64 --
+-- locked-single-rev.status --
+0
+-- locked-single-rev.out.base64 --
+-- locked-single-rev.err.base64 --
+-- locked-mode-0444.status --
+1
+-- locked-mode-0444.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQ6IGlucHV0LnR4dCx2IDEuMiAyMDI2
+LzAxLzAzIDAzOjA0OjA1IHRlc3RlciBFeHAgJAotJExvY2tlcjogICQKKyRJZDogaW5wdXQudHh0
+LHYgMS4yIDIwMjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCB0ZXN0ZXIgJAorJExvY2tlcjog
+dGVzdGVyICQKIHNlY29uZAo=
+-- locked-mode-0444.err.base64 --
+-- locked-mode-0600.status --
+1
+-- locked-mode-0600.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQ6IGlucHV0LnR4dCx2IDEuMiAyMDI2
+LzAxLzAzIDAzOjA0OjA1IHRlc3RlciBFeHAgJAotJExvY2tlcjogICQKKyRJZDogaW5wdXQudHh0
+LHYgMS4yIDIwMjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCB0ZXN0ZXIgJAorJExvY2tlcjog
+dGVzdGVyICQKIHNlY29uZAo=
+-- locked-mode-0600.err.base64 --
+-- locked-mode-0666.status --
+1
+-- locked-mode-0666.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQ6IGlucHV0LnR4dCx2IDEuMiAyMDI2
+LzAxLzAzIDAzOjA0OjA1IHRlc3RlciBFeHAgJAotJExvY2tlcjogICQKKyRJZDogaW5wdXQudHh0
+LHYgMS4yIDIwMjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCB0ZXN0ZXIgJAorJExvY2tlcjog
+dGVzdGVyICQKIHNlY29uZAo=
+-- locked-mode-0666.err.base64 --
+-- locked-exec-0555-0755.status --
+0
+-- locked-exec-0555-0755.out.base64 --
+-- locked-exec-0555-0755.err.base64 --
+-- locked-exec-0555-0644.status --
+1
+-- locked-exec-0555-0644.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQ6IGlucHV0LnR4dCx2IDEuMiAyMDI2
+LzAxLzAzIDAzOjA0OjA1IHRlc3RlciBFeHAgJAotJExvY2tlcjogICQKKyRJZDogaW5wdXQudHh0
+LHYgMS4yIDIwMjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCB0ZXN0ZXIgJAorJExvY2tlcjog
+dGVzdGVyICQKIHNlY29uZAo=
+-- locked-exec-0555-0644.err.base64 --
+-- explicit-archive-kv.status --
+0
+-- explicit-archive-kv.out.base64 --
+-- explicit-archive-kv.err.base64 --
+-- nondefault-archive-kk.status --
+1
+-- nondefault-archive-kk.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQkCi0kTG9ja2VyJAorJElkOiBpbnB1
+dC50eHQsdiAxLjIgMjAyNi8wMS8wMyAwMzowNDowNSB0ZXN0ZXIgRXhwIHRlc3RlciAkCiskTG9j
+a2VyOiB0ZXN0ZXIgJAogc2Vjb25kCg==
+-- nondefault-archive-kk.err.base64 --
+-- nondefault-archive-ko.status --
+1
+-- nondefault-archive-ko.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi0kSWQkCi0kTG9ja2VyJAorJElkOiBpbnB1
+dC50eHQsdiAxLjIgMjAyNi8wMS8wMyAwMzowNDowNSB0ZXN0ZXIgRXhwIHRlc3RlciAkCiskTG9j
+a2VyOiB0ZXN0ZXIgJAogc2Vjb25kCg==
+-- nondefault-archive-ko.err.base64 --
+-- nondefault-archive-kv.status --
+1
+-- nondefault-archive-kv.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAzIDAzOjA0OjA1CTEuMgorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDQgMDU6MDY6MDcKQEAgLTEsMyArMSwzIEBACi1pbnB1dC50eHQsdiAxLjIgMjAyNi8wMS8w
+MyAwMzowNDowNSB0ZXN0ZXIgRXhwCi0KKyRJZDogaW5wdXQudHh0LHYgMS4yIDIwMjYvMDEvMDMg
+MDM6MDQ6MDUgdGVzdGVyIEV4cCB0ZXN0ZXIgJAorJExvY2tlcjogdGVzdGVyICQKIHNlY29uZAo=
+-- nondefault-archive-kv.err.base64 --
+-- pair-with-working.status --
+1
+-- pair-with-working.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAyIDAzOjA0OjA1CTEuMQorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDMgMDM6MDQ6MDUJMS4yCkBAIC0xLDMgKzEsMyBAQAotJElkOiBpbnB1dC50eHQsdiAxLjEg
+MjAyNi8wMS8wMiAwMzowNDowNSB0ZXN0ZXIgRXhwICQKKyRJZDogaW5wdXQudHh0LHYgMS4yIDIw
+MjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCAkCiAkTG9ja2VyOiAgJAotYmFzZQorc2Vjb25k
+Cg==
+-- pair-with-working.err.base64 --
+-- pair-archive-only.status --
+1
+-- pair-archive-only.out.base64 --
+LS0tIGlucHV0LnR4dAkyMDI2LzAxLzAyIDAzOjA0OjA1CTEuMQorKysgaW5wdXQudHh0CTIwMjYv
+MDEvMDMgMDM6MDQ6MDUJMS4yCkBAIC0xLDMgKzEsMyBAQAotJElkOiBpbnB1dC50eHQsdiAxLjEg
+MjAyNi8wMS8wMiAwMzowNDowNSB0ZXN0ZXIgRXhwICQKKyRJZDogaW5wdXQudHh0LHYgMS4yIDIw
+MjYvMDEvMDMgMDM6MDQ6MDUgdGVzdGVyIEV4cCAkCiAkTG9ja2VyOiAgJAotYmFzZQorc2Vjb25k
+Cg==
+-- pair-archive-only.err.base64 --
+-- pair-same-locked.status --
+0
+-- pair-same-locked.out.base64 --
+-- pair-same-locked.err.base64 --
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+umask 022
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf '$Id$\n$Locker$\nbase\n' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf '$Id$\n$Locker$\nsecond\n' > input.txt
+ci -q -l -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v default.rcs
+cp input.txt locked-head.txt
+printf '$Id: input.txt,v 1.2 2026/01/03 03:04:05 tester Exp tester $\n$Locker: tester $\nedited\n' > edited-head.txt
+
+make_mode_archive() {
+    local mode=$1 out=$2
+    cp default.rcs tmp.txt,v
+    chmod 0644 tmp.txt,v
+    rcs -q "-k$mode" tmp.txt,v
+    mv -f tmp.txt,v "$out"
+}
+
+sed '/comment/a\expand\t@kv@;' default.rcs > explicit-kv.rcs
+make_mode_archive k mode-kk.rcs
+make_mode_archive o mode-ko.rcs
+make_mode_archive v mode-kv.rcs
+
+# Also create an archive where 1.1 is locked (1.2 unlocked) for single-revision test
+cp default.rcs tmp.txt,v
+chmod 0644 tmp.txt,v
+mv -f tmp.txt,v input.txt,v
+rcs -q -u1.2 input.txt,v
+co -q -f -l1.1 input.txt
+mv -f input.txt,v locked-1.1.rcs
+mv -f input.txt locked-1.1.txt
+
+record() {
+    local name=$1 archive=$2 arch_mode=$3 working=$4 work_mode=$5 code=0
+    shift 5
+    rm -f input.txt input.txt,v
+    cp "$archive" input.txt,v
+    chmod "$arch_mode" input.txt,v
+    if [[ $working != missing ]]; then
+        cp "$working" input.txt
+        touch -t 202601040506.07 input.txt
+        chmod "$work_mode" input.txt
+    fi
+    rcsdiff "$@" >stdout.txt 2>stderr.txt || code=$?
+    cmp "$archive" input.txt,v
+    test "$(stat -c '%#a' input.txt,v)" = "$arch_mode"
+    if [[ $working != missing ]]; then
+        cmp "$working" input.txt
+        test "$(stat -c '%#a' input.txt)" = "$work_mode"
+    else
+        test ! -e input.txt
+    fi
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.err.base64 --"
+    base64 stderr.txt
+    chmod 0644 input.txt,v
+    if [[ -e input.txt ]]; then chmod 0644 input.txt; fi
+}
+
+printf '%s\n' 'GNU rcsdiff output and exit statuses for locker keyword comparisons.'
+for file in default.rcs explicit-kv.rcs mode-kk.rcs mode-ko.rcs mode-kv.rcs locked-1.1.rcs; do
+    printf '%s\n' "-- $file --"
+    cat "$file"
+done
+for file in locked-head.txt edited-head.txt locked-1.1.txt; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
+
+record locked-unchanged default.rcs 0444 locked-head.txt 0644 -qu input.txt
+record locked-edited default.rcs 0444 edited-head.txt 0644 -qu input.txt
+record locked-explicit-kkv default.rcs 0444 locked-head.txt 0644 -qu -kkv input.txt
+record locked-single-rev locked-1.1.rcs 0444 locked-1.1.txt 0644 -qu -r1.1 input.txt
+record locked-mode-0444 default.rcs 0444 locked-head.txt 0444 -qu input.txt
+record locked-mode-0600 default.rcs 0444 locked-head.txt 0600 -qu input.txt
+record locked-mode-0666 default.rcs 0444 locked-head.txt 0666 -qu input.txt
+record locked-exec-0555-0755 default.rcs 0555 locked-head.txt 0755 -qu input.txt
+record locked-exec-0555-0644 default.rcs 0555 locked-head.txt 0644 -qu input.txt
+record explicit-archive-kv explicit-kv.rcs 0444 locked-head.txt 0644 -qu input.txt
+record nondefault-archive-kk mode-kk.rcs 0444 locked-head.txt 0644 -qu input.txt
+record nondefault-archive-ko mode-ko.rcs 0444 locked-head.txt 0644 -qu input.txt
+record nondefault-archive-kv mode-kv.rcs 0444 locked-head.txt 0644 -qu input.txt
+record pair-with-working default.rcs 0444 locked-head.txt 0644 -qu -r1.1 -r1.2 input.txt
+record pair-archive-only default.rcs 0444 missing 0 -qu -r1.1 -r1.2 input.txt,v
+record pair-same-locked default.rcs 0444 locked-head.txt 0644 -qu -r1.2 -r1.2 input.txt
