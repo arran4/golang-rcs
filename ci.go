@@ -256,8 +256,12 @@ func incrementNum(n Num) (string, error) {
 	if len(parts) < 2 {
 		return "", fmt.Errorf("invalid revision number %q", s)
 	}
-	for _, part := range parts {
-		if !validRevisionComponent(part) {
+	for i, part := range parts {
+		valid := validRevisionComponent(part)
+		if i == 1 {
+			valid = validMinorRevisionComponent(part)
+		}
+		if !valid {
 			return "", fmt.Errorf("invalid numeric revision component in %q", s)
 		}
 	}
