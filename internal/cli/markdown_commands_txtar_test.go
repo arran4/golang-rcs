@@ -72,7 +72,7 @@ func TestMarkdownTxtar(t *testing.T) {
 					t.Fatal(err)
 				}
 				if diff := cmp.Diff(original, restored,
-					cmpopts.IgnoreFields(rcs.File{}, "Access", "FileFormattingOptions"),
+					cmpopts.IgnoreFields(rcs.File{}, "FileFormattingOptions"),
 					cmpopts.IgnoreFields(rcs.RevisionHead{}, "RevisionHeadFormattingOptions"),
 					cmpopts.IgnoreFields(rcs.RevisionContent{}, "RevisionContentFormattingOptions"),
 					cmpopts.EquateEmpty(),
