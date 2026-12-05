@@ -478,17 +478,18 @@ also exits `1`. Archive and staged-write failures exit `2`. The working file
 is replaced only after the result is staged.
 
 Repeated lines can admit several valid alignments. A deletion may align with a
-later identical line and overlap an edit on that line. Equal deletions within
-a repeated run can count as a shared edit when a different line follows the run.
-At the end of the file, an unchanged preceding run can also anchor a shared
-deletion. When a deletion crosses into the final run, the merge can separate
-its leading line from the deletion shared by both sides. An intact run can also
-anchor a deletion after a replacement. A deletion can join an earlier deletion
-across a repeated run, including across an insertion in the run. A two-line
-deletion spanning different runs can also separate into edits on either side
-of the repeated context. An insertion split from a replacement can stay at the
-start of the next run or join a nearby deletion when it duplicates the
-intervening line. Extra copies of a repeated line can also join a later
+later identical line and overlap an edit on that line. Matching inserted text
+around a repeated run can reveal separate replacements at each end. Equal
+deletions within a repeated run can count as a shared edit when a different line
+follows the run. At the end of the file, an unchanged preceding run can also
+anchor a shared deletion. When a deletion crosses into the final run, the merge
+can separate its leading line from the deletion shared by both sides. An intact
+run can also anchor a deletion after a replacement. A deletion can join an
+earlier deletion across a repeated run, including across an insertion in the
+run. A two-line deletion spanning different runs can also separate into edits on
+either side of the repeated context. An insertion split from a replacement can
+stay at the start of the next run or join a nearby deletion when it duplicates
+the intervening line. Extra copies of a repeated line can also join a later
 replacement when they cover the matching context. Other repeated layouts can
 produce conflict boundaries or exit statuses that differ from GNU `rcsmerge`.
 

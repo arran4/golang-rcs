@@ -83,6 +83,20 @@ func mergeHunks(base, changed []string) []mergeHunk {
 				slices.Equal(base[previous.baseEnd:edit.baseStart], base[edit.baseStart:edit.baseStart+gap]) {
 				previous.baseEnd += gap
 				edit.baseStart += gap
+			} else if previous.insertion() && edit.deletion() && edit.baseEnd-edit.baseStart > 1 && i+1 < len(hunks) {
+				// Identical insertions can mark two replacements separated by
+				// repeated lines. Move only the deletion prefix that leaves
+				// the intervening context unchanged.
+				next := hunks[i+1]
+				line := base[previous.baseEnd]
+				if next.PosX == next.EndX &&
+					slices.Equal(changed[previous.changedStart:previous.changedEnd], changed[next.PosY:next.EndY]) &&
+					!slices.ContainsFunc(base[previous.baseEnd:edit.baseStart+1], func(s string) bool { return s != line }) {
+					for edit.baseStart+1 < edit.baseEnd && base[edit.baseStart] == line {
+						previous.baseEnd++
+						edit.baseStart++
+					}
+				}
 			}
 			foldDeletionBetweenEdits(base, changed, previous, &edit, hunks[i+1:], len(result) == 1)
 			if previous.insertion() && !edit.insertion() && !edit.deletion() {
