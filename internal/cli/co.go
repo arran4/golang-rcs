@@ -311,8 +311,7 @@ func checkUnchanged(path string, previous os.FileInfo) error {
 	if err != nil {
 		return fmt.Errorf("recheck %s: %w", path, err)
 	}
-	if !os.SameFile(current, previous) || current.Mode() != previous.Mode() ||
-		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+	if !sameFileSnapshot(current, previous) {
 		return fmt.Errorf("%s changed during checkout", path)
 	}
 	return nil
@@ -417,7 +416,7 @@ func commitCheckout(archive string, previous os.FileInfo, original, updated []by
 			_ = removeStagedFile(backup)
 		}
 	}()
-	if err := checkUnchanged(archive, previous); err != nil {
+	if err := checkUnchangedContents(archive, previous, original); err != nil {
 		return err
 	}
 	if err := replaceStagedFile(pending, archive); err != nil {

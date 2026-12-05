@@ -99,8 +99,7 @@ func checkUnchanged(path string, previous os.FileInfo) error {
 	if err != nil {
 		return fmt.Errorf("recheck %s: %w", path, err)
 	}
-	if !os.SameFile(current, previous) || current.Mode() != previous.Mode() ||
-		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+	if !sameFileSnapshot(current, previous) {
 		return fmt.Errorf("%s changed while preparing the update", path)
 	}
 	return nil
@@ -115,6 +114,11 @@ func regularFileInfo(path string) (os.FileInfo, error) {
 		return nil, fmt.Errorf("%s is not a regular file", path)
 	}
 	return info, nil
+}
+
+func sameFileSnapshot(current, previous os.FileInfo) bool {
+	return os.SameFile(current, previous) && current.Mode() == previous.Mode() &&
+		current.Size() == previous.Size() && current.ModTime().Equal(previous.ModTime())
 }
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
