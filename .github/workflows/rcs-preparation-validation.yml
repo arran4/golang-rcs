@@ -36,23 +36,39 @@ jobs:
           go generate ./internal/cli
           git diff --exit-code
           test -z "$(git status --porcelain)"
-      - if: runner.os == 'Linux'
+      - name: Install GNU RCS
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y rcs
+          apt_opts=(-o Acquire::Retries=0 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          if ! sudo timeout 45s apt-get "${apt_opts[@]}" install -y --no-install-recommends rcs; then
+            sudo timeout 75s apt-get "${apt_opts[@]}" update
+            sudo timeout 45s apt-get "${apt_opts[@]}" install -y --no-install-recommends rcs
+          fi
+      - name: Verify GNU RCS interoperability
+        if: runner.os == 'Linux'
+        run: |
           rcs --version
+          RCS_ORACLE_REQUIRED=1 go test ./cmd/gorcs -run '^TestNormalizeRevisionsNativeHistories$' -count=1 -v
+          go test ./internal/cli -run '^TestMarkdownArchiveHeaders$' -count=1 -v
           python3 - <<'PYTHON'
           from pathlib import Path
           import subprocess
 
           fixtures = (
               "testdata/txtar/operations/co-checkout-exact-binary.txtar",
+              "diff/testdata/native/eddiff-streams.txtar",
               "testdata/co/checkout-keywords.txtar",
               "cmd/gorcs/testdata/checkout-force.txtar",
+              "cmd/gorcs/testdata/checkout-paths.txtar",
               "cmd/gorcs/testdata/checkout-operations.txtar",
+              "cmd/gorcs/testdata/checkout-date-only.txtar",
               "cmd/gorcs/testdata/checkout-lock-edit.txtar",
               "cmd/gorcs/testdata/checkout-branch.txtar",
+              "cmd/gorcs/testdata/checkout-batch.txtar",
               "cmd/gorcs/testdata/rcsclean.txtar",
+              "cmd/gorcs/testdata/clean-zone.txtar",
+              "cmd/gorcs/testdata/clean-quiet-revision.txtar",
               "cmd/gorcs/testdata/lock-administration.txtar",
               "cmd/gorcs/testdata/comment-leader.txtar",
               "cmd/gorcs/testdata/access-edit.txtar",
@@ -62,7 +78,9 @@ jobs:
               "cmd/gorcs/testdata/log-message-edit.txtar",
               "cmd/gorcs/testdata/state-edit.txtar",
               "cmd/gorcs/testdata/rcsdiff.txtar",
+              "cmd/gorcs/testdata/rcsdiff-locker.txtar",
               "cmd/gorcs/testdata/revision-ceiling.txtar",
+              "cmd/gorcs/testdata/normalize-revisions.txtar",
               "cmd/gorcs/testdata/rcsmerge.txtar",
           )
           for name in fixtures:
