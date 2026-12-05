@@ -485,7 +485,9 @@ branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
 same branch. For checkout, a date or state filter must match the revision
 selected by a complete number. With a branch selector, the filters can select
 an earlier revision on that branch. Use `.2` for revision `2` on the default
-branch, or `.` for its tip.
+branch, or `.` for its tip. A symbolic name can stand in for part of a
+revision number. If `SIDE` names branch `1.1.2`, `SIDE.2` selects the same
+revision as `1.1.2.2`.
 
 ### `gorcs diff`
 
