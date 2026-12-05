@@ -22,9 +22,13 @@ import (
 //	preview: (optional value) -n Show what would be removed without changing anything
 //	mode: -k Keyword substitution mode for the comparison
 //	zone: -z Time zone for keyword dates in the comparison
-//	quiet: -q Suppress status output
+//	quiet: -q Suppress status output, with an attached revision selector
+//	quietRevision: --quiet-revision Select a revision and suppress status output
 //	files: ... Working files or RCS archives (defaults to the current directory)
-func Clean(revision, unlock, preview *string, mode, zone string, quiet bool, files ...string) error {
+func Clean(revision, unlock, preview *string, mode, zone string, quiet bool, quietRevision *string, files ...string) error {
+	if quietRevision != nil && *quietRevision == "" {
+		return fmt.Errorf("quiet revision must not be empty")
+	}
 	opts := cleanOptions{user: currentLoggedInUser(), mode: mode, unlock: unlock != nil, preview: preview != nil, quiet: quiet}
 	if zone != "" {
 		location, err := rcs.ParseZone(zone)
@@ -33,7 +37,7 @@ func Clean(revision, unlock, preview *string, mode, zone string, quiet bool, fil
 		}
 		opts.zone = location
 	}
-	for _, rev := range []*string{revision, unlock, preview} {
+	for _, rev := range []*string{revision, unlock, preview, quietRevision} {
 		if rev != nil && *rev != "" {
 			if opts.revision != "" && opts.revision != *rev {
 				return fmt.Errorf("conflicting clean revisions %q and %q", opts.revision, *rev)
@@ -42,6 +46,23 @@ func Clean(revision, unlock, preview *string, mode, zone string, quiet bool, fil
 		}
 	}
 	return runClean(os.Stdout, opts, files)
+}
+
+// AttachedCleanQuietRevision recognizes -qREV while preserving short flag groups.
+func AttachedCleanQuietRevision(arg, switches, valueFlags string) (string, bool) {
+	revision, ok := strings.CutPrefix(arg, "-q")
+	if !ok || revision == "" || strings.HasPrefix(revision, "=") {
+		return "", false
+	}
+	for _, flag := range revision {
+		if strings.ContainsRune(valueFlags, flag) {
+			return "", false
+		}
+		if !strings.ContainsRune(switches, flag) {
+			return revision, true
+		}
+	}
+	return "", false
 }
 
 type cleanOptions struct {

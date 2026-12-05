@@ -557,7 +557,7 @@ Remove working files that match the selected revision byte for byte after
 keyword substitution. With no filenames, inspect the current directory.
 
 ```shell
-gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q] [file ...]
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q[REV]] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
@@ -566,6 +566,10 @@ lock when they have one. Specify a revision if the caller holds multiple locks.
 Unlocking preserves the surrounding archive bytes. Modified files and files
 locked by another user are preserved. `gorcs locks clean` only unlocks and
 preserves the working file.
+Use `-q` to suppress output and `-qREV` to also select a revision. Existing
+short flag groups such as `-qn` keep their meaning. Use
+`--quiet-revision=REV` for a symbolic name that resembles a short flag group.
+Conflicting explicit revision selectors fail before clean changes any files.
 Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
 
 ### `gorcs locks`

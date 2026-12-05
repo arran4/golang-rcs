@@ -158,7 +158,6 @@ func checkoutPaths(files []string) (working, archive string, tail []string, err 
 	if firstArchive {
 		return strings.TrimSuffix(filepath.Base(first), ",v"), first, files[1:], nil
 	}
-<<<<<<< HEAD
 	base := filepath.Base(first)
 	rcsDir := filepath.Join(filepath.Dir(first), "RCS")
 	sidecar := first + ",v"
@@ -169,13 +168,7 @@ func checkoutPaths(files []string) (working, archive string, tail []string, err 
 			return first, candidate, files[1:], nil
 		}
 		if !errors.Is(err, os.ErrNotExist) {
-			return "", "", nil, fmt.Errorf("access %s: %w", candidate, err)
-=======
-	archive = filepath.Join(filepath.Dir(first), "RCS", filepath.Base(first)+",v")
-	if _, err := os.Lstat(archive); err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return "", "", files[1:], &checkout.Refusal{Err: fmt.Errorf("access %s: %w", archive, err)}
->>>>>>> origin/codex/checkout-batch-refusals
+			return "", "", files[1:], &checkout.Refusal{Err: fmt.Errorf("access %s: %w", candidate, err)}
 		}
 	}
 	return first, sidecar, files[1:], nil

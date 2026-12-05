@@ -33,6 +33,8 @@ func TestClean_Execute(t *testing.T) {
 	args = append(args, "-z")
 	args = append(args, "test")
 	args = append(args, "-q")
+	args = append(args, "--quiet-revision")
+	args = append(args, "test")
 
 	err := cmd.Execute(args)
 	if err != nil {
