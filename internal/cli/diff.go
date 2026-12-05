@@ -5,11 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
-<<<<<<< HEAD
-	"slices"
-=======
 	"runtime"
->>>>>>> origin/codex/diff-locker-keywords
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -158,7 +155,6 @@ func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat
 	if len(opts.revisions) != 0 {
 		first = opts.revisions[0]
 	}
-<<<<<<< HEAD
 	var right diffSide
 	var keywords workingRevisionKeywords
 	if slices.Contains(opts.revisions, "$") {
