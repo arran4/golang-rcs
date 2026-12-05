@@ -448,55 +448,55 @@ func parseRevisionHeaderWithOffset(s *Scanner, target *revisionStateSpan) (*Revi
 			}
 			rh.CommitID = Sym(c)
 		case "owner":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Owner = v
 		case "group":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Group = v
 		case "permissions":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Permissions = v
 		case "hardlinks":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Hardlinks = v
 		case "deltatype":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Deltatype = v
 		case "kopt":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Kopt = v
 		case "mergepoint":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Mergepoint = v
 		case "filename":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
 			rh.Filename = v
 		case "username":
-			v, err := ParseNewPhraseValue(s)
+			v, err := parseKnownRevisionPhrase(s)
 			if err != nil {
 				return nil, false, false, skippedNewLines, 0, fmt.Errorf("token %#v: %w", nt, err)
 			}
@@ -519,6 +519,15 @@ func ParseRevisionHeaders(s *Scanner) ([]*RevisionHead, bool, error) {
 func ParseRevisionHeader(s *Scanner) (*RevisionHead, bool, bool, error) {
 	rh, next, descConsumed, _, _, err := parseRevisionHeaderWithOffset(s, nil)
 	return rh, next, descConsumed, err
+}
+
+func parseKnownRevisionPhrase(s *Scanner) (PhraseValues, error) {
+	values, err := ParseNewPhraseValue(s)
+	if err == nil && values == nil {
+		// Keep an explicitly empty phrase distinguishable from an absent one.
+		return PhraseValues{}, nil
+	}
+	return values, err
 }
 
 func ParseNewPhraseValue(s *Scanner) (PhraseValues, error) {
