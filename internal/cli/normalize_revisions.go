@@ -1,8 +1,10 @@
 package cli
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -74,10 +76,11 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 }
 
 type normalizationArchive struct {
-	path   string
-	before os.FileInfo
-	file   *rcs.File
-	trunk  []datedTrunkRevision
+	path           string
+	before         os.FileInfo
+	originalDigest [sha256.Size]byte
+	file           *rcs.File
+	trunk          []datedTrunkRevision
 }
 
 type datedTrunkRevision struct {
@@ -101,7 +104,8 @@ func readNormalizationArchive(path string, useMmap bool) (*normalizationArchive,
 	if !info.Mode().IsRegular() {
 		return nil, fmt.Errorf("%s is not a regular archive", target)
 	}
-	file, err := ReadParse(target, useMmap)
+	digest := sha256.New()
+	file, err := readParse(target, useMmap, digest)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +113,9 @@ func readNormalizationArchive(path string, useMmap bool) (*normalizationArchive,
 	if err != nil {
 		return nil, err
 	}
-	return &normalizationArchive{path: target, before: info, file: file, trunk: trunk}, nil
+	return &normalizationArchive{
+		path: target, before: info, originalDigest: [sha256.Size]byte(digest.Sum(nil)), file: file, trunk: trunk,
+	}, nil
 }
 
 func collectNormalizationHistory(file *rcs.File) ([]datedTrunkRevision, error) {
@@ -353,12 +359,24 @@ func padTrunkRevisions(dates []time.Time, slots map[time.Time]int, trunk []dated
 }
 
 func ReadParse(fn string, useMmap bool) (*rcs.File, error) {
+	return readParse(fn, useMmap, nil)
+}
+
+func readParse(fn string, useMmap bool, observed io.Writer) (*rcs.File, error) {
 	f, err := OpenFile(fn, useMmap)
 	if err != nil {
 		return nil, fmt.Errorf("error with file %s: %w", fn, err)
 	}
 	fmt.Println("Parsing: ", fn)
-	r, err := rcs.ParseFile(f)
+	var input io.Reader = f
+	if observed != nil {
+		input = io.TeeReader(f, observed)
+	}
+	r, err := rcs.ParseFile(input)
+	if err == nil && observed != nil {
+		// The parser can finish before EOF. Include any unread tail as well.
+		_, err = io.Copy(io.Discard, input)
+	}
 	if err := errors.Join(err, f.Close()); err != nil {
 		return nil, fmt.Errorf("error reading archive: %w", err)
 	}
