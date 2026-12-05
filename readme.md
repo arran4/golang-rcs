@@ -444,10 +444,12 @@ the greatest available revision at or below it on the same branch.
 
 ### `gorcs co` (alias `checkout`)
 
-Check out a revision and optionally update its lock. A working filename
-searches for its archive in the sibling `RCS` directory before trying the
-same directory. An explicit archive alone checks out its basename in
-the current directory. Supply both arguments to choose the working path.
+Check out a revision and optionally update its lock. For a working path
+such as `dir/file`, lookup tries `dir/RCS/file,v`, `dir/file,v`, and
+`dir/RCS/file` in order. A `,v` path or a path within an `RCS` directory
+names the archive directly. An archive argument alone checks out the
+working basename in the current directory. Supply both arguments to
+choose the working path.
 With strict locking, a checkout without `-l` creates a read-only file, even
 when the caller already holds the lock. An existing lock can be released by
 its owner with `-u`.

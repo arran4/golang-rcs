@@ -1,0 +1,215 @@
+GNU RCS archive lookup with and without a comma-v suffix.
+-- rcs-suffixed.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@rcs-suffixed archive
+@
+-- sidecar.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@sidecar archive
+@
+-- suffixless.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@suffixless archive
+@
+-- edited.txt --
+local edits
+-- suffixless-fallback.status --
+0
+-- suffixless-fallback.stdout --
+suffixless archive
+-- sidecar-precedes-suffixless.status --
+0
+-- sidecar-precedes-suffixless.stdout --
+sidecar archive
+-- rcs-suffixed-precedes-sidecar.status --
+0
+-- rcs-suffixed-precedes-sidecar.stdout --
+rcs-suffixed archive
+-- explicit-suffixless.status --
+0
+-- explicit-suffixless.stdout --
+suffixless archive
+-- archive-alone.status --
+0
+-- archive-alone.stdout --
+-- archive-alone.working --
+suffixless archive
+-- archive-first.status --
+0
+-- archive-first.stdout --
+-- archive-first.working --
+suffixless archive
+-- working-first.status --
+0
+-- working-first.stdout --
+-- working-first.working --
+suffixless archive
+-- nested-fallback.status --
+0
+-- nested-fallback.stdout --
+-- nested-fallback.working --
+suffixless archive
+-- protected-destination.status --
+1
+-- protected-destination.stdout --
+-- protected-destination.working --
+local edits
+-- missing-explicit.status --
+1
+-- missing-explicit.stdout --
+-- outside-rcs-dir.status --
+1
+-- outside-rcs-dir.stdout --
+-- outside-rcs-dir.working --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@initial
+@
+text
+@suffixless archive
+@
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf '%s\n' 'GNU RCS archive lookup with and without a comma-v suffix.'
+for kind in rcs-suffixed sidecar suffixless; do
+    printf '%s archive\n' "$kind" >input.txt
+    ci -q -minitial -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+    mv input.txt,v "$kind.rcs"
+    printf '%s\n' "-- $kind.rcs --"
+    cat "$kind.rcs"
+done
+printf 'local edits\n' >edited.txt
+printf '%s\n' '-- edited.txt --'
+cat edited.txt
+
+record() {
+    local name=$1 working=$2 code=0
+    shift 2
+    co -q "$@" >../stdout.txt 2>../stderr.txt || code=$?
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout --"
+    cat ../stdout.txt
+    if [[ -f $working ]]; then
+        printf '%s\n' "-- $name.working --"
+        cat "$working"
+    fi
+}
+
+mkdir work
+cd work
+mkdir -p RCS project/RCS/sub dest
+cp ../suffixless.rcs RCS/input.txt
+record suffixless-fallback input.txt -p input.txt
+cp ../sidecar.rcs input.txt,v
+record sidecar-precedes-suffixless input.txt -p input.txt
+cp ../rcs-suffixed.rcs RCS/input.txt,v
+record rcs-suffixed-precedes-sidecar input.txt -p input.txt
+record explicit-suffixless input.txt -p RCS/input.txt
+
+cp ../suffixless.rcs project/RCS/sub/input.txt
+record archive-alone input.txt project/RCS/sub/input.txt
+rm -f input.txt
+record archive-first dest/input.txt project/RCS/sub/input.txt dest/input.txt
+rm -f dest/input.txt
+record working-first dest/input.txt dest/input.txt project/RCS/sub/input.txt
+rm -f dest/input.txt
+
+cp ../suffixless.rcs project/RCS/input.txt
+record nested-fallback project/input.txt project/input.txt
+rm -f project/input.txt
+
+cp ../edited.txt dest/input.txt
+record protected-destination dest/input.txt project/RCS/sub/input.txt dest/input.txt
+rm -f dest/input.txt
+
+rm -f RCS/input.txt
+record missing-explicit input.txt -p RCS/input.txt
+rm -f project/RCS/input.txt
+cp ../suffixless.rcs project/input.txt
+record outside-rcs-dir project/input.txt -p project/input.txt
