@@ -339,6 +339,10 @@ Example:
 cat file1.json | gorcs from-json - > file1.go,v
 ```
 
+Structured JSON preserves the values of CVS revision phrases. On import, words
+that can appear unquoted in RCS are written without quotes. The JSON format
+stores the phrase values without their original quoting.
+
 ### `gorcs to-markdown`
 
 Parses one or more RCS files and outputs their contents as a simplified Markdown representation.
