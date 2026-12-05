@@ -185,6 +185,7 @@ const (
 	stateRevision
 	stateLog
 	stateText
+	statePhrases
 )
 
 func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
@@ -193,17 +194,17 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 	f := rcs.NewFile()
 	f.Access = true
 	var state = stateStart
-	var subState string // "Access", "Symbols", "Locks", "Comment"
+	var subState string
 
 	var currentContent *rcs.RevisionContent
+	var currentHead *rcs.RevisionHead
+	revisionHeads := make(map[string]*rcs.RevisionHead)
+	phraseSections := make(map[string]bool)
 
 	var multilineBuilder strings.Builder
 	inQuote := false
 
-	commitQuote := func() {
-		if !inQuote {
-			return
-		}
+	commitQuote := func() error {
 		inQuote = false
 		content := strings.TrimSuffix(multilineBuilder.String(), "\n")
 
@@ -221,12 +222,21 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 				currentContent.Text = content
 			}
 			state = stateRevision
+		case statePhrases:
+			if err := parseMarkdownRevisionPhrases(currentHead, content); err != nil {
+				return fmt.Errorf("revision %s: %w", currentHead.Revision, err)
+			}
+			state = stateRevision
 		case stateHeader:
-			if subState == "Comment" {
+			switch subState {
+			case "Comment":
 				f.Comment = content
+			case "Integrity":
+				f.Integrity = content
 			}
 		}
 		multilineBuilder.Reset()
+		return nil
 	}
 
 	var lineEnding string
@@ -252,7 +262,8 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 		line = strings.TrimSuffix(strings.TrimSuffix(line, lineEnding), "\n")
 
 		// Check if we expect a quote
-		expectingQuote := state == stateDescription || state == stateLog || state == stateText || (state == stateHeader && subState == "Comment")
+		expectingQuote := state == stateDescription || state == stateLog || state == stateText ||
+			state == statePhrases || (state == stateHeader && (subState == "Comment" || subState == "Integrity"))
 
 		if expectingQuote && strings.HasPrefix(trimmed, ">") {
 			inQuote = true
@@ -265,11 +276,16 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 
 		// If we were quoting, but this line is not a quote, or we are not expecting one anymore
 		if inQuote {
-			commitQuote()
+			if err := commitQuote(); err != nil {
+				return nil, err
+			}
 		}
 
 		if trimmed == "" {
 			continue
+		}
+		if state == statePhrases {
+			return nil, fmt.Errorf("revision %s: missing revision phrase block", currentHead.Revision)
 		}
 
 		if strings.HasPrefix(line, "# RCS File") {
@@ -308,7 +324,21 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 				f.RevisionContents = append(f.RevisionContents, currentContent)
 			}
 			state = stateRevision
+			currentHead = revisionHeads[revStr]
 			subState = ""
+			continue
+		}
+
+		if line == "#### Phrases" && state == stateRevision {
+			revision := currentContent.Revision
+			if currentHead == nil {
+				return nil, fmt.Errorf("revision %s has phrases but no revision table entry", revision)
+			}
+			if phraseSections[revision] {
+				return nil, fmt.Errorf("duplicate phrase block for revision %s", revision)
+			}
+			phraseSections[revision] = true
+			state = statePhrases
 			continue
 		}
 
@@ -358,8 +388,6 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 		}
 
 		if state == stateHeader && trimmed != "" && !strings.HasPrefix(trimmed, ":") {
-			// If it's a quote for Comment, it should have been handled by isQuoteLine check above if subState is Comment.
-			// If we are here, it's a key.
 			subState = strings.TrimSpace(trimmed)
 			continue
 		}
@@ -413,6 +441,7 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 			rh.CommitID = rcs.Sym(strings.Trim(cols[7], "`"))
 
 			f.RevisionHeads = append(f.RevisionHeads, rh)
+			revisionHeads[rev] = rh
 
 			exists := false
 			for _, rc := range f.RevisionContents {
@@ -430,7 +459,12 @@ func parseMarkdownFile(r io.Reader) (*rcs.File, error) {
 	}
 
 	if inQuote {
-		commitQuote()
+		if err := commitQuote(); err != nil {
+			return nil, err
+		}
+	}
+	if state == statePhrases {
+		return nil, fmt.Errorf("revision %s: missing revision phrase block", currentHead.Revision)
 	}
 
 	return f, nil
