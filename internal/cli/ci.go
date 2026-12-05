@@ -1,7 +1,10 @@
 package cli
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -114,25 +117,38 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 	// Parse existing archive, or create new file.
 	var parsed *rcs.File
 	initial := false
-	archivePerm := os.FileMode(0)
-	haveArchivePerm := false
-	if info, err := os.Stat(rcsFile); err == nil {
-		archivePerm = info.Mode().Perm()
-		haveArchivePerm = true
-		f, err := os.Open(rcsFile)
+	target := rcsFile
+	var archiveInfo os.FileInfo
+	var original []byte
+	resolved, err := filepath.EvalSymlinks(rcsFile)
+	switch {
+	case err == nil:
+		target = resolved
+		archiveInfo, err = os.Stat(target)
 		if err != nil {
-			return CIVerdict{}, fmt.Errorf("open %s: %w", rcsFile, err)
+			return CIVerdict{}, fmt.Errorf("stat %s: %w", rcsFile, err)
 		}
-		parsed, err = rcs.ParseFile(f)
-		_ = f.Close()
+		if !archiveInfo.Mode().IsRegular() {
+			return CIVerdict{}, fmt.Errorf("%s is not a regular file", rcsFile)
+		}
+		original, err = os.ReadFile(target)
+		if err != nil {
+			return CIVerdict{}, fmt.Errorf("read %s: %w", rcsFile, err)
+		}
+		parsed, err = rcs.ParseFile(bytes.NewReader(original))
 		if err != nil {
 			return CIVerdict{}, fmt.Errorf("parse %s: %w", rcsFile, err)
 		}
-	} else if os.IsNotExist(err) {
+	case errors.Is(err, os.ErrNotExist):
+		if _, lerr := os.Lstat(rcsFile); lerr == nil {
+			return CIVerdict{}, fmt.Errorf("%s is a dangling symlink", rcsFile)
+		} else if !errors.Is(lerr, os.ErrNotExist) {
+			return CIVerdict{}, fmt.Errorf("stat %s: %w", rcsFile, lerr)
+		}
 		parsed = rcs.NewFile()
 		initial = true
-	} else {
-		return CIVerdict{}, fmt.Errorf("stat %s: %w", rcsFile, err)
+	default:
+		return CIVerdict{}, fmt.Errorf("resolve %s: %w", rcsFile, err)
 	}
 
 	// Build checkin options.
@@ -172,41 +188,18 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 		return CIVerdict{}, fmt.Errorf("ci %s: %w", workingFile, err)
 	}
 
-	// Write updated archive, preserving base permissions. RCS archives are
-	// read-only; derive the base mode from an existing archive, or from the
-	// working file for a new one, and clear the write bits. Temporarily add the
-	// owner-write bit so an existing read-only archive can be replaced.
+	// Stage the updated archive before replacing the original so write failures
+	// (e.g. RLIMIT_FSIZE or ENOSPC) cannot truncate or corrupt the archive.
 	basePerm := workingPerm
-	if haveArchivePerm {
-		basePerm = archivePerm
+	if archiveInfo != nil {
+		basePerm = archiveInfo.Mode().Perm()
 	}
 	archiveRO := basePerm &^ 0222
-	_ = os.Chmod(rcsFile, archiveRO|0200)
-	if err := os.WriteFile(rcsFile, []byte(parsed.String()), archiveRO|0200); err != nil {
-		return CIVerdict{}, fmt.Errorf("write %s: %w", rcsFile, err)
-	}
-	if err := os.Chmod(rcsFile, archiveRO); err != nil {
-		return CIVerdict{}, fmt.Errorf("chmod %s: %w", rcsFile, err)
-	}
-
-	// Handle working file disposition, preserving the working file's base mode
-	// bits and toggling only the write bits.
-	switch disposition {
-	case CiLock:
-		// Keep writable.
-		if err := os.Chmod(workingFile, workingPerm|0200); err != nil {
-			return CIVerdict{}, fmt.Errorf("chmod %s: %w", workingFile, err)
-		}
-	case CiUnlock:
-		// Keep read-only.
-		if err := os.Chmod(workingFile, workingPerm&^0222); err != nil {
-			return CIVerdict{}, fmt.Errorf("chmod %s: %w", workingFile, err)
-		}
-	default:
-		// Remove working file.
-		if err := os.Remove(workingFile); err != nil {
-			return CIVerdict{}, fmt.Errorf("remove %s: %w", workingFile, err)
-		}
+	updated := []byte(parsed.String())
+	if err := commitCheckinArchive(target, archiveInfo, original, updated, archiveRO, func() error {
+		return applyCiDisposition(workingFile, workingPerm, disposition)
+	}); err != nil {
+		return CIVerdict{}, err
 	}
 
 	return CIVerdict{
@@ -219,4 +212,72 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 		Created:         verdict.Created,
 		AppendedNewline: verdict.AppendedNewline,
 	}, nil
+}
+
+func commitCheckinArchive(target string, previous os.FileInfo, original, updated []byte, mode os.FileMode, applyWorking func() error) error {
+	pending, err := stageFile(target, mode, func(w io.Writer) error {
+		_, err := w.Write(updated)
+		return err
+	})
+	if err != nil {
+		return fmt.Errorf("stage %s: %w", target, err)
+	}
+	defer func() { _ = removeStagedFile(pending) }()
+
+	var backup string
+	keepBackup := false
+	if previous != nil {
+		backup, err = stageFile(target, mode, func(w io.Writer) error {
+			_, err := w.Write(original)
+			return err
+		})
+		if err != nil {
+			return fmt.Errorf("stage backup %s: %w", target, err)
+		}
+		defer func() {
+			if !keepBackup {
+				_ = removeStagedFile(backup)
+			}
+		}()
+		if err := checkUnchangedContents(target, previous, original); err != nil {
+			return err
+		}
+	} else if _, err := os.Lstat(target); err == nil {
+		return fmt.Errorf("%s already exists", target)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("recheck %s: %w", target, err)
+	}
+
+	if err := replaceStagedFile(pending, target); err != nil {
+		return fmt.Errorf("write %s: %w", target, err)
+	}
+	if err := applyWorking(); err != nil {
+		if previous == nil {
+			return errors.Join(err, removeStagedFile(target))
+		}
+		restoreErr := replaceStagedFile(backup, target)
+		if restoreErr != nil {
+			keepBackup = true
+		}
+		return errors.Join(err, restoreErr)
+	}
+	return nil
+}
+
+func applyCiDisposition(workingFile string, workingPerm os.FileMode, disposition CiDisposition) error {
+	switch disposition {
+	case CiLock:
+		if err := os.Chmod(workingFile, workingPerm|0200); err != nil {
+			return fmt.Errorf("chmod %s: %w", workingFile, err)
+		}
+	case CiUnlock:
+		if err := os.Chmod(workingFile, workingPerm&^0222); err != nil {
+			return fmt.Errorf("chmod %s: %w", workingFile, err)
+		}
+	default:
+		if err := os.Remove(workingFile); err != nil {
+			return fmt.Errorf("remove %s: %w", workingFile, err)
+		}
+	}
+	return nil
 }
