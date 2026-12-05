@@ -404,3 +404,66 @@ func TestCiBadArchive(t *testing.T) {
 		t.Fatal("expected error for bad archive")
 	}
 }
+
+func TestCiCommitRejectsConcurrentArchiveModification(t *testing.T) {
+	dir := t.TempDir()
+	wf := writeFile(t, dir, "test.txt", "v1\n", 0644)
+	if err := Ci("", CiLock, "alice", true, "init", false, "", "", "", wf); err != nil {
+		t.Fatal(err)
+	}
+	archivePath := wf + ",v"
+	original, err := os.ReadFile(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	concurrent := append([]byte{}, original...)
+	concurrent = append(concurrent, '\n')
+	if err := os.Chmod(archivePath, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(archivePath, concurrent, 0444); err != nil {
+		t.Fatal(err)
+	}
+	err = commitCheckinArchive(archivePath, info, original, []byte("updated\n"), 0444, func() error {
+		t.Fatal("applyWorking must not run when archive changed")
+		return nil
+	})
+	if err == nil {
+		t.Fatal("expected error when archive changed before commit")
+	}
+	got, err := os.ReadFile(archivePath)
+	if err != nil || !bytes.Equal(got, concurrent) {
+		t.Fatalf("concurrent archive bytes were overwritten: %v", err)
+	}
+}
+
+func TestCiCommitRestoresArchiveOnDispositionFailure(t *testing.T) {
+	dir := t.TempDir()
+	wf := writeFile(t, dir, "test.txt", "v1\n", 0644)
+	if err := Ci("", CiLock, "alice", true, "init", false, "", "", "", wf); err != nil {
+		t.Fatal(err)
+	}
+	archivePath := wf + ",v"
+	original, err := os.ReadFile(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = commitCheckinArchive(archivePath, info, original, []byte("updated\n"), 0444, func() error {
+		return os.ErrPermission
+	})
+	if err == nil {
+		t.Fatal("expected disposition failure")
+	}
+	got, err := os.ReadFile(archivePath)
+	if err != nil || !bytes.Equal(got, original) {
+		t.Fatalf("archive not restored on disposition failure: %v", err)
+	}
+}
