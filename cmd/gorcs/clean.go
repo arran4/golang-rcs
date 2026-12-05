@@ -24,6 +24,7 @@ type Clean struct {
 	unlock        *string
 	preview       *string
 	mode          string
+	zone          string
 	quiet         bool
 	files         []string
 	SubCommands   map[string]func() Cmd
@@ -68,7 +69,7 @@ func (c *Clean) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "quiet" || name == "q" {
+				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "zone" || name == "z" || name == "quiet" || name == "q" {
 					arg = "-" + arg
 				}
 			}
@@ -128,6 +129,17 @@ func (c *Clean) Execute(args []string) (err error) {
 					}
 				}
 				c.mode = value
+
+			case "zone", "z":
+				if !hasValue {
+					if i+1 < len(args) {
+						value = args[i+1]
+						i++
+					} else {
+						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
+					}
+				}
+				c.zone = value
 
 			case "quiet", "q":
 				if hasValue {
@@ -239,6 +251,29 @@ func (c *Clean) Execute(args []string) (err error) {
 					c.mode = value
 				}
 
+				if char == "z" {
+					found = true
+					// Value flag
+					value := ""
+					if j+1 < len(shorts) {
+						// Value is the rest of the short flag
+						value = shorts[j+1:]
+						if strings.HasPrefix(value, "=") {
+							value = value[1:]
+						}
+						j = len(shorts) // break inner loop
+					} else {
+						// Value is the next arg
+						if i+1 < len(args) {
+							value = args[i+1]
+							i++
+						} else {
+							return c.usageError(cmd.UsageMissingFlagValue, char, nil, "flag -%s requires a value", char)
+						}
+					}
+					c.zone = value
+				}
+
 				if char == "q" {
 					found = true
 					c.quiet = true
@@ -307,12 +342,14 @@ func (c *RootCmd) NewClean() *Clean {
 
 	set.StringVar(&v.mode, "k", "", "Keyword substitution mode for the comparison")
 
+	set.StringVar(&v.zone, "z", "", "Time zone for keyword dates in the comparison")
+
 	set.BoolVar(&v.quiet, "q", false, "Suppress status output")
 	set.Usage = v.Usage
 
 	v.CommandAction = func(c *Clean) error {
 
-		err := cli.Clean(c.revision, c.unlock, c.preview, c.mode, c.quiet, c.files...)
+		err := cli.Clean(c.revision, c.unlock, c.preview, c.mode, c.zone, c.quiet, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
