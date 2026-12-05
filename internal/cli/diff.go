@@ -5,7 +5,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+<<<<<<< HEAD
 	"slices"
+=======
+	"runtime"
+>>>>>>> origin/codex/diff-locker-keywords
 	"strconv"
 	"strings"
 	"time"
@@ -139,7 +143,8 @@ type diffSide struct {
 }
 
 func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat, zone *time.Location, working, archive string) (bool, error) {
-	if _, err := regularFileInfo(archive); err != nil {
+	archiveInfo, err := regularFileInfo(archive)
+	if err != nil {
 		return false, err
 	}
 	parsed, _, err := readCheckoutArchive(archive, false)
@@ -153,6 +158,7 @@ func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat
 	if len(opts.revisions) != 0 {
 		first = opts.revisions[0]
 	}
+<<<<<<< HEAD
 	var right diffSide
 	var keywords workingRevisionKeywords
 	if slices.Contains(opts.revisions, "$") {
@@ -168,6 +174,7 @@ func diffArchive(stdout, progress io.Writer, opts diffOptions, format diffFormat
 	if archiveHasNoRevisions(parsed) {
 		return false, fmt.Errorf("%s: no revisions present", archive)
 	}
+	opts.mode = diffKeywordMode(opts, parsed, archiveInfo, working)
 	left, err := diffRevision(parsed, archive, keywords.resolve(first), opts)
 	if err != nil {
 		return false, err
@@ -203,6 +210,26 @@ func diffWorkingFile(path string) (diffSide, error) {
 	}
 	content, err := os.ReadFile(path)
 	return diffSide{content: string(content), date: info.ModTime()}, err
+}
+
+func diffKeywordMode(opts diffOptions, parsed *rcs.File, archiveInfo os.FileInfo, working string) string {
+	if opts.mode != "" || len(opts.revisions) == 2 || (parsed.Expand != "" && parsed.Expand != "kv") {
+		return opts.mode
+	}
+	workingInfo, err := os.Stat(working)
+	if err != nil || !workingInfo.Mode().IsRegular() {
+		return opts.mode
+	}
+	if runtime.GOOS == "windows" {
+		if workingInfo.Mode().Perm()&0222 != 0 {
+			return "kvl"
+		}
+		return opts.mode
+	}
+	if workingInfo.Mode().Perm() == (archiveInfo.Mode().Perm()&^0222)|0200 {
+		return "kvl"
+	}
+	return opts.mode
 }
 
 func diffRevision(file *rcs.File, archive, revision string, opts diffOptions) (diffSide, error) {
