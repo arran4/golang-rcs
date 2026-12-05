@@ -478,6 +478,10 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STA
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+With several files, checkout continues after a file-specific refusal and
+returns status 1 if any operand failed. A malformed archive, failed
+revision reconstruction, or failed output write stops the batch.
+
 Both `co` and `diff` treat a complete revision number as an upper bound on its
 branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
 same branch. For checkout, a date or state filter must match the revision

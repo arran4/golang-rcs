@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/arran4/golang-rcs/diff"
+	"github.com/arran4/golang-rcs/internal/checkout"
 )
 
 // COVerdict is the result of resolving a checkout request.
@@ -121,7 +122,7 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 			revision, err = file.checkoutStartRevision(revision)
 		}
 		if err != nil {
-			return nil, err
+			return nil, &checkout.Refusal{Err: err}
 		}
 	}
 	if !targetDate.IsZero() || targetState != "" {
@@ -391,7 +392,11 @@ func (file *File) checkoutCandidates(start string, fixedRevision bool) ([]*Revis
 		seen[revision] = true
 		head, ok := byRevision[revision]
 		if !ok {
-			return nil, fmt.Errorf("revision %q not found", revision)
+			err := fmt.Errorf("revision %q not found", revision)
+			if revision == start && start != file.Head {
+				return nil, &checkout.Refusal{Err: err}
+			}
+			return nil, err
 		}
 		chain = append(chain, head)
 		revision = head.NextRevision.String()
@@ -432,9 +437,9 @@ func (file *File) resolveRevisionByCriteria(start, state string, targetDate time
 		return bestRev, nil
 	}
 	if state != "" {
-		return "", fmt.Errorf("no revision with state %q starting from %q", state, start)
+		return "", &checkout.Refusal{Err: fmt.Errorf("no revision with state %q starting from %q", state, start)}
 	}
-	return "", fmt.Errorf("no revision found on or before %v starting from %q", targetDate, start)
+	return "", &checkout.Refusal{Err: fmt.Errorf("no revision found on or before %v starting from %q", targetDate, start)}
 }
 
 // compareRevisions compares two revision strings (e.g. "1.2" vs "1.10").
@@ -510,7 +515,13 @@ func (file *File) resolveRevisionContent(targetRevision string) (string, error) 
 			}
 		}
 		if nextRevision == "" {
-			return "", fmt.Errorf("revision %q not reachable from head %q", targetRevision, head)
+			err := fmt.Errorf("revision %q not reachable from head %q", targetRevision, head)
+			_, hasHeader := rhByRevision[targetRevision]
+			_, hasContent := rcByRevision[targetRevision]
+			if !hasHeader && !hasContent {
+				return "", &checkout.Refusal{Err: err}
+			}
+			return "", err
 		}
 		if visited[nextRevision] {
 			return "", fmt.Errorf("loop detected while resolving revision %q", targetRevision)
