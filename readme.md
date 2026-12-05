@@ -366,7 +366,8 @@ gorcs to-markdown [-o output_file] [-f] [file1,v ...]
 
 - **Output:** By default, creates a `.md` file for each input file (e.g., `file.v` -> `file.v.md`).
 - `-o`: Specify output file (only valid with a single input file).
-- `-f`: Force overwrite if output file exists.
+- `-f`: Allow replacing an existing output. The command checks whether the
+  destination changed or appeared while conversion was in progress.
 - `-` as input file reads from stdin.
 
 Example:
@@ -397,7 +398,8 @@ gorcs from-markdown [-o output_file] [-f] [file1.md ...]
 
 - **Output:** By default, removes the `.md` extension (e.g., `file.v.md` -> `file.v`).
 - `-o`: Specify output file (only valid with a single input file).
-- `-f`: Force overwrite if output file exists.
+- `-f`: Allow replacing an existing output. The command checks whether the
+  destination changed or appeared while conversion was in progress.
 - `-` as input file reads from stdin.
 
 Example:
