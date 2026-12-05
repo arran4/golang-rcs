@@ -13,6 +13,7 @@ const DateFormatTruncated = "06.01.02.15.04.05"
 
 // ParseDate parses a date string according to RCS date formats.
 // It accepts a reference time 'now' to fill in missing fields.
+// Calendar dates in YYYY-MM-DD or YYYY/MM/DD format start at midnight.
 // If 'now' is zero, it uses time.Now().
 // If 'defaultZone' is nil, it uses UTC.
 func ParseDate(input string, now time.Time, defaultZone *time.Location) (time.Time, error) {
@@ -93,6 +94,10 @@ var dateLayouts = []dateLayout{
 
 	// Traditional RCS format
 	{"2006/01/02 15:04:05", FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond},
+
+	// Calendar dates
+	{"2006-01-02", FieldYear | FieldMonth | FieldDay},
+	{"2006/01/02", FieldYear | FieldMonth | FieldDay},
 
 	// RFC 1123 / RFC 822
 	{time.RFC1123Z, FieldYear | FieldMonth | FieldDay | FieldHour | FieldMinute | FieldSecond | FieldZone},

@@ -471,6 +471,7 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STA
 - `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
 - `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
 - `-d DATE`: Select the most recent matching revision at or before the date.
+  A date in `YYYY-MM-DD` or `YYYY/MM/DD` form means midnight in the selected time zone.
 - `-z ZONE`: Set the time zone for date parsing and keyword output.
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
