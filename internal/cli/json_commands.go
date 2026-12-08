@@ -133,12 +133,14 @@ func openJSONInput(stdin io.Reader, filename string, useMmap bool) (io.ReadClose
 }
 
 func writeOutput(path string, data []byte, force bool) error {
-	if !force {
-		if _, err := os.Stat(path); err == nil {
+	err := writeFileExclusive(path, data, 0644)
+	if os.IsExist(err) {
+		if !force {
 			return fmt.Errorf("output file %s already exists, use -f to force overwrite", path)
 		}
+		err = replaceArchive(path, data)
 	}
-	if err := os.WriteFile(path, data, 0644); err != nil {
+	if err != nil {
 		return fmt.Errorf("error writing output to %s: %w", path, err)
 	}
 	fmt.Printf("Wrote: %s\n", path)
