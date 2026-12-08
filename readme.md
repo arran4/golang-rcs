@@ -173,6 +173,13 @@ Contains the log message and text content for a revision.
 
 This repository includes a utility program `gorcs` with subcommands.
 
+Use `gorcs help <command> [subcommand ...]` for command-specific help and
+`gorcs help -deep` for the full command tree.
+
+Regenerate the command tree from the declarations in `internal/cli` with
+`go generate ./internal/cli`. The pinned generator uses Go 1.26. The application
+still builds with Go 1.24.
+
 ### `gorcs branches default set`
 
 > **Note:** File modifications are beta.

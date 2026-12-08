@@ -9,7 +9,7 @@ import (
 	rcs "github.com/arran4/golang-rcs"
 )
 
-// Init is a subcommand `gorcs init`
+// Init is a subcommand `gorcs init` -- Initialize an RCS archive
 //
 // Flags:
 //
