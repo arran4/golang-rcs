@@ -360,41 +360,28 @@ cat file1.md | gorcs from-markdown - > file1.go,v
 
 ### `gorcs format`
 
-> **Note:** File modifications are beta.
-
-Reads one or more RCS files and outputs them in RCS format. This is useful for normalizing file formatting or verifying parser round-trips.
-
-**Usage:**
+Parse an RCS archive and write it in normalized RCS format.
 
 ```shell
-gorcs format [-o output_file] [-w] [-s] [-f] [file1,v ...]
+gorcs format [-o OUTPUT] [-f] [--keep-truncated-years] [file1,v ...]
 ```
 
-- **Output:** By default, outputs to stdout. If multiple files are provided and output is stdout, uses `txtar` format.
-- `-o`: Specify output file (only valid with a single input file).
-- `-w`, `--overwrite`: Overwrite the input file with the formatted output.
-- `-s`, `--stdout`: Force output to stdout (even if other flags might imply otherwise).
-- `-f`, `--force`: Force overwrite if output file exists.
-- `-` as input file reads from stdin.
+- Use `-o -` for stdout, or `-o OUTPUT` with a single input to write a file.
+- With archive paths and no `-o`, use `-f` to format the inputs in place.
+  With `-o OUTPUT`, `-f` permits replacing that output.
+- Use `-` as the input to read stdin. A stdin input defaults to stdout.
+- Use `--keep-truncated-years` to retain two-digit years.
+- For a forced write, the command leaves the output in place if it detects
+  a change while preparing the replacement.
 
 ### `gorcs validate`
 
-> **Note:** File modifications are beta.
-
-Reads one or more RCS files, parses them, and re-serializes them to ensure validity. Currently functionally identical to `format`.
-
-**Usage:**
+Parse and re-serialize an RCS archive to check that it is readable.
+It uses the same input and output rules as `gorcs format`.
 
 ```shell
-gorcs validate [-o output_file] [-w] [-s] [-f] [file1,v ...]
+gorcs validate [-o OUTPUT] [-f] [file1,v ...]
 ```
-
-- **Output:** By default, outputs to stdout. If multiple files are provided and output is stdout, uses `txtar` format.
-- `-o`: Specify output file (only valid with a single input file).
-- `-w`, `--overwrite`: Overwrite the input file.
-- `-s`, `--stdout`: Force output to stdout.
-- `-f`, `--force`: Force overwrite if output file exists.
-- `-` as input file reads from stdin.
 
 ### `gorcs co`
 
