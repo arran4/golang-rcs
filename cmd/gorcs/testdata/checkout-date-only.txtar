@@ -1,0 +1,110 @@
+GNU RCS checkout with calendar date selectors.
+-- input.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@second revision
+@
+
+
+1.1
+log
+@initial
+@
+text
+@d1 1
+a1 1
+first revision
+@
+-- dash.status --
+0
+-- dash.working --
+first revision
+-- slash.status --
+0
+-- slash.working --
+first revision
+-- next-day.status --
+0
+-- next-day.working --
+second revision
+-- east-of-utc.status --
+0
+-- east-of-utc.working --
+first revision
+-- west-of-utc.status --
+0
+-- west-of-utc.working --
+second revision
+-- leap-day.status --
+0
+-- leap-day.working --
+second revision
+-- invalid-dash.status --
+1
+-- invalid-slash.status --
+1
+-- full-timestamp.status --
+0
+-- full-timestamp.working --
+second revision
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+printf 'first revision\n' >input.txt
+ci -q -l -minitial -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'second revision\n' >input.txt
+ci -q -msecond -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+printf '%s\n' 'GNU RCS checkout with calendar date selectors.' '-- input.rcs --'
+cat input.txt,v
+
+record() {
+    local name=$1 code=0
+    shift
+    rm -f input.txt
+    co -q "$@" input.txt 2>stderr || code=$?
+    printf '%s\n' "-- $name.status --" "$code"
+    if [[ -f input.txt ]]; then
+        printf '%s\n' "-- $name.working --"
+        cat input.txt
+    fi
+}
+
+record dash -d2026-01-03
+record slash -d2026/01/03
+record next-day -d2026-01-04
+record east-of-utc -z+0230 -d2026-01-03
+record west-of-utc -z-05 -d2026/01/03
+record leap-day -d2028-02-29
+record invalid-dash -d2026-02-29
+record invalid-slash -d2026/02/29
+record full-timestamp '-d2026/01/03 03:04:05'

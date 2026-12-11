@@ -410,6 +410,7 @@ gorcs co [-q] [-r <REV>] [-l[REV]] [-u[REV]] [-d <DATE>] [-z <ZONE>] [-w <USER>]
 - `-l[REV]`: Check out and lock the given revision (or head when omitted).
 - `-u[REV]`: Check out and unlock the given revision (or head when omitted).
 - `-d <DATE>`: Check out the latest revision on the default branch (or trunk) that is on or before the specified date.
+  A date in `YYYY-MM-DD` or `YYYY/MM/DD` form means midnight in the selected time zone.
 - `-z <ZONE>`: Specify the timezone for the date parsing (e.g., "LT", "UTC", "-0700", "America/New_York"). Defaults to UTC. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for valid zone names.
 - `-w <USER>`: User to apply lock changes for (defaults to current logged in user).
 - `-q`: Quiet mode.
