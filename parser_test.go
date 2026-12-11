@@ -49,6 +49,29 @@ func TestParseAccessSymbols(t *testing.T) {
 	}
 }
 
+func TestEmptyRevisionPhrases(t *testing.T) {
+	t.Parallel()
+	input := bytes.Replace(testinputv, []byte("next\t1.5;\n"), []byte("next\t1.5;\nowner;\nextra;\n"), 1)
+	file, err := ParseFile(bytes.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	head := file.RevisionHeads[0]
+	if head.Owner == nil || len(head.Owner) != 0 || head.Group != nil {
+		t.Fatalf("expected an empty owner and an absent group, got owner %#v and group %#v", head.Owner, head.Group)
+	}
+	if diff := cmp.Diff([]*NewPhrase{{Key: "extra"}}, head.NewPhrases); diff != "" {
+		t.Errorf("unknown phrases changed (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff(string(input), file.String()); diff != "" {
+		t.Errorf("serialization changed the archive (-want +got):\n%s", diff)
+	}
+	file.SwitchLineEnding("\r\n")
+	if diff := cmp.Diff(strings.ReplaceAll(string(input), "\n", "\r\n"), file.String()); diff != "" {
+		t.Errorf("line-ending conversion changed phrases (-want +got):\n%s", diff)
+	}
+}
+
 func TestParseHeaderExpandIntegrity(t *testing.T) {
 	tests := []struct {
 		name          string
