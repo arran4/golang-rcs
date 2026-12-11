@@ -1,0 +1,162 @@
+GNU RCS 5.10.1 keyword substitutions for a locked symbolic revision.
+-- input.rcs --
+head	1.1;
+access;
+symbols
+	REL:1.1;
+locks
+	tester:1.1; strict;
+comment	@ * @;
+expand	@o@;
+
+
+1.1
+date	2026.01.02.03.04.05;	author alice;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+second
+
+last
+@
+text
+@$Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
+/* $Log$ */
+ * $Log$ tail
+$Revision: old $ $Unknown: keep $
+@
+-- kv.txt --
+$Author: alice $ $Date: 2026/01/02 03:04:05 $ $Header: /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp $ $Id: file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp $ $Locker:  $ $Name: REL $ $RCSfile: file\040with\040\044.c,v $ $Revision: 1.1 $ $Source: /fixture/file\040with\040\044.c,v $ $State: Exp $
+/* $Log: file\040with\040\044.c,v $
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * */
+ * $Log: file\040with\040\044.c,v $
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * tail
+$Revision: 1.1 $ $Unknown: keep $
+-- kvl.txt --
+$Author: alice $ $Date: 2026/01/02 03:04:05 $ $Header: /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp tester $ $Id: file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp tester $ $Locker: tester $ $Name: REL $ $RCSfile: file\040with\040\044.c,v $ $Revision: 1.1 $ $Source: /fixture/file\040with\040\044.c,v $ $State: Exp $
+/* $Log: file\040with\040\044.c,v $
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * */
+ * $Log: file\040with\040\044.c,v $
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * tail
+$Revision: 1.1 $ $Unknown: keep $
+-- k.txt --
+$Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
+/* $Log$
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * */
+ * $Log$
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * tail
+$Revision$ $Unknown: keep $
+-- o.txt --
+$Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
+/* $Log$ */
+ * $Log$ tail
+$Revision: old $ $Unknown: keep $
+-- b.txt --
+$Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
+/* $Log$ */
+ * $Log$ tail
+$Revision: old $ $Unknown: keep $
+-- v.txt --
+alice 2026/01/02 03:04:05 /fixture/file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp file\040with\040\044.c,v 1.1 2026/01/02 03:04:05 alice Exp  REL file\040with\040\044.c,v 1.1 /fixture/file\040with\040\044.c,v Exp
+/* file\040with\040\044.c,v
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * */
+ * file\040with\040\044.c,v
+ * Revision 1.1  2026/01/02 03:04:05  alice
+ * first
+ * second
+ *
+ * last
+ * tail
+1.1 $Unknown: keep $
+-- zoned.txt --
+$Author: alice $ $Date: 2026-01-02 05:34:05+02:30 $ $Header: /fixture/file\040with\040\044.c,v 1.1 2026-01-02 05:34:05+02:30 alice Exp $ $Id: file\040with\040\044.c,v 1.1 2026-01-02 05:34:05+02:30 alice Exp $ $Locker:  $ $Name: REL $ $RCSfile: file\040with\040\044.c,v $ $Revision: 1.1 $ $Source: /fixture/file\040with\040\044.c,v $ $State: Exp $
+/* $Log: file\040with\040\044.c,v $
+ * Revision 1.1  2026-01-02 05:34:05+02:30  alice
+ * first
+ * second
+ *
+ * last
+ * */
+ * $Log: file\040with\040\044.c,v $
+ * Revision 1.1  2026-01-02 05:34:05+02:30  alice
+ * first
+ * second
+ *
+ * last
+ * tail
+$Revision: 1.1 $ $Unknown: keep $
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester
+unset RCSINIT
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+file='file with $.c'
+cat > "$file" <<'TEXT'
+$Author$ $Date$ $Header$ $Id$ $Locker$ $Name$ $RCSfile$ $Revision$ $Source$ $State$
+/* $Log$ */
+ * $Log$ tail
+$Revision: old $ $Unknown: keep $
+TEXT
+rcs -q -i -ko -t- "$file"
+ci -q -nREL -walice -d2026-01-02T03:04:05Z -m'first
+second
+
+last' "$file"
+rcs -q -l "$file"
+
+printf '%s\n' 'GNU RCS 5.10.1 keyword substitutions for a locked symbolic revision.' '-- input.rcs --'
+cat "$file,v"
+for mode in kv kvl k o b v; do
+    printf '%s\n' "-- $mode.txt --"
+    co -q -pREL "-k$mode" "$file" | sed "s|$PWD/|/fixture/|g"
+done
+printf '%s\n' '-- zoned.txt --'
+co -q -pREL -kkv -z+0230 "$file" | sed "s|$PWD/|/fixture/|g"
