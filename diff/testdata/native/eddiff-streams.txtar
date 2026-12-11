@@ -1,0 +1,24 @@
+GNU diff -n with binary and CRLF payloads.
+-- before.base64 --
+a2VlcA0Kb2xkDQo=
+-- after.base64 --
+a2VlcA0KbmV3ACBieXRlcw0KDQo=
+-- edit.base64 --
+ZDIgMQphMiAyCm5ldwAgYnl0ZXMNCg0K
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+printf 'keep\r\nold\r\n' > before
+printf 'keep\r\nnew\000 bytes\r\n\r\n' > after
+status=0
+diff -a -n before after > edit || status=$?
+test "$status" -eq 1
+printf '%s\n' 'GNU diff -n with binary and CRLF payloads.'
+for file in before after edit; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
