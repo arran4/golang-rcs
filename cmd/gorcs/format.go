@@ -250,7 +250,7 @@ func (c *RootCmd) NewFormat() *Format {
 
 	v.CommandAction = func(c *Format) error {
 
-		err := cli.Format(c.output, c.force, c.keepTruncatedYears, c.useMmap, c.files...)
+		err := cli.FormatCommand(c.output, c.force, c.keepTruncatedYears, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

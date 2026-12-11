@@ -256,7 +256,7 @@ func (c *RootCmd) NewToJson() *ToJson {
 
 	v.CommandAction = func(c *ToJson) error {
 
-		err := cli.ToJson(c.output, c.force, c.indent, c.useMmap, c.files...)
+		err := cli.ToJsonCommand(c.output, c.force, c.indent, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
