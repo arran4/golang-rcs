@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+# Regenerate cmd/gorcs from internal/cli via:
+#   GOTOOLCHAIN=auto go generate ./internal/cli
+# The pinned generator uses Go 1.26 while the application still builds with Go 1.24.
+
 generator=github.com/arran4/go-subcommand/cmd/gosubc@v0.0.35
 temp_dir=$(mktemp -d .gosubc.XXXXXX)
 trap 'rm -rf "$temp_dir"' EXIT

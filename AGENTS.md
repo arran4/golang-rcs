@@ -19,4 +19,5 @@
 
 ## Project-specific Hints
 * Where it fits naturally, prefer receiver-based variadic typed options (`ops ...any` with small option types) for operation-style APIs.
-* For `cmd/gorcs` command code, keep files generator-aligned with `github.com/arran4/go-subcommand`; after changing CLI shape, run `go generate ./internal/cli` and keep the generated banner comments in command files.
+* For `cmd/gorcs` command code, keep files generator-aligned with `github.com/arran4/go-subcommand`; after changing CLI shape, run `GOTOOLCHAIN=auto go generate ./internal/cli` and keep the generated banner comments in command files. The pinned generator uses Go 1.26 while the application builds cleanly with Go 1.24.
+* Keep native GNU RCS fixture generation scripts separate from ordinary `go test ./...`; regenerate or run oracle scripts only explicitly.
