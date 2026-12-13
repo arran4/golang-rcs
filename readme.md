@@ -176,6 +176,10 @@ This repository includes a utility program `gorcs` with subcommands.
 Use `gorcs help <command> [subcommand ...]` for command-specific help and
 `gorcs help -deep` for the full command tree.
 
+Use `gorcs --mmap <command>` (or `-m`) to opt into memory-mapped input for
+`format`, `from-json`, `from-markdown`, `list-heads`, `normalize-revisions`,
+`to-json`, and `validate`. These commands also accept `--use-mmap` locally.
+
 Use `gorcs -- <command>` to end root option parsing explicitly.
 Invalid root flags exit with status 2. An unknown command or invalid
 subcommand flag exits with status 1.

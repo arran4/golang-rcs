@@ -162,7 +162,7 @@ func (c *State) NewStateLs() *StateLs {
 
 	v.CommandAction = func(c *StateLs) error {
 
-		err := cli.StateLs(c.files...)
+		err := cli.StateLs(c.rt, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 
-generator=github.com/arran4/go-subcommand/cmd/gosubc@v0.0.35
+# Regenerate cmd/gorcs from internal/cli via:
+#   GOTOOLCHAIN=auto go generate ./internal/cli
+# The pinned generator uses Go 1.26 while the application still builds with Go 1.24.
+
+generator=github.com/arran4/go-subcommand/cmd/gosubc@v0.0.36
 temp_dir=$(mktemp -d .gosubc.XXXXXX)
 trap 'rm -rf "$temp_dir"' EXIT
 go run "$generator" template export --output "$temp_dir/templates"
@@ -25,7 +29,7 @@ awk '
         print "\t\t\tif len(name) > 1 || assigned {"
         print "\t\t\t\tif name == \"help\""
         print "{{- range .Parameters }}"
-        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) -}}"
+        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) (not .UsesMixedBinding) -}}"
         print " || name == \"{{.Name}}\"{{$paramName := .Name}}{{range .FlagAliases}}{{if ne . $paramName}} || name == \"{{.}}\"{{end}}{{end}}"
         print "{{- end }}{{- end }} {"
         print "\t\t\t\t\targ = \"-\" + arg"

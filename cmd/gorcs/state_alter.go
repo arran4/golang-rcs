@@ -191,7 +191,7 @@ func (c *State) NewStateAlter() *StateAlter {
 
 	v.CommandAction = func(c *StateAlter) error {
 
-		err := cli.StateAlter(c.state, c.revision, c.files...)
+		err := cli.StateAlter(c.rt, c.state, c.revision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

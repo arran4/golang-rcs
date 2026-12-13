@@ -241,7 +241,7 @@ func (c *RootCmd) NewLog() *Log {
 
 	v.CommandAction = func(c *Log) error {
 
-		err := cli.Log(c.filterStr, c.stateFilter, c.files...)
+		err := cli.Log(c.rt, c.filterStr, c.stateFilter, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
