@@ -52,7 +52,6 @@ co
 -- expected.txt --
 ONE
 TWO
-
 -- expected.txt,v --
 head	1.2;
 access;
@@ -140,9 +139,9 @@ $(cat input.txt,v)
 co
 
 # -- expected.txt --
-ONE
-TWO
-
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 # -- expected.txt,v --
 $(cat file.txt,v)
 EOF

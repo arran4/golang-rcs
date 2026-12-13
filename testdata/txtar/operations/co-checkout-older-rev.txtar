@@ -65,7 +65,6 @@ co
 
 -- expected.txt --
 ONE
-
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -114,5 +113,7 @@ $(cat input.txt,v)
 co
 
 # -- expected.txt --
-$(cat expected_output.txt)
+EOF
+cat system_co_output.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 EOF
