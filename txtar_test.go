@@ -2,7 +2,6 @@ package rcs
 
 import (
 	"bufio"
-	"bytes"
 	"embed"
 	"encoding/json"
 	"errors"
@@ -13,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/arran4/golang-rcs/internal/testing/txtarfixture"
 	"github.com/google/go-cmp/cmp"
-	"golang.org/x/tools/txtar"
 )
 
 //go:embed testdata/txtar/*.txtar testdata/txtar/operations/*.txtar
@@ -72,16 +71,11 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 	if err != nil {
 		t.Fatalf("ReadFile error: %v", err)
 	}
-	// TDOO find a better work around
-	// Windows compatibility: txtar.Parse expects LF line endings.
-	// If the file was checked out with CRLF, we need to normalize it.
-	content = bytes.ReplaceAll(content, []byte("\r\n"), []byte("\n"))
-
-	archive := txtar.Parse(content)
-	parts := make(map[string]string)
-	for _, f := range archive.Files {
-		parts[f.Name] = string(f.Data)
+	archive, err := txtarfixture.Parse(content)
+	if err != nil {
+		t.Fatalf("invalid TXTAR fixture: %v", err)
 	}
+	parts := archive.StringMap()
 
 	// description.txt check
 	if _, ok := parts["description.txt"]; !ok {
@@ -158,6 +152,8 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 			testParseError(t, fullLine, parts, options)
 		case testName == "rcs access-list":
 			testAccessList(t, parts, options, optionArgs)
+		case testName == "state" || strings.HasPrefix(testName, "state ") || testName == "rcs state" || strings.HasPrefix(testName, "rcs state "):
+			testState(t, parts, options, optionArgs)
 		case testName == "rcs":
 			testRCS(t, parts, options, optionArgs)
 		case strings.HasPrefix(testName, "rcs "):
@@ -180,10 +176,6 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 			testRCSClean(t, parts, options)
 		case strings.HasPrefix(testName, "log message"):
 			testLogMessage(t, parts, options, optionArgs, optionMessage, optionSubCommand, optionRevision, optionFiles)
-		case strings.HasPrefix(testName, "state"):
-			testState(t, parts, options, optionArgs)
-		case strings.HasPrefix(testName, "rcs state"):
-			testState(t, parts, options, optionArgs)
 		case testName == "rlog":
 			testRLog(t, parts, options, optionArgs)
 		case testName == "rcs log":
@@ -764,7 +756,7 @@ func testCO(t *testing.T, parts map[string]string, _ map[string]bool, args []str
 		}
 
 		if expectedWorking, ok := parts["expected.txt"]; ok {
-			if diff := cmp.Diff(strings.TrimSpace(expectedWorking), strings.TrimSpace(verdict.Content)); diff != "" {
+			if diff := cmp.Diff(expectedWorking, verdict.Content); diff != "" {
 				t.Fatalf("working file mismatch (-want +got):\n%s", diff)
 			}
 		}
