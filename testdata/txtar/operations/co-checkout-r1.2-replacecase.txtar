@@ -52,9 +52,10 @@ OLD2
 -- tests.txt --
 co
 
--- expected.txt.base64 --
-TkVXCk5FVzIKTkVXMwo=
-
+-- expected.txt --
+NEW
+NEW2
+NEW3
 -- generator.sh --
 # 07-co-checkout-r1.2-replacecase.sh
 #!/usr/bin/env bash
@@ -93,6 +94,8 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt.base64 --
-$(base64 < file.txt)
+# -- expected.txt --
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 EOF

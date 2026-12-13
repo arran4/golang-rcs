@@ -48,9 +48,8 @@ Y@
 -- tests.txt --
 co
 
--- expected.txt.base64 --
-WApZWg==
-
+-- expected.txt.quote --
+"X\nYZ"
 -- generator.sh --
 # 08-co-checkout-r1.2-no-final-newline.sh
 #!/usr/bin/env bash
@@ -88,6 +87,6 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt.base64 --
-$(base64 < file.txt)
+# -- expected.txt.quote --
 EOF
+python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))' < file.txt >> "$OLDPWD/$OUT"

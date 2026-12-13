@@ -3,7 +3,6 @@ package rcs
 import (
 	"bufio"
 	"embed"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -13,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/arran4/golang-rcs/internal/testing/txtarfixture"
 	"github.com/google/go-cmp/cmp"
-	"golang.org/x/tools/txtar"
 )
 
 //go:embed testdata/txtar/*.txtar testdata/txtar/operations/*.txtar
@@ -67,40 +66,16 @@ func TestTxtarFiles(t *testing.T) {
 	}
 }
 
-// readFixtureParts leaves plain entries untouched. Encoded entries allow payloads
-// with bytes that a text archive or Git checkout cannot represent verbatim.
-func readFixtureParts(content []byte) (map[string]string, error) {
-	parts := make(map[string]string)
-	for _, entry := range txtar.Parse(content).Files {
-		name, encoded := strings.CutSuffix(entry.Name, ".base64")
-		if name == "" {
-			return nil, fmt.Errorf("missing name for %q", entry.Name)
-		}
-		if _, exists := parts[name]; exists {
-			return nil, fmt.Errorf("duplicate entry %q", name)
-		}
-		data := entry.Data
-		if encoded {
-			decoded, err := base64.StdEncoding.DecodeString(string(data))
-			if err != nil {
-				return nil, fmt.Errorf("decode %q: %w", entry.Name, err)
-			}
-			data = decoded
-		}
-		parts[name] = string(data)
-	}
-	return parts, nil
-}
-
 func runTest(t *testing.T, fsys fs.FS, filename string) {
 	content, err := fs.ReadFile(fsys, filename)
 	if err != nil {
 		t.Fatalf("ReadFile error: %v", err)
 	}
-	parts, err := readFixtureParts(content)
+	archive, err := txtarfixture.Parse(content)
 	if err != nil {
 		t.Fatalf("invalid TXTAR fixture: %v", err)
 	}
+	parts := archive.StringMap()
 
 	// description.txt check
 	if _, ok := parts["description.txt"]; !ok {
@@ -177,6 +152,8 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 			testParseError(t, fullLine, parts, options)
 		case testName == "rcs access-list":
 			testAccessList(t, parts, options, optionArgs)
+		case testName == "state" || strings.HasPrefix(testName, "state ") || testName == "rcs state" || strings.HasPrefix(testName, "rcs state "):
+			testState(t, parts, options, optionArgs)
 		case testName == "rcs":
 			testRCS(t, parts, options, optionArgs)
 		case strings.HasPrefix(testName, "rcs "):
@@ -199,10 +176,6 @@ func runTest(t *testing.T, fsys fs.FS, filename string) {
 			testRCSClean(t, parts, options)
 		case strings.HasPrefix(testName, "log message"):
 			testLogMessage(t, parts, options, optionArgs, optionMessage, optionSubCommand, optionRevision, optionFiles)
-		case strings.HasPrefix(testName, "state"):
-			testState(t, parts, options, optionArgs)
-		case strings.HasPrefix(testName, "rcs state"):
-			testState(t, parts, options, optionArgs)
 		case testName == "rlog":
 			testRLog(t, parts, options, optionArgs)
 		case testName == "rcs log":

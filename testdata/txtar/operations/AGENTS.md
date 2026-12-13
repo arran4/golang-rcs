@@ -9,11 +9,19 @@ When configuring tests in `tests.txt` within `.txtar` files in this directory:
 
 ## Exact payload bytes
 
-Plain entries follow TXTAR's line-oriented format. Use an entry such as
-`expected.txt.base64` when the working file contains binary bytes, CRLF, or no
-final LF, or when an exact byte comparison is needed. The runner decodes the
-entry as `expected.txt`. Use the encoded name alone for each payload.
+Plain literal text entries are the default and must round-trip through TXTAR
+without trimming or CRLF normalization. Avoid trailing blank separator lines in
+plain text sections where exact trailing newlines matter.
 
-In `generator.sh`, encode the native command's output directly from its file
-with `base64 < expected.txt`. Shell command substitution around `cat` drops
-trailing newlines. Capture the expectation from GNU RCS before encoding it.
+Use a `.quote` outer suffix (Go double-quoted string literal) for text payloads
+that TXTAR cannot represent verbatim, such as missing final LF, meaningful CRLF,
+or lines shaped like `-- marker --`. Reserve `.base64` strictly for genuinely
+binary payloads (such as NUL bytes or non-UTF-8 sequences).
+
+The shared loader in `internal/testing/txtarfixture` unwraps outer `.quote` and
+`.base64` suffixes right-to-left and exposes decoded payloads under their
+logical filenames. Tests should request logical names, not encoded filenames.
+
+In `generator.sh`, write native command output directly from files (or encode to
+`.quote`/`.base64` directly from file stdin) rather than using shell command
+substitution (`$(cat ...)`), which strips trailing newlines.

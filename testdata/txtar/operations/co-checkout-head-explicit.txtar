@@ -48,9 +48,9 @@ text
 -- tests.txt --
 co
 
--- expected.txt.base64 --
-T05FClRXTwo=
-
+-- expected.txt --
+ONE
+TWO
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -93,6 +93,8 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt.base64 --
-$(base64 < system_co_output.txt)
+# -- expected.txt --
+EOF
+cat system_co_output.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 EOF

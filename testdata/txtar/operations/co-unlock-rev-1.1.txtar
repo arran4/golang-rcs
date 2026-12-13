@@ -35,9 +35,9 @@ TWO
 -- tests.txt --
 co
 
--- expected.txt.base64 --
-T05FClRXTwo=
-
+-- expected.txt --
+ONE
+TWO
 -- expected.txt,v --
 head	1.1;
 access;
@@ -107,8 +107,10 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt.base64 --
-$(base64 < file.txt)
+# -- expected.txt --
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 # -- expected.txt,v --
 $(cat file.txt,v)
 EOF

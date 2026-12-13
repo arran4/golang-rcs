@@ -49,9 +49,9 @@ text
 -- tests.txt --
 co
 
--- expected.txt.base64 --
-T05FClRXTwo=
-
+-- expected.txt --
+ONE
+TWO
 -- generator.sh --
 # 05-co-checkout-r1.1.sh
 #!/usr/bin/env bash
@@ -90,6 +90,8 @@ $(cat input.txt,v)
 # -- tests.txt --
 co
 
-# -- expected.txt.base64 --
-$(base64 < file.txt)
+# -- expected.txt --
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 EOF
