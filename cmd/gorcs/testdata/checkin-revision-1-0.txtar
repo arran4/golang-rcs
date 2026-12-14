@@ -1,0 +1,109 @@
+GNU RCS 5.10.1 initial 1.0 check-in and 1.1 follow-up.
+-- after-init.rcs.quote --
+"head\t1.0;\n"
+"access;\n"
+"symbols;\n"
+"locks\n"
+"\ttester:1.0; strict;\n"
+"comment\t@# @;\n"
+"\n"
+"\n"
+"1.0\n"
+"date\t2026.01.02.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t;\n"
+"\n"
+"\n"
+"desc\n"
+"@historical\n"
+"@\n"
+"\n"
+"\n"
+"1.0\n"
+"log\n"
+"@initial 1.0\n"
+"@\n"
+"text\n"
+"@first\r\n"
+"no final newline@\n"
+-- after-second.rcs.quote --
+"head\t1.1;\n"
+"access;\n"
+"symbols;\n"
+"locks; strict;\n"
+"comment\t@# @;\n"
+"\n"
+"\n"
+"1.1\n"
+"date\t2026.01.03.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t1.0;\n"
+"\n"
+"1.0\n"
+"date\t2026.01.02.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t;\n"
+"\n"
+"\n"
+"desc\n"
+"@historical\n"
+"@\n"
+"\n"
+"\n"
+"1.1\n"
+"log\n"
+"@follow-up 1.1\n"
+"@\n"
+"text\n"
+"@second\n"
+"with newline\n"
+"@\n"
+"\n"
+"\n"
+"1.0\n"
+"log\n"
+"@initial 1.0\n"
+"@\n"
+"text\n"
+"@d1 2\n"
+"a2 2\n"
+"first\r\n"
+"no final newline@\n"
+-- rev1.0.quote --
+"first\r\nno final newline"
+-- rev1.1 --
+second
+with newline
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+umask 022
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first\r\nno final newline' > input.txt
+rcs -q -i -t-'historical' input.txt
+ci -q -l -r1.0 -m'initial 1.0' -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+cp input.txt,v after-init.rcs
+co -q -p1.0 input.txt > out-1.0.txt
+
+printf 'second\nwith newline\n' > input.txt
+ci -q -u -m'follow-up 1.1' -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v after-second.rcs
+co -q -p1.0 input.txt > out-1.0-after.txt
+co -q -p1.1 input.txt > out-1.1.txt
+
+cmp out-1.0.txt out-1.0-after.txt
+
+printf '%s\n' 'GNU RCS 5.10.1 initial 1.0 check-in and 1.1 follow-up.'
+printf '%s\n' '-- after-init.rcs.base64 --'
+base64 after-init.rcs
+printf '%s\n' '-- after-second.rcs.base64 --'
+base64 after-second.rcs
+printf '%s\n' '-- rev1.0.base64 --'
+base64 out-1.0.txt
+printf '%s\n' '-- rev1.1.base64 --'
+base64 out-1.1.txt
