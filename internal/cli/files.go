@@ -81,19 +81,39 @@ func writeFileExclusive(path string, data []byte, mode os.FileMode, ops ...any) 
 func replaceArchive(path string, data []byte, ops ...any) error {
 	rt := resolveRuntime(ops...)
 	fsys := rt.fs()
-	target, err := fsys.EvalSymlinks(rt.path(path))
+	target, info, err := archiveSnapshot(rt.path(path), fsys)
 	if err != nil {
 		return err
+	}
+	return replaceArchiveFromSnapshot(target, info, data, fsys)
+}
+
+func archiveSnapshot(path string, ops ...any) (string, os.FileInfo, error) {
+	fsys := resolveFS(ops...)
+	target, err := fsys.EvalSymlinks(path)
+	if err != nil {
+		return "", nil, err
 	}
 	info, err := fsys.Stat(target)
 	if err != nil {
-		return err
+		return "", nil, err
 	}
 	if !info.Mode().IsRegular() {
-		return fmt.Errorf("%s is not a regular file", path)
+		return "", nil, fmt.Errorf("%s is not a regular file", path)
 	}
+	return target, info, nil
+}
 
-	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
+func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte, ops ...any) error {
+	fsys := resolveFS(ops...)
+	return stageArchiveReplacement(target, info.Mode().Perm(), data, func() error {
+		return checkUnchanged(target, info, fsys)
+	}, fsys)
+}
+
+func stageArchiveReplacement(target string, mode os.FileMode, data []byte, recheck func() error, ops ...any) error {
+	fsys := resolveFS(ops...)
+	temp, err := stageFile(target, mode, func(w io.Writer) error {
 		_, err := w.Write(data)
 		return err
 	}, fsys)
@@ -101,7 +121,26 @@ func replaceArchive(path string, data []byte, ops ...any) error {
 		return err
 	}
 	defer func() { _ = removeStagedFile(temp, fsys) }()
+	if recheck != nil {
+		if err := recheck(); err != nil {
+			return err
+		}
+	}
 	return replaceStagedFile(temp, target, fsys)
+}
+
+func checkUnchanged(path string, previous os.FileInfo, ops ...any) error {
+	fsys := resolveFS(ops...)
+	current, err := fsys.Lstat(path)
+	if err != nil {
+		return fmt.Errorf("recheck %s: %w", path, err)
+	}
+	_, isOS := fsys.(osFS)
+	if (isOS && !os.SameFile(current, previous)) || current.Mode() != previous.Mode() ||
+		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+		return fmt.Errorf("%s changed while preparing the update", path)
+	}
+	return nil
 }
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error, ops ...any) (string, error) {
