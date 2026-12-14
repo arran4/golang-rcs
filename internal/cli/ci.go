@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	rcs "github.com/arran4/golang-rcs"
 )
@@ -47,45 +46,55 @@ const (
 func Ci(revision string, disposition CiDisposition, user string, quiet bool,
 	message string, force bool, state string, ciDate, ciZone string,
 	files ...string) error {
+	return ciWithRuntime(nil, revision, disposition, user, quiet, message, force, state, ciDate, ciZone, files...)
+}
+
+func ciWithRuntime(rt *Runtime, revision string, disposition CiDisposition, user string, quiet bool,
+	message string, force bool, state string, ciDate, ciZone string,
+	files ...string) error {
 
 	if user == "" {
-		user = currentLoggedInUser()
+		user = currentLoggedInUserWithRuntime(rt)
 	}
 	if len(files) == 0 {
 		return fmt.Errorf("no files provided")
 	}
+	stdout := rt.stdout()
+	stderr := rt.stderr()
 	for _, file := range files {
-		result, err := ciFile(revision, disposition, user, quiet, message, force, state, ciDate, ciZone, file)
+		result, err := ciFile(rt, revision, disposition, user, quiet, message, force, state, ciDate, ciZone, file)
 		if err != nil {
 			return err
 		}
 		if result.AppendedNewline {
-			fmt.Fprintf(os.Stderr, "gorcs: %s: warning: file did not end with a newline; one was appended\n",
+			_, _ = fmt.Fprintf(stderr, "gorcs: %s: warning: file did not end with a newline; one was appended\n",
 				filepath.Base(result.File))
 		}
 		if !quiet {
 			if result.Created {
-				fmt.Printf("%s  <--  %s\ninitial revision: %s\n",
+				_, _ = fmt.Fprintf(stdout, "%s  <--  %s\ninitial revision: %s\n",
 					filepath.Base(result.RCSFile),
 					filepath.Base(result.File),
 					result.Revision,
 				)
 			} else {
-				fmt.Printf("%s  <--  %s\nnew revision: %s\n",
+				_, _ = fmt.Fprintf(stdout, "%s  <--  %s\nnew revision: %s\n",
 					filepath.Base(result.RCSFile),
 					filepath.Base(result.File),
 					result.Revision,
 				)
 			}
-			fmt.Printf("done\n")
+			_, _ = fmt.Fprintf(stdout, "done\n")
 		}
 	}
 	return nil
 }
 
-func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
+func ciFile(rt *Runtime, revision string, disposition CiDisposition, user string, quiet bool,
 	message string, force bool, state string, ciDate, ciZone string,
 	workingFile string) (CIVerdict, error) {
+
+	fsys := rt.fs()
 
 	// Determine RCS archive path.
 	rcsFile := workingFile
@@ -95,9 +104,11 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 	} else {
 		rcsFile += ",v"
 	}
+	workPath := rt.path(workingFile)
+	rcsPath := rt.path(rcsFile)
 
 	// Read working file content.
-	content, err := os.ReadFile(workingFile)
+	content, err := fsys.ReadFile(workPath)
 	if err != nil {
 		return CIVerdict{}, fmt.Errorf("read %s: %w", workingFile, err)
 	}
@@ -107,7 +118,7 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 	// permissions (execute/group/other bits) and toggle only the write bits,
 	// instead of forcing 0644/0444.
 	workingPerm := os.FileMode(0644)
-	if wfInfo, statErr := os.Stat(workingFile); statErr == nil {
+	if wfInfo, statErr := fsys.Stat(workPath); statErr == nil {
 		workingPerm = wfInfo.Mode().Perm()
 	}
 
@@ -116,10 +127,10 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 	initial := false
 	archivePerm := os.FileMode(0)
 	haveArchivePerm := false
-	if info, err := os.Stat(rcsFile); err == nil {
+	if info, err := fsys.Stat(rcsPath); err == nil {
 		archivePerm = info.Mode().Perm()
 		haveArchivePerm = true
-		f, err := os.Open(rcsFile)
+		f, err := fsys.Open(rcsPath)
 		if err != nil {
 			return CIVerdict{}, fmt.Errorf("open %s: %w", rcsFile, err)
 		}
@@ -145,7 +156,7 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 		if err != nil {
 			return CIVerdict{}, fmt.Errorf("invalid zone %q: %w", ciZone, err)
 		}
-		t, err := rcs.ParseDate(ciDate, time.Now(), zone)
+		t, err := rcs.ParseDate(ciDate, rt.now(), zone)
 		if err != nil {
 			return CIVerdict{}, fmt.Errorf("invalid date %q: %w", ciDate, err)
 		}
@@ -181,11 +192,11 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 		basePerm = archivePerm
 	}
 	archiveRO := basePerm &^ 0222
-	_ = os.Chmod(rcsFile, archiveRO|0200)
-	if err := os.WriteFile(rcsFile, []byte(parsed.String()), archiveRO|0200); err != nil {
+	_ = fsys.Chmod(rcsPath, archiveRO|0200)
+	if err := writeFSFile(fsys, rcsPath, []byte(parsed.String()), archiveRO|0200); err != nil {
 		return CIVerdict{}, fmt.Errorf("write %s: %w", rcsFile, err)
 	}
-	if err := os.Chmod(rcsFile, archiveRO); err != nil {
+	if err := fsys.Chmod(rcsPath, archiveRO); err != nil {
 		return CIVerdict{}, fmt.Errorf("chmod %s: %w", rcsFile, err)
 	}
 
@@ -194,17 +205,17 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 	switch disposition {
 	case CiLock:
 		// Keep writable.
-		if err := os.Chmod(workingFile, workingPerm|0200); err != nil {
+		if err := fsys.Chmod(workPath, workingPerm|0200); err != nil {
 			return CIVerdict{}, fmt.Errorf("chmod %s: %w", workingFile, err)
 		}
 	case CiUnlock:
 		// Keep read-only.
-		if err := os.Chmod(workingFile, workingPerm&^0222); err != nil {
+		if err := fsys.Chmod(workPath, workingPerm&^0222); err != nil {
 			return CIVerdict{}, fmt.Errorf("chmod %s: %w", workingFile, err)
 		}
 	default:
 		// Remove working file.
-		if err := os.Remove(workingFile); err != nil {
+		if err := fsys.Remove(workPath); err != nil {
 			return CIVerdict{}, fmt.Errorf("remove %s: %w", workingFile, err)
 		}
 	}
@@ -219,4 +230,17 @@ func ciFile(revision string, disposition CiDisposition, user string, quiet bool,
 		Created:         verdict.Created,
 		AppendedNewline: verdict.AppendedNewline,
 	}, nil
+}
+
+func writeFSFile(fsys FileSystem, path string, data []byte, perm os.FileMode) error {
+	f, err := fsys.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
+	if err != nil {
+		return err
+	}
+	_, writeErr := f.Write(data)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	return closeErr
 }

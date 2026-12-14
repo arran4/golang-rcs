@@ -7,7 +7,7 @@ import (
 )
 
 func TestCheckinExactReparsedRevisions(t *testing.T) {
-	revisions := []string{"", "a", "a\r\n", "literal $Id$ @\n", strings.Repeat("x", 100000)+"\n", "\x00\xff\r\nlast", "\n", ""}
+	revisions := []string{"", "a", "a\r\n", "literal $Id$ @\n", strings.Repeat("x", 100000) + "\n", "\x00\xff\r\nlast", "\n", ""}
 	f := NewFile()
 	for i, content := range revisions {
 		if _, err := f.Checkin("alice", "revision", content, WithSetLock); err != nil {

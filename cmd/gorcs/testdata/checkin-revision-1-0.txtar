@@ -1,21 +1,79 @@
 GNU RCS 5.10.1 initial 1.0 check-in and 1.1 follow-up.
--- after-init.rcs.base64 --
-aGVhZAkxLjA7CmFjY2VzczsKc3ltYm9sczsKbG9ja3MKCXRlc3RlcjoxLjA7IHN0cmljdDsKY29t
-bWVudAlAIyBAOwoKCjEuMApkYXRlCTIwMjYuMDEuMDIuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
-CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQGhpc3RvcmljYWwKQAoKCjEuMAps
-b2cKQGluaXRpYWwgMS4wCkAKdGV4dApAZmlyc3QNCm5vIGZpbmFsIG5ld2xpbmVACg==
--- after-second.rcs.base64 --
-aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwoK
-CjEuMQpkYXRlCTIwMjYuMDEuMDMuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7CXN0YXRlIEV4cDsK
-YnJhbmNoZXM7Cm5leHQJMS4wOwoKMS4wCmRhdGUJMjAyNi4wMS4wMi4wMy4wNC4wNTsJYXV0aG9y
-IHRlc3RlcjsJc3RhdGUgRXhwOwpicmFuY2hlczsKbmV4dAk7CgoKZGVzYwpAaGlzdG9yaWNhbApA
-CgoKMS4xCmxvZwpAZm9sbG93LXVwIDEuMQpACnRleHQKQHNlY29uZAp3aXRoIG5ld2xpbmUKQAoK
-CjEuMApsb2cKQGluaXRpYWwgMS4wCkAKdGV4dApAZDEgMgphMiAyCmZpcnN0DQpubyBmaW5hbCBu
-ZXdsaW5lQAo=
--- rev1.0.base64 --
-Zmlyc3QNCm5vIGZpbmFsIG5ld2xpbmU=
--- rev1.1.base64 --
-c2Vjb25kCndpdGggbmV3bGluZQo=
+-- after-init.rcs.quote --
+"head\t1.0;\n"
+"access;\n"
+"symbols;\n"
+"locks\n"
+"\ttester:1.0; strict;\n"
+"comment\t@# @;\n"
+"\n"
+"\n"
+"1.0\n"
+"date\t2026.01.02.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t;\n"
+"\n"
+"\n"
+"desc\n"
+"@historical\n"
+"@\n"
+"\n"
+"\n"
+"1.0\n"
+"log\n"
+"@initial 1.0\n"
+"@\n"
+"text\n"
+"@first\r\n"
+"no final newline@\n"
+-- after-second.rcs.quote --
+"head\t1.1;\n"
+"access;\n"
+"symbols;\n"
+"locks; strict;\n"
+"comment\t@# @;\n"
+"\n"
+"\n"
+"1.1\n"
+"date\t2026.01.03.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t1.0;\n"
+"\n"
+"1.0\n"
+"date\t2026.01.02.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t;\n"
+"\n"
+"\n"
+"desc\n"
+"@historical\n"
+"@\n"
+"\n"
+"\n"
+"1.1\n"
+"log\n"
+"@follow-up 1.1\n"
+"@\n"
+"text\n"
+"@second\n"
+"with newline\n"
+"@\n"
+"\n"
+"\n"
+"1.0\n"
+"log\n"
+"@initial 1.0\n"
+"@\n"
+"text\n"
+"@d1 2\n"
+"a2 2\n"
+"first\r\n"
+"no final newline@\n"
+-- rev1.0.quote --
+"first\r\nno final newline"
+-- rev1.1 --
+second
+with newline
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail

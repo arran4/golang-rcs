@@ -37,7 +37,7 @@ func oracleCommand(t *testing.T, dir, name string, args ...string) string {
 func TestGNUOracleGoCheckin(t *testing.T) {
 	requireGNUOracle(t)
 	dir := t.TempDir()
-	revisions := []string{"", "one", "one\r\n", "literal $Id$ @\n", "first\n"+strings.Repeat("middle\n", 50)+"last", "changed\n"+strings.Repeat("middle\n", 50)+"end\n", ""}
+	revisions := []string{"", "one", "one\r\n", "literal $Id$ @\n", "first\n" + strings.Repeat("middle\n", 50) + "last", "changed\n" + strings.Repeat("middle\n", 50) + "end\n", ""}
 	f := NewFile()
 	for _, s := range revisions {
 		if _, err := f.Checkin("alice", "revision", s, WithSetLock); err != nil {
