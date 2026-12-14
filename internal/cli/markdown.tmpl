@@ -12,10 +12,11 @@
 {{range .Symbols}}: `{{.Name}}`: `{{.Revision}}`
 {{end}}{{end}}{{if .Locks}}Locks
 {{range .Locks}}: `{{.User}}`: `{{.Revision}}`
-{{end}}{{end}}{{if .Strict}}Strict
-: true
-{{end}}{{if .Comment}}Comment
-{{quote .Comment}}{{end}}{{if .Expand}}Expand
+{{end}}{{end}}Strict
+: {{.Strict}}
+{{if .Comment}}Comment
+{{quote .Comment}}{{end}}{{if .Integrity}}Integrity
+{{quote .Integrity}}{{end}}{{if .Expand}}Expand
 : {{.Expand}}
 {{end}}
 ## Description
@@ -25,13 +26,16 @@
 
 | Revision | Date | Author | State | Branches | Next | CommitID |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-{{range $i, $rp := .Revisions}}| [`{{$rp.Head.Revision}}`](#{{$rp.Head.Revision}}) | {{$rp.Head.Date}} | {{$rp.Head.Author}} | {{$rp.Head.State}} | {{if $rp.Head.Branches}}{{range $j, $b := $rp.Head.Branches}}{{if $j}} {{end}}`{{$b}}`{{end}}{{end}} | {{if $rp.Head.NextRevision}}`{{$rp.Head.NextRevision}}`{{end}} | {{if $rp.Head.CommitID}}`{{$rp.Head.CommitID}}`{{end}} |
+{{range $i, $rp := .Revisions}}| [`{{$rp.Head.Revision}}`](#{{$rp.Head.Revision}}) | {{$rp.Head.Date}} | {{tableCell $rp.Head.Author}} | {{tableCell $rp.Head.State}} | {{if $rp.Head.Branches}}{{range $j, $b := $rp.Head.Branches}}{{if $j}} {{end}}`{{$b}}`{{end}}{{end}} | {{if $rp.Head.NextRevision}}`{{$rp.Head.NextRevision}}`{{end}} | {{if $rp.Head.CommitID}}`{{tableCell $rp.Head.CommitID}}`{{end}} |
 {{end}}
 
 {{range $i, $rp := .Revisions}}
 ### `{{$rp.Head.Revision}}`
 
-#### Log
+{{with phrases $rp.Head}}#### Phrases
+
+{{quote .}}
+{{end}}#### Log
 
 {{quote $rp.Content.Log}}
 #### Text
