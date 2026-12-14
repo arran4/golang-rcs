@@ -219,6 +219,18 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewComment() })
+		c.Commands["comment"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewDescription() })
+		c.Commands["description"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewDiff() })
 		c.Commands["diff"] = subCmd
 
@@ -267,6 +279,12 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewMerge() })
+		c.Commands["merge"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewNormalizeRevisions() })
 		c.Commands["normalize-revisions"] = subCmd
 
@@ -275,6 +293,12 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewState() })
 		c.Commands["state"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewSymbols() })
+		c.Commands["symbols"] = subCmd
 
 	}
 

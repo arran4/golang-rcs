@@ -356,6 +356,22 @@ func (opts checkoutOptions) checkoutArgs(rt *Runtime, archive, archiveMode strin
 	return ops, nil
 }
 
+func checkoutComparisonRevision(rt *Runtime, file *rcs.File, archive, revision, mode, zone string) (*rcs.COVerdict, error) {
+	if revision == "" {
+		revision = file.Branch
+	}
+	checkout := checkoutOptions{native: true, revision: revision, mode: mode, zone: zone}
+	operations, err := checkout.checkoutArgs(rt, archive, file.Expand)
+	if err != nil {
+		return nil, err
+	}
+	result, err := file.Checkout("", operations...)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", archive, err)
+	}
+	return result, nil
+}
+
 func stageContents(fsys FileSystem, path string, mode os.FileMode, content string) (string, error) {
 	return stageFile(path, mode, func(w io.Writer) error {
 		_, err := io.WriteString(w, content)

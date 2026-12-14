@@ -143,7 +143,7 @@ type diffSide struct {
 func diffArchive(rt *Runtime, stdout, progress io.Writer, opts diffOptions, format diffFormat, zone *time.Location, working, archive string) (bool, error) {
 	fsys := rt.fs()
 	archivePath := rt.path(archive)
-	archiveInfo, err := regularDiffFile(fsys, archivePath, archive)
+	archiveInfo, err := regularFileInfo(archivePath, fsys)
 	if err != nil {
 		return false, err
 	}
@@ -170,7 +170,7 @@ func diffArchive(rt *Runtime, stdout, progress io.Writer, opts diffOptions, form
 			return false, nil
 		}
 	} else {
-		right, err = diffWorkingFile(fsys, rt.path(working), working)
+		right, err = diffWorkingFile(fsys, rt.path(working))
 	}
 	if err != nil {
 		return false, err
@@ -188,19 +188,8 @@ func diffArchive(rt *Runtime, stdout, progress io.Writer, opts diffOptions, form
 	return true, err
 }
 
-func regularDiffFile(fsys FileSystem, path, display string) (os.FileInfo, error) {
-	info, err := fsys.Stat(path)
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, fmt.Errorf("%s is not a regular file", display)
-	}
-	return info, nil
-}
-
-func diffWorkingFile(fsys FileSystem, path, display string) (diffSide, error) {
-	info, err := regularDiffFile(fsys, path, display)
+func diffWorkingFile(fsys FileSystem, path string) (diffSide, error) {
+	info, err := regularFileInfo(path, fsys)
 	if err != nil {
 		return diffSide{}, err
 	}
@@ -229,17 +218,9 @@ func diffKeywordMode(fsys FileSystem, opts diffOptions, parsed *rcs.File, archiv
 }
 
 func diffRevision(rt *Runtime, file *rcs.File, archive, revision string, opts diffOptions) (diffSide, error) {
-	if revision == "" {
-		revision = file.Branch
-	}
-	checkout := checkoutOptions{native: true, revision: revision, mode: opts.mode, zone: opts.zone}
-	operations, err := checkout.checkoutArgs(rt, archive, file.Expand)
+	result, err := checkoutComparisonRevision(rt, file, archive, revision, opts.mode, opts.zone)
 	if err != nil {
 		return diffSide{}, err
-	}
-	result, err := file.Checkout("", operations...)
-	if err != nil {
-		return diffSide{}, fmt.Errorf("%s: %w", archive, err)
 	}
 	for _, head := range file.RevisionHeads {
 		if head.Revision.String() == result.Revision {

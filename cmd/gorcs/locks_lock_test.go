@@ -25,6 +25,7 @@ func TestLocksLock_Execute(t *testing.T) {
 	args := []string{}
 	args = append(args, "--revision")
 	args = append(args, "test")
+	args = append(args, "--keep-existing")
 
 	err := cmd.Execute(args)
 	if err != nil {
@@ -37,6 +38,9 @@ func TestLocksLock_Execute(t *testing.T) {
 
 	if cmd.revision != "test" {
 		t.Errorf("Expected revision to be 'test', got '%v'", cmd.revision)
+	}
+	if cmd.keepExisting != true {
+		t.Errorf("Expected keepExisting to be true, got '%v'", cmd.keepExisting)
 	}
 }
 
