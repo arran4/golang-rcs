@@ -3,7 +3,6 @@ package diff
 import (
 	"bytes"
 	_ "embed"
-	"encoding/base64"
 	"errors"
 	"io"
 	"strings"
@@ -11,7 +10,7 @@ import (
 	"testing/iotest"
 
 	rcstesting "github.com/arran4/golang-rcs/internal/testing"
-	"golang.org/x/tools/txtar"
+	"github.com/arran4/golang-rcs/internal/testing/txtarfixture"
 )
 
 //go:embed testdata/native/eddiff-streams.txtar
@@ -19,18 +18,11 @@ var nativeStreamFixture []byte
 
 func TestParseNativeEdDiffPayload(t *testing.T) {
 	t.Parallel()
-	files := make(map[string][]byte)
-	for _, file := range txtar.Parse(nativeStreamFixture).Files {
-		if !strings.HasSuffix(file.Name, ".base64") {
-			continue
-		}
-		decoded, err := base64.StdEncoding.DecodeString(string(file.Data))
-		if err != nil {
-			t.Fatal(err)
-		}
-		files[file.Name] = decoded
+	ar, err := txtarfixture.Parse(nativeStreamFixture)
+	if err != nil {
+		t.Fatal(err)
 	}
-	script := files["edit.base64"]
+	script := ar.MustBytes(t, "edit")
 	parsed, err := ParseEdDiff(bytes.NewReader(script))
 	if err != nil {
 		t.Fatal(err)
@@ -38,12 +30,12 @@ func TestParseNativeEdDiffPayload(t *testing.T) {
 	if got := parsed.String(); got != string(script) {
 		t.Errorf("serialized script = %q, want %q", got, script)
 	}
-	source := rcstesting.NewStringLineReader(string(files["before.base64"]))
+	source := rcstesting.NewStringLineReader(ar.MustString(t, "before"))
 	result := &rcstesting.StringLineWriter{}
 	if err := parsed.Apply(source, result); err != nil {
 		t.Fatal(err)
 	}
-	if want := string(files["after.base64"]); result.String() != want {
+	if want := ar.MustString(t, "after"); result.String() != want {
 		t.Errorf("applied script = %q, want %q", result.String(), want)
 	}
 }
