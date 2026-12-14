@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -158,4 +159,32 @@ func removeStagedFile(path string, ops ...any) error {
 		return fsys.Remove(path)
 	}
 	return err
+}
+
+func editArchiveFile(path string, edit func([]byte) ([]byte, error), ops ...any) error {
+	rt := resolveRuntime(ops...)
+	fsys := rt.fs()
+	target := rt.path(path)
+	info, err := fsys.Stat(target)
+	if err != nil {
+		return fmt.Errorf("stat %s: %w", path, err)
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular archive", path)
+	}
+	original, err := fsys.ReadFile(target)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", path, err)
+	}
+	updated, err := edit(original)
+	if err != nil {
+		return fmt.Errorf("edit archive %s: %w", path, err)
+	}
+	if bytes.Equal(original, updated) {
+		return nil
+	}
+	if err := replaceArchive(path, updated, ops...); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	return nil
 }

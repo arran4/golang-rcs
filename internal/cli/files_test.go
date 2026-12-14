@@ -140,6 +140,47 @@ func TestMemFSWriteOutputDoesNotOverwriteWithoutForce(t *testing.T) {
 	}
 }
 
+func TestMemFSEditArchiveFile(t *testing.T) {
+	t.Run("skips write when unchanged", func(t *testing.T) {
+		mem := NewMemFS(fstest.MapFS{
+			"work/file,v": &fstest.MapFile{Data: []byte("same"), Mode: 0o444},
+		})
+		mem.FailRename = errors.New("should not rename")
+		rt := &Runtime{FS: mem, Dir: "work"}
+		if err := editArchiveFile("file,v", func(b []byte) ([]byte, error) { return b, nil }, rt); err != nil {
+			t.Fatalf("editArchiveFile unchanged error = %v", err)
+		}
+	})
+
+	t.Run("preserves archive on rename failure", func(t *testing.T) {
+		renameErr := errors.New("injected rename failure")
+		mem := NewMemFS(fstest.MapFS{
+			"work/file,v": &fstest.MapFile{Data: []byte("before"), Mode: 0o444},
+		})
+		mem.FailRename = renameErr
+		rt := &Runtime{FS: mem, Dir: "work"}
+		err := editArchiveFile("file,v", func([]byte) ([]byte, error) { return []byte("after"), nil }, rt)
+		if !errors.Is(err, renameErr) {
+			t.Fatalf("editArchiveFile error = %v, want %v", err, renameErr)
+		}
+		got, _ := mem.ReadFile("work/file,v")
+		if string(got) != "before" {
+			t.Fatalf("archive modified after failed rename: %q", got)
+		}
+	})
+
+	t.Run("rejects directory target", func(t *testing.T) {
+		mem := NewMemFS(fstest.MapFS{
+			"work/dir/nested": &fstest.MapFile{Data: []byte("x"), Mode: 0o600},
+		})
+		rt := &Runtime{FS: mem, Dir: "work"}
+		err := editArchiveFile("dir", func(b []byte) ([]byte, error) { return b, nil }, rt)
+		if err == nil || !strings.Contains(err.Error(), "not a regular archive") {
+			t.Fatalf("editArchiveFile dir error = %v, want non-regular archive error", err)
+		}
+	})
+}
+
 func assertFileContent(t *testing.T, path, want string) {
 	t.Helper()
 	data, err := os.ReadFile(path)

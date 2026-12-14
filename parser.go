@@ -32,10 +32,21 @@ type HeaderLocksParseResult struct {
 	FormatOptions HeaderLocksFormattingOptions
 }
 
+type archiveSpans struct {
+	access      *accessListSpan
+	comment     *commentLeaderSpan
+	description *descriptionSpan
+	symbols     *symbolsSpan
+}
+
 func ParseFile(r io.Reader) (*File, error) {
+	return parseFile(r, archiveSpans{})
+}
+
+func parseFile(r io.Reader, spans archiveSpans) (*File, error) {
 	f := new(File)
 	s := NewScanner(r)
-	if err := ParseHeader(s, f); err != nil {
+	if err := parseHeader(s, f, spans); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	}
 	descConsumed := false
@@ -56,7 +67,7 @@ func ParseFile(r io.Reader) (*File, error) {
 			}
 		}
 	}
-	if desc, err := ParseDescription(s, descConsumed); err != nil {
+	if desc, err := parseDescription(s, descConsumed, spans.description); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", s.pos, err)
 	} else {
 		f.Description = desc
@@ -80,23 +91,20 @@ func ParseFile(r io.Reader) (*File, error) {
 }
 
 func ParseDescription(s *Scanner, havePropertyName bool) (string, error) {
-	var d string
-	var err error
-	if havePropertyName {
-		d, err = ParseAtQuotedString(s)
-		if err != nil {
-			return "", fmt.Errorf("quote string: %w", err)
-		}
-		if err = ScanNewLine(s, true); err != nil {
-			return "", fmt.Errorf("end new line: %w", err)
-		}
-	} else {
-		d, err = ParseMultiLineText(s, false, "desc", true)
-		if err != nil {
+	return parseDescription(s, havePropertyName, nil)
+}
+
+func parseDescription(s *Scanner, havePropertyName bool, span *descriptionSpan) (string, error) {
+	if !havePropertyName {
+		if err := ScanStrings(s, "desc\n", "desc\r\n"); err != nil {
 			return "", fmt.Errorf("description tag: %s", err)
 		}
 	}
-	return d, nil
+	d, err := parseQuotedText(s, true, span)
+	if err != nil && !havePropertyName {
+		return "", fmt.Errorf("description tag: %s", err)
+	}
+	return d, err
 }
 
 func ParseRevisionContentLog(s *Scanner) (string, error) {
@@ -123,9 +131,17 @@ func ParseMultiLineText(s *Scanner, havePropertyName bool, propertyName string, 
 	if err := ScanStrings(s, p+"\n", p+"\r\n"); err != nil {
 		return "", err
 	}
+	return parseQuotedText(s, scanEndNewline, nil)
+}
+
+func parseQuotedText(s *Scanner, scanEndNewline bool, span *descriptionSpan) (string, error) {
+	start := s.byteOffset
 	d, err := ParseAtQuotedString(s)
 	if err != nil {
 		return "", fmt.Errorf("quote string: %w", err)
+	}
+	if span != nil {
+		*span = descriptionSpan{start: start, end: s.byteOffset}
 	}
 	if scanEndNewline {
 		if err = ScanNewLine(s, true); err != nil {
@@ -136,6 +152,11 @@ func ParseMultiLineText(s *Scanner, havePropertyName bool, propertyName string, 
 }
 
 func ParseHeader(s *Scanner, f *File) error {
+	return parseHeader(s, f, archiveSpans{})
+}
+
+func parseHeader(s *Scanner, f *File, spans archiveSpans) error {
+	access, comment, symbols := spans.access, spans.comment, spans.symbols
 	if head, headWS, err := ParseOptionalTokenWithSpacing(s, ScanTokenNum, WithPropertyName("head"), WithLine(true)); err != nil {
 		return err
 	} else {
@@ -143,6 +164,12 @@ func ParseHeader(s *Scanner, f *File) error {
 		if isSpacesOnly(headWS) {
 			f.HeadSeparatorSpaces = len(headWS)
 		}
+	}
+	if access != nil {
+		access.insert = s.byteOffset
+	}
+	if symbols != nil {
+		symbols.insert = s.byteOffset
 	}
 	var nextToken string
 	for {
@@ -172,18 +199,33 @@ func ParseHeader(s *Scanner, f *File) error {
 					f.BranchSeparatorSpaces = len(ws)
 				}
 			}
+			if access != nil {
+				access.insert = s.byteOffset
+			}
+			if symbols != nil {
+				symbols.insert = s.byteOffset
+			}
 		case "access":
+			if access != nil {
+				access.start = s.byteOffset - len("access")
+			}
 			f.Access = true
 			if users, ws, err := ParseHeaderAccessWithSpacing(s, true); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				f.AccessUsers = users
+				if access != nil {
+					access.end = s.byteOffset
+				}
+				if symbols != nil {
+					symbols.insert = s.byteOffset
+				}
 				if len(users) == 0 && isSpacesOnly(ws) {
 					f.AccessSeparatorSpaces = len(ws)
 				}
 			}
 		case "symbols":
-			if sym, symFmt, err := ParseHeaderSymbolsWithSpacing(s, true); err != nil {
+			if sym, symFmt, err := parseHeaderSymbolsWithSpacing(s, true, symbols); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
 				f.Symbols = sym
@@ -227,15 +269,24 @@ func ParseHeader(s *Scanner, f *File) error {
 				f.Integrity = integrity
 			}
 		case "comment":
-			if comment, ws, err := ParseHeaderCommentWithSpacing(s, true); err != nil {
+			start := s.byteOffset
+			if leader, ws, err := ParseHeaderCommentWithSpacing(s, true); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
-				f.Comment = comment
+				f.Comment = leader
 				if isSpacesOnly(ws) {
 					f.CommentSeparatorSpaces = len(ws)
 				}
+				if comment != nil {
+					comment.start = start - len(nt)
+					comment.valueStart = start + len(ws)
+					comment.end = s.byteOffset
+				}
 			}
 		case "expand":
+			if comment != nil {
+				comment.expand = s.byteOffset - len(nt)
+			}
 			if expand, ws, err := ParseOptionalTokenWithSpacing(s, ScanTokenWord, WithPropertyName("expand"), WithConsumed(true), WithLine(true)); err != nil {
 				return fmt.Errorf("token %#v: %w", nt, err)
 			} else {
@@ -245,6 +296,9 @@ func ParseHeader(s *Scanner, f *File) error {
 				}
 			}
 		case "\n\n", "\r\n\r\n":
+			if comment != nil {
+				comment.headerEnd = s.byteOffset - len(nt)
+			}
 			return nil
 		default:
 			return fmt.Errorf("%w: %s", ErrUnknownToken, nt)
@@ -615,10 +669,18 @@ func ParseHeaderSymbols(s *Scanner, havePropertyName bool) ([]*Symbol, string, e
 }
 
 func ParseHeaderSymbolsWithSpacing(s *Scanner, havePropertyName bool) ([]*Symbol, SymbolFormattingOptions, error) {
+	return parseHeaderSymbolsWithSpacing(s, havePropertyName, nil)
+}
+
+func parseHeaderSymbolsWithSpacing(s *Scanner, havePropertyName bool, span *symbolsSpan) ([]*Symbol, SymbolFormattingOptions, error) {
 	if !havePropertyName {
 		if err := ScanStrings(s, "symbols"); err != nil {
 			return nil, SymbolFormattingOptions{}, err
 		}
+	}
+	if span != nil {
+		span.start = s.byteOffset
+		span.leading = span.leading[:0]
 	}
 	m := make([]*Symbol, 0)
 	fmtOpts := SymbolFormattingOptions{}
@@ -631,6 +693,10 @@ func ParseHeaderSymbolsWithSpacing(s *Scanner, havePropertyName bool) ([]*Symbol
 			fmtOpts.Inline = false
 		}
 		if err := ScanStrings(s, ";"); err == nil {
+			if span != nil {
+				span.end = s.byteOffset - 1
+				span.trailing = ws
+			}
 			fmtOpts.SeparatorWhitespace = ws
 			if strings.Contains(ws, "\n") || strings.Contains(ws, "\r") {
 				fmtOpts.TerminatorPrefix = ws
@@ -658,6 +724,9 @@ func ParseHeaderSymbolsWithSpacing(s *Scanner, havePropertyName bool) ([]*Symbol
 		num, err := ScanTokenNum(s)
 		if err != nil {
 			return nil, SymbolFormattingOptions{}, fmt.Errorf("expected num for sym %q: %w", sym, err)
+		}
+		if span != nil {
+			span.leading = append(span.leading, ws)
 		}
 		m = append(m, &Symbol{Name: sym, Revision: num})
 	}
