@@ -53,7 +53,7 @@ func OpenFile(filename string, useMmap bool, ops ...any) (io.ReadCloser, error) 
 		return io.NopCloser(rt.stdin()), nil
 	}
 	full := rt.path(filename)
-	if useMmap && rt.FS == nil {
+	if useMmap && (rt == nil || rt.FS == nil) {
 		r, err := mmap.Open(full)
 		if err != nil {
 			return nil, err
