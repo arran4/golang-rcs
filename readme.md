@@ -410,23 +410,49 @@ Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
 `rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
 `rcs.WithKeyword("Author")` adds to that selection.
 
-### `gorcs co`
+### `gorcs co` (alias `checkout`)
 
-> **Note:** File modifications are beta.
-
-Checks out a revision from an RCS file and optionally updates lock state.
+Check out a revision and optionally update its lock. For a working path
+such as `dir/file`, lookup tries `dir/RCS/file,v`, `dir/file,v`, and
+`dir/RCS/file` in order. A `,v` path or a path within an `RCS` directory
+names the archive directly. An archive argument alone checks out the
+working basename in the current directory. Supply both arguments to
+choose the working path. With strict locking, a checkout without `-l` creates
+a read-only file, even when the caller already holds the lock. An existing
+lock can be released by its owner with `-u`.
 
 ```bash
-gorcs co [-q] [-r <REV>] [-l[REV]] [-u[REV]] [-d <DATE>] [-z <ZONE>] [-w <USER>] [file ...]
+gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-r <REV>`: Check out a specific revision.
-- `-l[REV]`: Check out and lock the given revision (or head when omitted).
-- `-u[REV]`: Check out and unlock the given revision (or head when omitted).
-- `-d <DATE>`: Check out the latest revision on the default branch (or trunk) that is on or before the specified date.
-- `-z <ZONE>`: Specify the timezone for the date parsing (e.g., "LT", "UTC", "-0700", "America/New_York"). Defaults to UTC. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for valid zone names.
-- `-w <USER>`: User to apply lock changes for (defaults to current logged in user).
-- `-q`: Quiet mode.
+- `-f[REV]`, `--force`: Replace a writable working file, optionally selecting a revision (e.g. `-f1.1`).
+- `-r REV`: Select a revision or symbolic name.
+- `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
+- `-p[REV]`: Print the revision to stdout without replacing the working file.
+- `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
+- `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
+- `-d DATE`: Select the most recent matching revision at or before the date (supports calendar dates `YYYY-MM-DD` / `YYYY/MM/DD`).
+- `-z ZONE`: Set the time zone for date parsing and keyword output.
+- `-w USER`: Apply lock operations as the given user.
+- `-q`: Suppress status output.
+
+### `gorcs clean`
+
+Remove working files that match the selected revision byte for byte after
+keyword substitution. With no filenames, inspect the current directory.
+
+```shell
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q[REV]] [file ...]
+```
+
+Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
+held by the current user. Modified files and files locked by another user are
+preserved. `gorcs locks clean` only unlocks and preserves the working file.
+Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
+Use `-q` to suppress output and `-qREV` to also select a revision. Existing
+short flag groups such as `-qn` keep their meaning. Use
+`--quiet-revision=REV` for a symbolic name that resembles a short flag group.
+Conflicting explicit revision selectors fail before clean changes any files.
 
 ### `gorcs locks`
 

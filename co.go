@@ -32,6 +32,9 @@ type WithRevision string
 
 type WithDate time.Time
 
+// WithState limits checkout to revisions with the supplied state.
+type WithState string
+
 type WithTimeZoneOffset int // Seconds East of UTC
 
 type WithLocation struct {
@@ -41,8 +44,9 @@ type WithLocation struct {
 // Checkout resolves revision content and applies lock changes to the file.
 //
 // Options:
-//   - WithRevision("1.2") picks a revision number or symbolic name (defaults to file head)
+//   - WithRevision("1.2") picks a revision, branch, or symbolic name (defaults to file head)
 //   - WithDate(time.Time) picks the latest revision on the selected branch/trunk <= date
+//   - WithState("Rel") limits the selection to revisions with that state
 //   - WithTimeZoneOffset(int) sets the timezone offset (in seconds) for parsing revision dates
 //   - WithLocation(*time.Location) sets the location for parsing revision dates
 //   - WithSetLock / WithClearLock controls lock mutation
@@ -57,6 +61,7 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	revision := file.Head
 	lockMode := WithNoLockChange
 	var targetDate time.Time
+	var targetState string
 	var targetLocation *time.Location
 	keywords := checkoutKeywords{names: standardKeywords}
 
@@ -66,6 +71,8 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 			revision = string(v)
 		case WithDate:
 			targetDate = time.Time(v)
+		case WithState:
+			targetState = string(v)
 		case WithLock:
 			lockMode = v
 		case WithTimeZoneOffset:
@@ -89,19 +96,26 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	}
 
 	tag := ""
-	for _, symbol := range file.Symbols {
-		if symbol != nil && symbol.Name == revision {
-			tag = revision
-			revision = symbol.Revision
-			break
+	if revision != file.Head {
+		for _, symbol := range file.Symbols {
+			if symbol != nil && symbol.Name == revision {
+				tag = revision
+				revision = symbol.Revision
+				break
+			}
 		}
+		start, err := file.checkoutStartRevision(revision)
+		if err != nil {
+			return nil, err
+		}
+		revision = start
 	}
-	if !targetDate.IsZero() {
+	if !targetDate.IsZero() || targetState != "" {
 		defaultZone := time.UTC
 		if targetLocation != nil {
 			defaultZone = targetLocation
 		}
-		resolved, err := file.resolveRevisionByDate(revision, targetDate, defaultZone)
+		resolved, err := file.resolveRevisionByCriteria(revision, targetState, targetDate, defaultZone)
 		if err != nil {
 			return nil, err
 		}
@@ -147,62 +161,105 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	return v, nil
 }
 
-func (file *File) resolveRevisionByDate(startRev string, targetDate time.Time, defaultZone *time.Location) (string, error) {
-	rhByRevision := map[string]*RevisionHead{}
-	for _, rh := range file.RevisionHeads {
-		rhByRevision[rh.Revision.String()] = rh
+func (file *File) checkoutStartRevision(selector string) (string, error) {
+	parts := strings.Split(selector, ".")
+	if len(parts) > 3 && len(parts)%2 == 0 && parts[len(parts)-2] == "0" {
+		// CVS represents symbolic branch numbers with a penultimate zero.
+		parts = slices.Delete(parts, len(parts)-2, len(parts)-1)
+		selector = strings.Join(parts, ".")
 	}
+	if len(parts)%2 == 0 || selector == "" || strings.ContainsFunc(selector, func(r rune) bool {
+		return (r < '0' || r > '9') && r != '.'
+	}) {
+		return selector, nil
+	}
+	best := ""
+	for _, head := range file.RevisionHeads {
+		revision := head.Revision.String()
+		if onBranch(revision, selector) && (best == "" || compareRevisions(revision, best) > 0) {
+			best = revision
+		}
+	}
+	if best == "" {
+		return "", fmt.Errorf("branch %q has no revisions", selector)
+	}
+	return best, nil
+}
 
-	currentRev := startRev
-	// Collect all revisions in the chain starting from currentRev
+func onBranch(revision, branch string) bool {
+	remainder, ok := strings.CutPrefix(revision, branch+".")
+	return ok && remainder != "" && !strings.ContainsRune(remainder, '.')
+}
+
+func (file *File) checkoutCandidates(start string) ([]*RevisionHead, error) {
 	var chain []*RevisionHead
-	visited := map[string]bool{}
-
-	for {
-		if visited[currentRev] {
-			return "", fmt.Errorf("loop detected while resolving date for %q", startRev)
+	if strings.Count(start, ".") > 1 {
+		branch := start[:strings.LastIndexByte(start, '.')]
+		for _, head := range file.RevisionHeads {
+			revision := head.Revision.String()
+			if onBranch(revision, branch) && compareRevisions(revision, start) <= 0 {
+				chain = append(chain, head)
+			}
 		}
-		visited[currentRev] = true
-
-		rh, ok := rhByRevision[currentRev]
-		if !ok {
-			return "", fmt.Errorf("revision %q not found", currentRev)
-		}
-		chain = append(chain, rh)
-
-		currentRev = rh.NextRevision.String()
-		if currentRev == "" {
-			break
-		}
+		return chain, nil
 	}
 
-	// Find the most recent revision by timestamp that is <= targetDate.
+	byRevision := make(map[string]*RevisionHead, len(file.RevisionHeads))
+	for _, head := range file.RevisionHeads {
+		byRevision[head.Revision.String()] = head
+	}
+	seen := make(map[string]bool)
+	for revision := start; revision != ""; {
+		if seen[revision] {
+			return nil, fmt.Errorf("loop detected while resolving revision for %q", start)
+		}
+		seen[revision] = true
+		head, ok := byRevision[revision]
+		if !ok {
+			return nil, fmt.Errorf("revision %q not found", revision)
+		}
+		chain = append(chain, head)
+		revision = head.NextRevision.String()
+	}
+	return chain, nil
+}
+
+func (file *File) resolveRevisionByCriteria(start, state string, targetDate time.Time, defaultZone *time.Location) (string, error) {
+	chain, err := file.checkoutCandidates(start)
+	if err != nil {
+		return "", err
+	}
+
 	var bestRev string
 	var bestTime time.Time
-
-	for _, rh := range chain {
-		// Parse date (RCS file dates are UTC usually, or whatever is stored)
-		// We use ParseDate which handles formats.
-		t, err := ParseDate(string(rh.Date), time.Time{}, defaultZone)
-		if err != nil {
-			// If date is unparsable, we skip it? Or fail?
-			// Fail is safer.
-			return "", fmt.Errorf("invalid date in revision %q: %w", rh.Revision, err)
-		}
-
-		if t.After(targetDate) {
+	for _, head := range chain {
+		if state != "" && head.State.String() != state {
 			continue
 		}
-		if bestRev == "" || t.After(bestTime) || (t.Equal(bestTime) && compareRevisions(rh.Revision.String(), bestRev) > 0) {
-			bestRev = rh.Revision.String()
-			bestTime = t
+		var candidateTime time.Time
+		if !targetDate.IsZero() {
+			candidateTime, err = ParseDate(head.Date.String(), time.Time{}, defaultZone)
+			if err != nil {
+				return "", fmt.Errorf("invalid date in revision %q: %w", head.Revision, err)
+			}
+			if candidateTime.After(targetDate) {
+				continue
+			}
+		}
+		revision := head.Revision.String()
+		if bestRev == "" || candidateTime.After(bestTime) ||
+			(candidateTime.Equal(bestTime) && compareRevisions(revision, bestRev) > 0) {
+			bestRev = revision
+			bestTime = candidateTime
 		}
 	}
-
-	if bestRev == "" {
-		return "", fmt.Errorf("no revision found on or before %v starting from %q", targetDate, startRev)
+	if bestRev != "" {
+		return bestRev, nil
 	}
-	return bestRev, nil
+	if state != "" {
+		return "", fmt.Errorf("no revision with state %q starting from %q", state, start)
+	}
+	return "", fmt.Errorf("no revision found on or before %v starting from %q", targetDate, start)
 }
 
 // compareRevisions compares two revision strings (e.g. "1.2" vs "1.10").
@@ -270,6 +327,13 @@ func (file *File) resolveRevisionContent(targetRevision string) (string, error) 
 			return "", fmt.Errorf("revision header %q not found", currentRevision)
 		}
 		nextRevision := rh.NextRevision.String()
+		for _, start := range rh.Branches {
+			startRevision := start.String()
+			if end := strings.LastIndexByte(startRevision, '.'); end >= 0 && strings.HasPrefix(targetRevision, startRevision[:end+1]) {
+				nextRevision = start.String()
+				break
+			}
+		}
 		if nextRevision == "" {
 			return "", fmt.Errorf("revision %q not reachable from head %q", targetRevision, head)
 		}

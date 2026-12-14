@@ -103,6 +103,25 @@ func replaceArchive(path string, data []byte, ops ...any) error {
 	return replaceStagedFile(temp, target, fsys)
 }
 
+func checkUnchanged(path string, previous os.FileInfo, ops ...any) error {
+	fsys := resolveFS(ops...)
+	current, err := fsys.Lstat(path)
+	if err != nil {
+		return fmt.Errorf("recheck %s: %w", path, err)
+	}
+	if !sameFileSnapshot(current, previous, fsys) {
+		return fmt.Errorf("%s changed while preparing the update", path)
+	}
+	return nil
+}
+
+func sameFileSnapshot(current, previous os.FileInfo, ops ...any) bool {
+	fsys := resolveFS(ops...)
+	_, isOS := fsys.(osFS)
+	return (!isOS || os.SameFile(current, previous)) && current.Mode() == previous.Mode() &&
+		current.Size() == previous.Size() && current.ModTime().Equal(previous.ModTime())
+}
+
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error, ops ...any) (string, error) {
 	fsys := resolveFS(ops...)
 	file, err := fsys.CreateTemp(filepath.Dir(target), ".gorcs-*")
