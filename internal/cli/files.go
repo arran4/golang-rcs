@@ -88,6 +88,18 @@ func replaceArchive(path string, data []byte, ops ...any) error {
 	return replaceArchiveFromSnapshot(target, info, data, fsys)
 }
 
+func regularFileInfo(path string, ops ...any) (os.FileInfo, error) {
+	fsys := resolveFS(ops...)
+	info, err := fsys.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", path)
+	}
+	return info, nil
+}
+
 func archiveSnapshot(path string, ops ...any) (string, os.FileInfo, error) {
 	fsys := resolveFS(ops...)
 	target, err := fsys.EvalSymlinks(path)
