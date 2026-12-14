@@ -1,0 +1,26 @@
+GNU diff -n with binary and CRLF payloads.
+-- before.quote --
+"keep\r\nold\r\n"
+-- after.base64 --
+a2VlcA0KbmV3ACBieXRlcw0KDQo=
+-- edit.base64 --
+ZDIgMQphMiAyCm5ldwAgYnl0ZXMNCg0K
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+printf 'keep\r\nold\r\n' > before
+printf 'keep\r\nnew\000 bytes\r\n\r\n' > after
+status=0
+diff -a -n before after > edit || status=$?
+test "$status" -eq 1
+printf '%s\n' 'GNU diff -n with binary and CRLF payloads.'
+printf '%s\n' '-- before.quote --'
+python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))' < before
+for file in after edit; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
