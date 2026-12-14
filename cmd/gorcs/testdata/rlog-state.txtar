@@ -1,0 +1,630 @@
+GNU RCS state-filtered logs and archive metadata.
+-- trunk.rcs --
+head	1.3;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.02.03.04.05;	author tester;	state Prod;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.01.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip text
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second text
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first text
+@
+-- branch.rcs --
+head	1.3;
+branch	1.1.2;
+access
+	alice
+	bob;
+symbols
+	B:1.3
+	A:1.1;
+locks
+	tester:1.2
+	tester:1.1
+	tester:1.1.2.2;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.02.03.04.05;	author tester;	state Prod;
+branches
+	1.2.2.1;
+next	1.1;
+
+1.1
+date	2026.01.01.03.04.05;	author tester;	state Rel;
+branches
+	1.1.2.1
+	1.1.4.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Rel;
+branches
+	1.1.2.1.2.1;
+next	1.1.2.2;
+
+1.1.2.2
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches
+	1.1.2.2.2.1;
+next	;
+
+1.1.2.2.2.1
+date	2026.01.09.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+1.1.2.1.2.1
+date	2026.01.08.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+1.1.4.1
+date	2026.01.06.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+1.2.2.1
+date	2026.01.07.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@tip
+@
+text
+@tip text
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second text
+@
+
+
+1.2.2.1
+log
+@second-trunk-branch
+@
+text
+@d1 1
+a1 1
+second-trunk-branch
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first text
+@
+
+
+1.1.4.1
+log
+@fourth-branch
+@
+text
+@d1 1
+a1 1
+fourth-branch
+@
+
+
+1.1.2.1
+log
+@first-branch
+@
+text
+@d1 1
+a1 1
+first-branch
+@
+
+
+1.1.2.1.2.1
+log
+@nested-branch
+@
+text
+@d1 1
+a1 1
+nested-branch
+@
+
+
+1.1.2.2
+log
+@second-branch
+@
+text
+@d1 1
+a1 1
+second-branch
+@
+
+
+1.1.2.2.2.1
+log
+@nested-tip
+@
+text
+@d1 1
+a1 1
+nested-tip
+@
+-- no-final-lf.rcs --
+head	1.3;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.01.02.03.04.05;	author tester;	state Prod;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.01.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@project description@
+
+
+1.3
+log
+@tip@
+text
+@tip text
+@
+
+
+1.2
+log
+@second
+@
+text
+@d1 1
+a1 1
+second text
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+first text
+@
+-- empty-log.rcs.quote --
+"head\t1.3;\n"
+"access;\n"
+"symbols;\n"
+"locks; strict;\n"
+"comment\t@# @;\n"
+"\n"
+"\n"
+"1.3\n"
+"date\t2026.01.03.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t1.2;\n"
+"\n"
+"1.2\n"
+"date\t2026.01.02.03.04.05;\tauthor tester;\tstate Prod;\n"
+"branches;\n"
+"next\t1.1;\n"
+"\n"
+"1.1\n"
+"date\t2026.01.01.03.04.05;\tauthor tester;\tstate Rel;\n"
+"branches;\n"
+"next\t;\n"
+"\n"
+"\n"
+"desc\n"
+"@@\n"
+"\n"
+"\n"
+"1.3\n"
+"log\n"
+"@@\n"
+"text\n"
+"@tip text\n"
+"@\n"
+"\n"
+"\n"
+"1.2\n"
+"log\n"
+"@second\n"
+"@\n"
+"text\n"
+"@d1 1\n"
+"a1 1\n"
+"second text\n"
+"@\n"
+"\n"
+"\n"
+"1.1\n"
+"log\n"
+"@first\r\n"
+"\n"
+"@\n"
+"text\n"
+"@d1 1\n"
+"a1 1\n"
+"first text\n"
+"@\n"
+-- single.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch:
+locks: strict
+access list:
+symbolic names:
+keyword substitution: kv
+total revisions: 3;	selected revisions: 1
+description:
+----------------------------
+revision 1.1
+date: 2026/01/01 03:04:05;  author: tester;  state: Rel;
+first
+=============================================================================
+-- multiple.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch:
+locks: strict
+access list:
+symbolic names:
+keyword substitution: kv
+total revisions: 3;	selected revisions: 2
+description:
+----------------------------
+revision 1.3
+date: 2026/01/03 03:04:05;  author: tester;  state: Exp;  lines: +1 -1
+tip
+----------------------------
+revision 1.1
+date: 2026/01/01 03:04:05;  author: tester;  state: Rel;
+first
+=============================================================================
+-- unmatched.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch:
+locks: strict
+access list:
+symbolic names:
+keyword substitution: kv
+total revisions: 3;	selected revisions: 0
+description:
+=============================================================================
+-- explicit-archive.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch:
+locks: strict
+access list:
+symbolic names:
+keyword substitution: kv
+total revisions: 3;	selected revisions: 1
+description:
+----------------------------
+revision 1.1
+date: 2026/01/01 03:04:05;  author: tester;  state: Rel;
+first
+=============================================================================
+-- branched.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch: 1.1.2
+locks:
+	tester: 1.1.2.2
+	tester: 1.1
+	tester: 1.2
+access list:
+	alice
+	bob
+symbolic names:
+	B: 1.3
+	A: 1.1
+keyword substitution: kv
+total revisions: 9;	selected revisions: 9
+description:
+----------------------------
+revision 1.3
+date: 2026/01/03 03:04:05;  author: tester;  state: Exp;  lines: +1 -1
+tip
+----------------------------
+revision 1.2	locked by: tester;
+date: 2026/01/02 03:04:05;  author: tester;  state: Prod;  lines: +1 -1
+branches:  1.2.2;
+second
+----------------------------
+revision 1.1	locked by: tester;
+date: 2026/01/01 03:04:05;  author: tester;  state: Rel;
+branches:  1.1.2;  1.1.4;
+first
+----------------------------
+revision 1.1.4.1
+date: 2026/01/06 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+fourth-branch
+----------------------------
+revision 1.1.2.2	locked by: tester;
+date: 2026/01/05 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+branches:  1.1.2.2.2;
+second-branch
+----------------------------
+revision 1.1.2.1
+date: 2026/01/04 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+branches:  1.1.2.1.2;
+first-branch
+----------------------------
+revision 1.1.2.2.2.1
+date: 2026/01/09 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+nested-tip
+----------------------------
+revision 1.1.2.1.2.1
+date: 2026/01/08 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+nested-branch
+----------------------------
+revision 1.2.2.1
+date: 2026/01/07 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+second-trunk-branch
+=============================================================================
+-- selected-branch.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch: 1.1.2
+locks:
+	tester: 1.1.2.2
+	tester: 1.1
+	tester: 1.2
+access list:
+	alice
+	bob
+symbolic names:
+	B: 1.3
+	A: 1.1
+keyword substitution: kv
+total revisions: 9;	selected revisions: 7
+description:
+----------------------------
+revision 1.1	locked by: tester;
+date: 2026/01/01 03:04:05;  author: tester;  state: Rel;
+branches:  1.1.2;  1.1.4;
+first
+----------------------------
+revision 1.1.4.1
+date: 2026/01/06 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+fourth-branch
+----------------------------
+revision 1.1.2.2	locked by: tester;
+date: 2026/01/05 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+branches:  1.1.2.2.2;
+second-branch
+----------------------------
+revision 1.1.2.1
+date: 2026/01/04 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+branches:  1.1.2.1.2;
+first-branch
+----------------------------
+revision 1.1.2.2.2.1
+date: 2026/01/09 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+nested-tip
+----------------------------
+revision 1.1.2.1.2.1
+date: 2026/01/08 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+nested-branch
+----------------------------
+revision 1.2.2.1
+date: 2026/01/07 03:04:05;  author: tester;  state: Rel;  lines: +1 -1
+second-trunk-branch
+=============================================================================
+-- no-final-lf.stdout --
+
+RCS file: input.txt,v
+Working file: input.txt
+head: 1.3
+branch:
+locks: strict
+access list:
+symbolic names:
+keyword substitution: kv
+total revisions: 3;	selected revisions: 1
+description:
+project description
+----------------------------
+revision 1.3
+date: 2026/01/03 03:04:05;  author: tester;  state: Exp;  lines: +1 -1
+tip
+=============================================================================
+-- empty-message.stdout.quote --
+"\n"
+"RCS file: input.txt,v\n"
+"Working file: input.txt\n"
+"head: 1.3\n"
+"branch:\n"
+"locks: strict\n"
+"access list:\n"
+"symbolic names:\n"
+"keyword substitution: kv\n"
+"total revisions: 3;\tselected revisions: 2\n"
+"description:\n"
+"----------------------------\n"
+"revision 1.3\n"
+"date: 2026/01/03 03:04:05;  author: tester;  state: Exp;  lines: +1 -1\n"
+"*** empty log message ***\n"
+"----------------------------\n"
+"revision 1.1\n"
+"date: 2026/01/01 03:04:05;  author: tester;  state: Rel;\n"
+"first\r\n"
+"\n"
+"=============================================================================\n"
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'first text\n' > input.txt
+ci -q -i -l -sRel -mfirst -wtester -d2026-01-01T03:04:05Z input.txt
+printf 'second text\n' > input.txt
+ci -q -l -sProd -msecond -wtester -d2026-01-02T03:04:05Z input.txt
+printf 'tip text\n' > input.txt
+ci -q -u -sExp -mtip -wtester -d2026-01-03T03:04:05Z input.txt
+cp input.txt,v trunk.rcs
+
+branch() {
+    co -q -l"$1" input.txt
+    printf '%s\n' "$4" > input.txt
+    ci -q -u -r"$2" -sRel -m"$4" -wtester -d"2026-01-$3"T03:04:05Z input.txt
+}
+branch 1.1 1.1.2 04 first-branch
+branch 1.1.2.1 1.1.2 05 second-branch
+branch 1.1 1.1.4 06 fourth-branch
+branch 1.2 1.2.2 07 second-trunk-branch
+branch 1.1.2.1 1.1.2.1.2 08 nested-branch
+branch 1.1.2.2 1.1.2.2.2 09 nested-tip
+rcs -q -U -b1.1.2 -aalice,bob -nA:1.1 -nB:1.3 -l1.1.2.2 -l1.1 -l1.2 input.txt
+cp input.txt,v branch.rcs
+
+# Construct archives with legacy message endings that native ci normalizes.
+perl -0pe 's/\@tip\n\@/\@tip\@/; s/desc\n\@\@/desc\n\@project description\@/' trunk.rcs > no-final-lf.rcs
+perl -0pe 's/\@tip\n\@/\@\@/; s/\@first\n\@/\@first\r\n\n\@/' trunk.rcs > empty-log.rcs
+
+emit_entry() {
+    python3 -c '
+import json, re, sys
+name, path = sys.argv[1], sys.argv[2]
+data = open(path, "rb").read()
+text = data.decode("utf-8")
+plain = ("\r" not in text and text.endswith("\n") and not any(re.match(r"^-- .+ --$", l) for l in text[:-1].split("\n")) and all(ord(c) >= 32 or c in "\n\t" for c in text))
+if plain:
+    sys.stdout.buffer.write(f"-- {name} --\n".encode("utf-8") + data)
+else:
+    sys.stdout.buffer.write(f"-- {name}.quote --\n".encode("utf-8"))
+    for chunk in text.splitlines(keepends=True):
+        sys.stdout.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+' "$1" "$2"
+}
+
+printf '%s\n' 'GNU RCS state-filtered logs and archive metadata.'
+for file in trunk.rcs branch.rcs no-final-lf.rcs empty-log.rcs; do
+    emit_entry "$file" "$file"
+done
+
+record() {
+    local name=$1 archive=$2
+    shift 2
+    cp "$archive" snapshot,v
+    mv -f snapshot,v input.txt,v
+    rlog "$@" > stdout
+    cmp "$archive" input.txt,v
+    emit_entry "$name.stdout" stdout
+}
+
+record single trunk.rcs -sRel input.txt
+record multiple trunk.rcs -sRel,Exp input.txt
+record unmatched trunk.rcs -sMissing input.txt
+record explicit-archive trunk.rcs -sRel input.txt,v
+record branched branch.rcs -sRel,Prod,Exp input.txt
+record selected-branch branch.rcs -sRel input.txt
+record no-final-lf no-final-lf.rcs -sExp input.txt
+record empty-message empty-log.rcs -sRel,Exp input.txt
