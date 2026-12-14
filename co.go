@@ -3,6 +3,7 @@ package rcs
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -40,11 +41,15 @@ type WithLocation struct {
 // Checkout resolves revision content and applies lock changes to the file.
 //
 // Options:
-//   - WithRevision("1.2") picks an explicit revision (defaults to file head)
+//   - WithRevision("1.2") picks a revision number or symbolic name (defaults to file head)
 //   - WithDate(time.Time) picks the latest revision on the selected branch/trunk <= date
 //   - WithTimeZoneOffset(int) sets the timezone offset (in seconds) for parsing revision dates
 //   - WithLocation(*time.Location) sets the location for parsing revision dates
 //   - WithSetLock / WithClearLock controls lock mutation
+//   - WithKeywordMode enables substitution, with optional WithKeywordSet,
+//     WithKeyword, WithKeywordSource, and WithKeywordZone options
+//
+// The default checkout returns raw revision text.
 func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	if file == nil {
 		return nil, fmt.Errorf("nil file")
@@ -53,6 +58,7 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	lockMode := WithNoLockChange
 	var targetDate time.Time
 	var targetLocation *time.Location
+	keywords := checkoutKeywords{names: standardKeywords}
 
 	for _, op := range ops {
 		switch v := op.(type) {
@@ -66,11 +72,30 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 			targetLocation = time.FixedZone("", int(v))
 		case WithLocation:
 			targetLocation = v.Location
+		case WithKeywordMode:
+			keywords.mode = v
+			keywords.enabled = true
+		case WithKeywordSet:
+			keywords.names = slices.Clone(v)
+		case WithKeyword:
+			keywords.names = append(slices.Clone(keywords.names), string(v))
+		case WithKeywordSource:
+			keywords.source = string(v)
+		case WithKeywordZone:
+			keywords.zone = v.Location
 		default:
 			return nil, fmt.Errorf("unsupported checkout option type %T", op)
 		}
 	}
 
+	tag := ""
+	for _, symbol := range file.Symbols {
+		if symbol != nil && symbol.Name == revision {
+			tag = revision
+			revision = symbol.Revision
+			break
+		}
+	}
 	if !targetDate.IsZero() {
 		defaultZone := time.UTC
 		if targetLocation != nil {
@@ -95,6 +120,13 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	content, err := file.resolveRevisionContent(revision)
 	if err != nil {
 		return nil, err
+	}
+
+	if keywords.enabled {
+		content, err = file.substituteCheckoutKeywords(content, revision, tag, user, lockMode, keywords)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	v := &COVerdict{Revision: revision, Content: content}
