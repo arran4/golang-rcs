@@ -5,12 +5,38 @@ import (
 	"embed"
 	"errors"
 	"fmt"
-	"github.com/google/go-cmp/cmp"
+	"io"
 	"io/fs"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
+
+	"github.com/google/go-cmp/cmp"
 )
+
+func TestParseFileReportsLateReadFailure(t *testing.T) {
+	t.Parallel()
+	for _, sample := range []struct {
+		name  string
+		input []byte
+	}{
+		{"final LF", testinputv},
+		{"no final LF", testinputv1},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			if _, err := ParseFile(bytes.NewReader(sample.input)); err != nil {
+				t.Fatalf("test archive did not parse at EOF: %v", err)
+			}
+			readErr := errors.New("archive input failed")
+			input := io.MultiReader(bytes.NewReader(sample.input), iotest.ErrReader(readErr))
+			file, err := ParseFile(input)
+			if !errors.Is(err, readErr) || file != nil {
+				t.Fatalf("ParseFile returned archive = %t, error = %v, want %v", file != nil, err, readErr)
+			}
+		})
+	}
+}
 
 var (
 	//go:embed "testdata/testinput.go,v"
@@ -46,6 +72,29 @@ func TestParseAccessSymbols(t *testing.T) {
 
 	if diff := cmp.Diff(f.String(), string(accessSymbolsv)); diff != "" {
 		t.Errorf("String(): %s", diff)
+	}
+}
+
+func TestEmptyRevisionPhrases(t *testing.T) {
+	t.Parallel()
+	input := bytes.Replace(testinputv, []byte("next\t1.5;\n"), []byte("next\t1.5;\nowner;\nextra;\n"), 1)
+	file, err := ParseFile(bytes.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	head := file.RevisionHeads[0]
+	if head.Owner == nil || len(head.Owner) != 0 || head.Group != nil {
+		t.Fatalf("expected an empty owner and an absent group, got owner %#v and group %#v", head.Owner, head.Group)
+	}
+	if diff := cmp.Diff([]*NewPhrase{{Key: "extra"}}, head.NewPhrases); diff != "" {
+		t.Errorf("unknown phrases changed (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff(string(input), file.String()); diff != "" {
+		t.Errorf("serialization changed the archive (-want +got):\n%s", diff)
+	}
+	file.SwitchLineEnding("\r\n")
+	if diff := cmp.Diff(strings.ReplaceAll(string(input), "\n", "\r\n"), file.String()); diff != "" {
+		t.Errorf("line-ending conversion changed phrases (-want +got):\n%s", diff)
 	}
 }
 
@@ -2240,5 +2289,23 @@ newfield	value1 @value 2@;
 	gotString := rh.String()
 	if diff := cmp.Diff(gotString, expectedString); diff != "" {
 		t.Errorf("String() mismatch (-got +want):\n%s", diff)
+	}
+}
+
+func TestSwitchLineEndingPreservesPhraseColon(t *testing.T) {
+	t.Parallel()
+	input := bytes.Replace(testinputv, []byte("next\t1.5;\n"), []byte("next\t1.5;\nextra\tleft : right @:@;\n"), 1)
+	file, err := ParseFile(bytes.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.ReplaceAll(string(input), "\n", "\r\n")
+	file.SwitchLineEnding("\r\n")
+	if diff := cmp.Diff(want, file.String()); diff != "" {
+		t.Errorf("line-ending conversion changed a revision phrase (-want +got):\n%s", diff)
+	}
+	file.SwitchLineEnding("\n")
+	if diff := cmp.Diff(string(input), file.String()); diff != "" {
+		t.Errorf("conversion back to LF changed a revision phrase (-want +got):\n%s", diff)
 	}
 }
