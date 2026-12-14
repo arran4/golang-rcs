@@ -1,0 +1,199 @@
+name: RCS preparation validation
+
+on:
+  push:
+    branches: [codex/verify/rcs-prep, codex/verify/rcs-prep-with-checkin]
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - run: go test -count=1 ./...
+      - run: go vet ./...
+      - if: runner.os == 'Linux'
+        run: go test -race -short -count=1 ./...
+      - if: runner.os == 'Linux'
+        env:
+          GOTOOLCHAIN: auto
+        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.10.1 run ./...
+      - if: runner.os == 'Linux'
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          go generate ./internal/cli
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+      - name: Install GNU RCS
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
+        run: |
+          apt_opts=(-o Acquire::Retries=0 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          if ! sudo timeout 45s apt-get "${apt_opts[@]}" install -y --no-install-recommends rcs; then
+            sudo timeout 75s apt-get "${apt_opts[@]}" update
+            sudo timeout 45s apt-get "${apt_opts[@]}" install -y --no-install-recommends rcs
+          fi
+      - name: Verify GNU RCS interoperability and fixture provenance
+        if: runner.os == 'Linux'
+        run: |
+          rcs --version
+          RCS_ORACLE_REQUIRED=1 go test . -run '^TestGNUOracle' -count=1 -v
+          RCS_ORACLE_REQUIRED=1 go test ./cmd/gorcs -run '^TestNormalizeRevisionsNativeHistories$' -count=1 -v
+          go test ./internal/cli -run '^TestMarkdownArchiveHeaders$' -count=1 -v
+          python3 - <<'PYTHON'
+          import base64
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+
+          def parse_txtar(data: bytes):
+              lines = data.splitlines(keepends=True)
+              header_re = re.compile(rb"^-- (.*) --\r?\n?$")
+              files = {}
+              cur = None
+              buf = []
+              for line in lines:
+                  m = header_re.match(line)
+                  if m:
+                      if cur is not None:
+                          files[cur] = b"".join(buf)
+                      cur = m.group(1).decode("utf-8")
+                      buf = []
+                  elif cur is not None:
+                      buf.append(line)
+              if cur is not None:
+                  files[cur] = b"".join(buf)
+              return files
+
+          def decode_go_quoted(text: str) -> bytes:
+              out = bytearray()
+              for line in text.splitlines():
+                  line = line.strip()
+                  if not line:
+                      continue
+                  assert line[0] == '"' and line[-1] == '"', f"bad quoted line: {line!r}"
+                  s = line[1:-1]
+                  i = 0
+                  while i < len(s):
+                      if s[i] != "\\":
+                          out.extend(s[i].encode("utf-8"))
+                          i += 1
+                          continue
+                      i += 1
+                      c = s[i]
+                      i += 1
+                      if c == "a": out.append(7)
+                      elif c == "b": out.append(8)
+                      elif c == "f": out.append(12)
+                      elif c == "n": out.append(10)
+                      elif c == "r": out.append(13)
+                      elif c == "t": out.append(9)
+                      elif c == "v": out.append(11)
+                      elif c == "\\": out.append(92)
+                      elif c == '"': out.append(34)
+                      elif c == "x":
+                          out.append(int(s[i:i+2], 16))
+                          i += 2
+                      elif c == "u":
+                          out.extend(chr(int(s[i:i+4], 16)).encode("utf-8"))
+                          i += 4
+                      elif c == "U":
+                          out.extend(chr(int(s[i:i+8], 16)).encode("utf-8"))
+                          i += 8
+                      elif c in "01234567":
+                          out.append(int(c + s[i:i+2], 8))
+                          i += 2
+                      else:
+                          raise ValueError(f"unknown escape \\{c}")
+              return bytes(out)
+
+          def logical_entries(raw: bytes):
+              raw_files = parse_txtar(raw)
+              out = {}
+              for k, v in raw_files.items():
+                  if k in ("generator.sh", "expected_generator.txt"):
+                      continue
+                  if k.endswith(".base64"):
+                      out[k[:-7]] = base64.b64decode(v)
+                  elif k.endswith(".quote"):
+                      out[k[:-6]] = decode_go_quoted(v.decode("utf-8"))
+                  else:
+                      out[k] = v
+              return raw_files, out
+
+          fixtures = (
+              "testdata/txtar/operations/co-checkout-exact-binary.txtar",
+              "diff/testdata/native/eddiff-streams.txtar",
+              "testdata/co/checkout-keywords.txtar",
+              "cmd/gorcs/testdata/checkin-options.txtar",
+              "cmd/gorcs/testdata/checkin-revision-1-0.txtar",
+              "cmd/gorcs/testdata/checkout-force.txtar",
+              "cmd/gorcs/testdata/checkout-paths.txtar",
+              "cmd/gorcs/testdata/checkout-operations.txtar",
+              "cmd/gorcs/testdata/checkout-date-only.txtar",
+              "cmd/gorcs/testdata/checkout-lock-edit.txtar",
+              "cmd/gorcs/testdata/checkout-branch.txtar",
+              "cmd/gorcs/testdata/checkout-batch.txtar",
+              "cmd/gorcs/testdata/rcsclean.txtar",
+              "cmd/gorcs/testdata/clean-zone.txtar",
+              "cmd/gorcs/testdata/clean-quiet-revision.txtar",
+              "cmd/gorcs/testdata/lock-administration.txtar",
+              "cmd/gorcs/testdata/comment-leader.txtar",
+              "cmd/gorcs/testdata/access-edit.txtar",
+              "cmd/gorcs/testdata/description-edit.txtar",
+              "cmd/gorcs/testdata/symbol-edit.txtar",
+              "cmd/gorcs/testdata/rlog-state.txtar",
+              "cmd/gorcs/testdata/log-message-edit.txtar",
+              "cmd/gorcs/testdata/state-edit.txtar",
+              "cmd/gorcs/testdata/rcsdiff.txtar",
+              "cmd/gorcs/testdata/rcsdiff-locker.txtar",
+              "cmd/gorcs/testdata/revision-ceiling.txtar",
+              "cmd/gorcs/testdata/working-revision.txtar",
+              "cmd/gorcs/testdata/empty-archive.txtar",
+              "cmd/gorcs/testdata/revision-deletion.txtar",
+              "cmd/gorcs/testdata/normalize-revisions.txtar",
+              "cmd/gorcs/testdata/rcsmerge.txtar",
+              "cmd/gorcs/testdata/merge-read-inputs.txtar",
+          )
+          checked = 0
+          for name in fixtures:
+              p = Path(name)
+              if not p.exists():
+                  continue
+              raw_files, expected = logical_entries(p.read_bytes())
+              gen = raw_files.get("generator.sh")
+              if not gen:
+                  raise SystemExit(f"missing generator.sh in {name}")
+              with tempfile.NamedTemporaryFile(suffix=".sh") as tf:
+                  tf.write(gen)
+                  tf.flush()
+                  actual = subprocess.check_output(["bash", tf.name], stdin=subprocess.DEVNULL)
+              _, generated = logical_entries(actual)
+              missing = sorted(set(expected.keys()) - set(generated.keys()))
+              extra = sorted(
+                  k for k in (set(generated.keys()) - set(expected.keys()))
+                  if not (generated[k] == b"" or (k.endswith(".status") and generated[k].strip() == b"0"))
+              )
+              if missing or extra:
+                  raise SystemExit(f"key mismatch in {name}: missing={missing} extra={extra}")
+              for k in sorted(expected.keys()):
+                  if expected[k] != generated[k]:
+                      raise SystemExit(f"byte mismatch in {name} entry {k}")
+              print(f"OK {name} ({len(expected)} entries)")
+              checked += 1
+          if checked == 0:
+              raise SystemExit("no generator fixtures checked")
+          PYTHON
