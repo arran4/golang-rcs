@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// BranchesDefaultSet is a subcommand `gorcs branches default set`
+// BranchesDefaultSet is a subcommand `gorcs branches default set` -- Set the default branch
 //
 // Flags:
 //
@@ -41,7 +41,7 @@ func BranchesDefaultSet(name string, files ...string) error {
 			return fmt.Errorf("parse %s: %w", rcsFile, err)
 		}
 		parsed.Branch = defaultBranch
-		if err := os.WriteFile(rcsFile, []byte(parsed.String()), 0644); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsed.String())); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 		fmt.Printf("set default branch for %s to %s\n", filepath.Base(file), defaultBranch)

@@ -8,7 +8,7 @@ import (
 	rcs "github.com/arran4/golang-rcs"
 )
 
-// StateAlter is a subcommand `gorcs state alter`
+// StateAlter is a subcommand `gorcs state alter` -- Change the state of a revision
 //
 // Flags:
 //
@@ -47,14 +47,14 @@ func StateAlter(state string, revision string, files ...string) error {
 		}
 
 		// Write back the file
-		if err := os.WriteFile(rcsFile, []byte(parsedFile.String()), 0644); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsedFile.String())); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 	}
 	return nil
 }
 
-// StateGet is a subcommand `gorcs state get`
+// StateGet is a subcommand `gorcs state get` -- Print the state of a revision
 //
 // Flags:
 //
@@ -95,7 +95,7 @@ func StateGet(revision string, files ...string) error {
 	return nil
 }
 
-// StateLs is a subcommand `gorcs state ls`
+// StateLs is a subcommand `gorcs state ls` -- List revision states
 //
 // Flags:
 //

@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+
+generator=github.com/arran4/go-subcommand/cmd/gosubc@v0.0.35
+temp_dir=$(mktemp -d .gosubc.XXXXXX)
+trap 'rm -rf "$temp_dir"' EXIT
+go run "$generator" template export --output "$temp_dir/templates"
+
+# Older gorcs accepts both -name and --name, even after a positional
+# argument. Keep that grammar for leaf actions, while routing command names
+# and their arguments to subcommands before parsing child flags.
+overlay="$temp_dir/overlay"
+mkdir -p "$overlay/cmd/cli-parsers"
+awk '
+    /^[[:space:]]*if strings.HasPrefix\(arg, "--"\) \{$/ {
+        print "\t\tif strings.HasPrefix(arg, \"-\") && !strings.HasPrefix(arg, \"--\") && arg != \"-\" {"
+        print "\t\t\tname, _, assigned := strings.Cut(arg[1:], \"=\")"
+        print "\t\t\tif len(name) > 1 || assigned {"
+        print "\t\t\t\tif name == \"help\""
+        print "{{- range .Parameters }}"
+        print "{{- if and (not .IsPositional) (not .HasGenerator) (not .HasConstructor) (not .Inherited) -}}"
+        print " || name == \"{{.Name}}\"{{$paramName := .Name}}{{range .FlagAliases}}{{if ne . $paramName}} || name == \"{{.}}\"{{end}}{{end}}"
+        print "{{- end }}{{- end }} {"
+        print "\t\t\t\t\targ = \"-\" + arg"
+        print "\t\t\t\t}"
+        print "\t\t\t}"
+        print "\t\t}"
+        longFlags++
+    }
+    /\$longs = append \$longs/ {
+        gsub(/{{- if gt \(len .Name\) 1 }}|{{ if gt \(len .\) 1 }}/, "")
+        sub(/{{ end }}/, "")
+        longNames++
+    }
+    /remainingArgs = append\(remainingArgs, args\[i:\]\.\.\.\)/ {
+        if (getline nextLine != 1 || nextLine !~ /^[[:space:]]*break$/) exit 1
+        print "{{- if .IsAppRoot }}"
+        print
+        print nextLine
+        print "{{- else }}"
+        print "{{- if .SubCommands }}"
+        print "\t\t\tif _, subcommand := c.SubCommands[arg]; len(remainingArgs) == 0 && subcommand {"
+        print "\t\t\t\tremainingArgs = append(remainingArgs, args[i:]...)"
+        print "\t\t\t\tbreak"
+        print "\t\t\t}"
+        print "{{- end }}"
+        print "\t\t\tremainingArgs = append(remainingArgs, arg)"
+        print "{{- end }}"
+        positionals++
+        next
+    }
+    { print }
+    END { if (longFlags != 1 || longNames != 2 || positionals != 1) exit 1 }
+' "$temp_dir/templates/cmd/cli-parsers/gnu.gotmpl" > "$overlay/cmd/cli-parsers/gnu.gotmpl"
+
+go run "$generator" generate --dir ../.. --path internal/cli --clean --force \
+    --emit-go-generate=false --timestamp=false --project-provenance=false \
+    --regenerate-command 'go generate ./internal/cli' --replace-template "internal/cli/$overlay"

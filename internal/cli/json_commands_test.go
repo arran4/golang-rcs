@@ -3,7 +3,6 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -45,108 +44,30 @@ func TestCircularJson(t *testing.T) {
 }
 
 func TestJsonCommandsStdIO(t *testing.T) {
-	input := loadTestInput(t)
-	tmpFile, err := os.CreateTemp("", "rcs_input_*.v")
-	if err != nil {
-		t.Fatalf("temp file: %v", err)
+	t.Parallel()
+	var jsonOutput, archiveOutput bytes.Buffer
+	if err := runToJSON(bytes.NewReader(truncatedDateTestFile), &jsonOutput, "", false, false, false, "-"); err != nil {
+		t.Fatal(err)
 	}
-	defer func() {
-		if err := os.Remove(tmpFile.Name()); err != nil {
-			t.Errorf("remove temp: %v", err)
-		}
-	}()
-	if _, err := tmpFile.Write(input); err != nil {
-		t.Fatalf("write temp: %v", err)
+	if !json.Valid(jsonOutput.Bytes()) {
+		t.Fatalf("to-json returned invalid JSON: %q", jsonOutput.Bytes())
 	}
-	if err := tmpFile.Close(); err != nil {
-		t.Fatalf("close temp: %v", err)
+	if err := runFromJSON(&jsonOutput, &archiveOutput, "", false, false, "-"); err != nil {
+		t.Fatal(err)
 	}
-
-	// Capture stdout
-	oldStdout := os.Stdout
-	r, w, _ := os.Pipe()
-	os.Stdout = w
-
-	// Act: ToJson using "-" as file (stdin simulation is complex here as ToJson takes filename "-")
-	// Actually ToJson("-") reads from os.Stdin. So we need to mock os.Stdin too if we use "-".
-	// But in this test we can test "file -> stdout" mode if we pass filename but no -o.
-	// Wait, ToJson(file) writes to file + .json by default.
-	// ToJson("-") writes to stdout.
-	// Let's test "File -> File" default behavior first in another test.
-	// Here let's test Stdin -> Stdout behavior.
-
-	// Mock Stdin
-	oldStdin := os.Stdin
-	rIn, wIn, _ := os.Pipe()
-	os.Stdin = rIn
-
-	go func() {
-		defer func() {
-			if err := wIn.Close(); err != nil {
-				t.Errorf("close input pipe: %v", err)
-			}
-		}()
-		if _, err := wIn.Write(input); err != nil {
-			t.Errorf("write input pipe: %v", err)
-		}
-	}()
-
-	if err := ToJson("", false, false, false, "-"); err != nil {
-		t.Errorf("ToJson failed: %v", err)
+	if diff := cmp.Diff(string(truncatedDateTestFile), archiveOutput.String()); diff != "" {
+		t.Errorf("round trip output mismatch (-want +got):\n%s", diff)
 	}
+}
 
-	if err := w.Close(); err != nil {
-		t.Fatalf("close pipe: %v", err)
+func TestFromJSONRejectsInvalidInput(t *testing.T) {
+	t.Parallel()
+	var output bytes.Buffer
+	if err := runFromJSON(bytes.NewBufferString("{"), &output, "", false, false, "-"); err == nil {
+		t.Fatal("from-json accepted invalid JSON")
 	}
-	os.Stdout = oldStdout
-	os.Stdin = oldStdin
-
-	var buf bytes.Buffer
-	if _, err := io.Copy(&buf, r); err != nil {
-		t.Fatalf("copy pipe: %v", err)
-	}
-	jsonOutput := buf.Bytes()
-
-	// Now feed this jsonOutput to FromJson via Stdin -> Stdout
-	oldStdout = os.Stdout
-	oldStdin = os.Stdin
-	r, w, _ = os.Pipe()
-	rIn, wIn, _ = os.Pipe()
-	os.Stdout = w
-	os.Stdin = rIn
-
-	go func() {
-		defer func() {
-			if err := wIn.Close(); err != nil {
-				t.Errorf("close input pipe: %v", err)
-			}
-		}()
-		if _, err := wIn.Write(jsonOutput); err != nil {
-			t.Errorf("write input pipe: %v", err)
-		}
-	}()
-
-	if err := FromJson("", false, false, "-"); err != nil {
-		t.Errorf("FromJson failed: %v", err)
-	}
-
-	if err := w.Close(); err != nil {
-		t.Fatalf("close pipe: %v", err)
-	}
-	os.Stdout = oldStdout
-	os.Stdin = oldStdin
-
-	var buf2 bytes.Buffer
-	if _, err := io.Copy(&buf2, r); err != nil {
-		t.Fatalf("copy pipe: %v", err)
-	}
-	finalOutput := buf2.Bytes()
-
-	parsedOriginal, _ := rcs.ParseFile(bytes.NewReader(input))
-	expectedOutput := parsedOriginal.String()
-
-	if diff := cmp.Diff(expectedOutput, string(finalOutput)); diff != "" {
-		t.Errorf("Round trip output mismatch (-want +got):\n%s", diff)
+	if output.Len() != 0 {
+		t.Errorf("from-json wrote output for malformed JSON: %q", output.Bytes())
 	}
 }
 

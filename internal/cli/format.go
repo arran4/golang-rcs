@@ -7,14 +7,14 @@ import (
 	"os"
 )
 
-// Format is a subcommand `gorcs format`
+// Format is a subcommand `gorcs format` -- Format an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
-//	keep-truncated-years: --keep-truncated-years Keep truncated years (do not expand to 4 digits)
-//	mmap: -m --mmap Use mmap to read file
+//	keepTruncatedYears: --keep-truncated-years Keep truncated years (do not expand to 4 digits)
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
 func Format(output string, force, keepTruncatedYears, useMmap bool, files ...string) error {
 	var err error
@@ -70,7 +70,7 @@ func runFormat(stdin io.Reader, stdout io.Writer, output string, force, overwrit
 			if fn == "-" {
 				return fmt.Errorf("cannot overwrite stdin")
 			}
-			if err := os.WriteFile(fn, []byte(content), 0644); err != nil {
+			if err := replaceArchive(fn, []byte(content)); err != nil {
 				return fmt.Errorf("error writing file %s: %w", fn, err)
 			}
 		} else if output != "" && output != "-" {

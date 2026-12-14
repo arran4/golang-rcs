@@ -32,7 +32,7 @@ type Ci struct {
 	date          string
 	zone          string
 	files         []string
-	SubCommands   map[string]Cmd
+	SubCommands   map[string]func() Cmd
 	CommandAction func(c *Ci) error
 }
 
@@ -57,8 +57,8 @@ func (c *Ci) UsageRecursive() {
 
 func (c *Ci) Execute(args []string) error {
 	if len(args) > 0 {
-		if cmd, ok := c.SubCommands[args[0]]; ok {
-			return cmd.Execute(args[1:])
+		if cmdFn, ok := c.SubCommands[args[0]]; ok {
+			return cmdFn().Execute(args[1:])
 		}
 	}
 	remainingArgs := make([]string, 0, len(args))
@@ -213,7 +213,7 @@ func (c *Ci) Execute(args []string) error {
 
 func (c *RootCmd) NewCi() *Ci {
 	set := flag.NewFlagSet("ci", flag.ContinueOnError)
-	v := &Ci{RootCmd: c, Flags: set, SubCommands: make(map[string]Cmd)}
+	v := &Ci{RootCmd: c, Flags: set, SubCommands: make(map[string]func() Cmd)}
 	set.Usage = v.Usage
 	v.CommandAction = func(c *Ci) error {
 		// Reject conflicting lock flags.
@@ -272,7 +272,11 @@ func (c *RootCmd) NewCi() *Ci {
 		}
 		return nil
 	}
-	v.SubCommands["help"] = &InternalCommand{Exec: func(args []string) error { v.Usage(); return nil }, UsageFunc: v.Usage}
-	v.SubCommands["usage"] = &InternalCommand{Exec: func(args []string) error { v.Usage(); return nil }, UsageFunc: v.Usage}
+	v.SubCommands["help"] = func() Cmd {
+		return &InternalCommand{Exec: func(args []string) error { v.Usage(); return nil }, UsageFunc: v.Usage}
+	}
+	v.SubCommands["usage"] = func() Cmd {
+		return &InternalCommand{Exec: func(args []string) error { v.Usage(); return nil }, UsageFunc: v.Usage}
+	}
 	return v
 }
