@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -11,6 +12,24 @@ import (
 
 // PrintRLog prints the RCS file information in rlog format.
 func PrintRLog(w io.Writer, f *File, filename string, workingFilename string, filter Filter) error {
+	return f.WriteRLog(w, filename, workingFilename, filter)
+}
+
+// WithNativeRLogFormat requests GNU rlog's layout and revision order.
+type WithNativeRLogFormat bool
+
+// WriteRLog prints the selected history. By default it uses the layout of
+// PrintRLog.
+func (f *File) WriteRLog(w io.Writer, filename, workingFilename string, filter Filter, ops ...any) error {
+	native := false
+	for _, option := range ops {
+		switch value := option.(type) {
+		case WithNativeRLogFormat:
+			native = bool(value)
+		default:
+			return fmt.Errorf("unsupported rlog option %T", option)
+		}
+	}
 	var err error
 	printf := func(format string, a ...interface{}) {
 		if err != nil {
@@ -18,19 +37,46 @@ func PrintRLog(w io.Writer, f *File, filename string, workingFilename string, fi
 		}
 		_, err = fmt.Fprintf(w, format, a...)
 	}
+	field := func(label, value string) {
+		printf("%s:", label)
+		if value != "" || !native {
+			printf(" %s", value)
+		}
+	}
+	text := func(value string) {
+		printf("%s", value)
+		if value != "" && !strings.HasSuffix(value, "\n") {
+			printf("\n")
+		}
+	}
 
+	if native {
+		printf("\n")
+	}
 	printf("RCS file: %s\n", filename)
 	printf("Working file: %s\n", workingFilename)
-	printf("head: %s\n", f.Head)
-	printf("branch: %s\n", f.Branch)
+	field("head", f.Head)
+	printf("\n")
+	field("branch", f.Branch)
+	printf("\n")
 
 	locksStr := ""
 	if f.Strict {
 		locksStr = "strict"
 	}
-	printf("locks: %s", locksStr)
-	for _, l := range f.Locks {
+	field("locks", locksStr)
+	locks := f.Locks
+	var lockedBy map[string]string
+	if native {
+		locks = slices.Clone(locks)
+		slices.Reverse(locks)
+		lockedBy = make(map[string]string, len(locks))
+	}
+	for _, l := range locks {
 		printf("\n\t%s: %s", l.User, l.Revision)
+		if native {
+			lockedBy[l.Revision] = l.User
+		}
 	}
 	printf("\n")
 
@@ -50,19 +96,32 @@ func PrintRLog(w io.Writer, f *File, filename string, workingFilename string, fi
 	}
 	printf("keyword substitution: %s\n", expand)
 
+	history := f.RevisionHeads
+	if native {
+		history = f.nativeRLogOrder()
+	}
 	var revisionsToPrint []*RevisionHead
-	for _, rh := range f.RevisionHeads {
+	for _, rh := range history {
 		if filter == nil || filter.Match(rh) {
 			revisionsToPrint = append(revisionsToPrint, rh)
 		}
 	}
 
 	printf("total revisions: %d;\tselected revisions: %d\n", len(f.RevisionHeads), len(revisionsToPrint))
-	printf("description:\n%s", f.Description)
+	printf("description:\n")
+	if native {
+		text(f.Description)
+	} else {
+		printf("%s", f.Description)
+	}
 
 	for _, rh := range revisionsToPrint {
 		printf("----------------------------\n")
-		printf("revision %s\n", rh.Revision)
+		printf("revision %s", rh.Revision)
+		if user := lockedBy[rh.Revision.String()]; user != "" {
+			printf("\tlocked by: %s;", user)
+		}
+		printf("\n")
 
 		dateStr := string(rh.Date)
 		t, e := ParseDate(dateStr, time.Time{}, nil)
@@ -79,9 +138,20 @@ func PrintRLog(w io.Writer, f *File, filename string, workingFilename string, fi
 		}
 
 		if len(rh.Branches) > 0 {
-			printf("  branches:")
-			for _, b := range rh.Branches {
-				printf(" %s;", b)
+			if native {
+				printf("\nbranches:")
+				for _, branch := range rh.Branches {
+					number := branch.String()
+					if dot := strings.LastIndexByte(number, '.'); dot >= 0 {
+						number = number[:dot]
+					}
+					printf("  %s;", number)
+				}
+			} else {
+				printf("  branches:")
+				for _, b := range rh.Branches {
+					printf(" %s;", b)
+				}
 			}
 		}
 		// next field is typically not shown in default rlog output unless verbose/debug
@@ -89,13 +159,56 @@ func PrintRLog(w io.Writer, f *File, filename string, workingFilename string, fi
 		printf("\n")
 
 		logMsg, e := f.GetLogMessage(string(rh.Revision))
-		if e == nil {
+		switch {
+		case e != nil:
+		case !native:
 			printf("%s\n", logMsg)
+		case logMsg == "":
+			printf("*** empty log message ***\n")
+		default:
+			text(logMsg)
 		}
 	}
 	printf("=============================================================================\n")
 
 	return err
+}
+
+func (f *File) nativeRLogOrder() []*RevisionHead {
+	heads := make(map[Num]*RevisionHead, len(f.RevisionHeads))
+	for _, head := range f.RevisionHeads {
+		heads[head.Revision] = head
+	}
+	history := make([]*RevisionHead, 0, len(f.RevisionHeads))
+	seen := make(map[Num]bool, len(f.RevisionHeads))
+	var visit func(Num, bool)
+	visit = func(first Num, trunk bool) {
+		var chain []*RevisionHead
+		for head := heads[first]; head != nil && !seen[head.Revision]; head = heads[head.NextRevision] {
+			seen[head.Revision] = true
+			chain = append(chain, head)
+		}
+		if trunk {
+			history = append(history, chain...)
+		} else {
+			// Branch links run forward in the archive. rlog displays them tip first.
+			for _, head := range slices.Backward(chain) {
+				history = append(history, head)
+			}
+		}
+		for _, head := range slices.Backward(chain) {
+			for _, branch := range slices.Backward(head.Branches) {
+				visit(branch, false)
+			}
+		}
+	}
+	visit(Num(f.Head), true)
+	for _, head := range f.RevisionHeads {
+		if !seen[head.Revision] {
+			history = append(history, head)
+		}
+	}
+	return history
 }
 
 func getLinesStats(f *File, rh *RevisionHead) (string, error) {
