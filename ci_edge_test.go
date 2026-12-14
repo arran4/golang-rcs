@@ -156,21 +156,20 @@ func TestIncrementNum(t *testing.T) {
 	}
 }
 
-// TestNewlineNormalizationRoundTrip verifies that checkin normalizes
-// non-empty text to end with \n, and that checkout of older revisions
-// reconstructs correctly for all newline-state transitions.
-func TestNewlineNormalizationRoundTrip(t *testing.T) {
+// TestCheckinNewlineRoundTrip verifies exact working-file content for
+// all newline-state transitions.
+func TestCheckinNewlineRoundTrip(t *testing.T) {
 	cases := []struct {
 		name   string
 		v1, v2 string
-		wantV1 string // after normalization
+		wantV1 string
 		wantV2 string
 	}{
 		{"empty_to_content", "", "A\n", "", "A\n"},
 		{"content_to_empty", "A\n", "", "A\n", ""},
-		{"no_newline_v1", "old", "new\n", "old\n", "new\n"},
-		{"no_newline_v2", "old\n", "new", "old\n", "new\n"},
-		{"no_newline_both", "old", "new", "old\n", "new\n"},
+		{"no_newline_v1", "old", "new\n", "old", "new\n"},
+		{"no_newline_v2", "old\n", "new", "old\n", "new"},
+		{"no_newline_both", "old", "new", "old", "new"},
 		{"newline_only_v2", "", "\n", "", "\n"},
 		{"normal_both", "first\n", "second\n", "first\n", "second\n"},
 		{"multiline", "A\nB\n", "X\nY\nZ\n", "A\nB\n", "X\nY\nZ\n"},

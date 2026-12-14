@@ -2,12 +2,9 @@ package rcs
 
 import (
 	"fmt"
-	"io"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/arran4/golang-rcs/diff"
 )
 
 // COVerdict is the result of resolving a checkout request.
@@ -262,56 +259,6 @@ func (file *File) resolveRevisionContent(targetRevision string) (string, error) 
 		currentRevision = nextRevision
 		currentContent = nextContent
 	}
-}
-
-func applyDelta(from, delta string) (string, error) {
-	ed, err := diff.ParseEdDiff(strings.NewReader(delta))
-	if err != nil {
-		return "", err
-	}
-	r := &lineReader{lines: splitLines(from)}
-	w := &lineWriter{}
-	if err := ed.Apply(r, w); err != nil {
-		return "", err
-	}
-	if len(w.lines) == 0 {
-		return "", nil
-	}
-	return strings.Join(w.lines, "\n") + "\n", nil
-}
-
-func splitLines(s string) []string {
-	if s == "" {
-		return nil
-	}
-	lines := strings.Split(s, "\n")
-	if len(lines) > 0 && lines[len(lines)-1] == "" {
-		lines = lines[:len(lines)-1]
-	}
-	return lines
-}
-
-type lineReader struct {
-	lines []string
-	idx   int
-}
-
-func (r *lineReader) ReadLine() (string, error) {
-	if r.idx >= len(r.lines) {
-		return "", io.EOF
-	}
-	line := r.lines[r.idx]
-	r.idx++
-	return line, nil
-}
-
-type lineWriter struct {
-	lines []string
-}
-
-func (w *lineWriter) WriteLine(line string) error {
-	w.lines = append(w.lines, line)
-	return nil
 }
 
 func (file *File) SetLock(user, revision string) bool {

@@ -56,7 +56,6 @@ co
 NEW
 NEW2
 NEW3
-
 -- generator.sh --
 # 07-co-checkout-r1.2-replacecase.sh
 #!/usr/bin/env bash
@@ -96,5 +95,7 @@ $(cat input.txt,v)
 co
 
 # -- expected.txt --
-$(cat file.txt)
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 EOF

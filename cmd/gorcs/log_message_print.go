@@ -177,7 +177,7 @@ func (c *LogMessage) NewLogMessagePrint() *LogMessagePrint {
 
 	v.CommandAction = func(c *LogMessagePrint) error {
 
-		err := cli.LogMessagePrint(c.revision, c.files...)
+		err := cli.LogMessagePrint(c.rt, c.revision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

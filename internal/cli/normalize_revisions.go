@@ -23,16 +23,26 @@ func (d DateSorter) Swap(i, j int) {
 	d.dates[j], d.dates[i] = d.dates[i], d.dates[j]
 }
 
-// NormalizeRevisions is a subcommand `gorcs normalize-revisions` -- Normalize revision numbers
+// NormalizeRevisionsCommand is a subcommand `gorcs normalize-revisions` -- Normalize revision numbers
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	padCommits: -p --pad-commits pad commits with empty commits
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process
+func NormalizeRevisionsCommand(rt *Runtime, padCommits, useMmap, globalMmap bool, files ...string) error {
+	return normalizeRevisionsWithRuntime(rt, padCommits, useMmap || globalMmap, files...)
+}
+
 func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
+	return normalizeRevisionsWithRuntime(nil, padCommits, useMmap, files...)
+}
+
+func normalizeRevisionsWithRuntime(rt *Runtime, padCommits, useMmap bool, files ...string) error {
 	var err error
-	if files, err = ensureFiles(files); err != nil {
+	if files, err = ensureFiles(files, rt); err != nil {
 		return err
 	}
 	type Pair struct {
@@ -42,7 +52,7 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 	var rs []Pair
 	datesSet := map[time.Time]struct{}{}
 	for _, f := range files {
-		r, err := ReadParse(f, useMmap)
+		r, err := readParseWithRuntime(rt, f, useMmap)
 		if err != nil {
 			return err
 		}
@@ -52,7 +62,7 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 		})
 		for _, rh := range r.RevisionHeads {
 			dt, _ := rh.Date.DateTime()
-			fmt.Printf("%s on %s by %s\n", rh.Revision, dt.In(time.Local), rh.Author)
+			_, _ = fmt.Fprintf(rt.stdout(), "%s on %s by %s\n", rh.Revision, dt.In(time.Local), rh.Author)
 			datesSet[dt] = struct{}{}
 		}
 	}
@@ -65,16 +75,16 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 	for i, d := range dates {
 		r := fmt.Sprintf("1.%d", i)
 		dateToRevision[d] = r
-		fmt.Println("Updating date ", d.Format(rcs.DateFormat), " to revision: ", r)
+		_, _ = fmt.Fprintln(rt.stdout(), "Updating date ", d.Format(rcs.DateFormat), " to revision: ", r)
 	}
 	for _, r := range rs {
-		fmt.Println("File", r.FN)
+		_, _ = fmt.Fprintln(rt.stdout(), "File", r.FN)
 		revisionToRevision := map[string]string{}
 		for _, rh := range r.Rcs.RevisionHeads {
 			dt, _ := rh.Date.DateTime()
 			s := dateToRevision[dt]
 			revisionToRevision[rh.Revision.String()] = s
-			fmt.Println("Updating date ", dt.Format(rcs.DateFormat), " to revision: ", s, "from", rh.Revision)
+			_, _ = fmt.Fprintln(rt.stdout(), "Updating date ", dt.Format(rcs.DateFormat), " to revision: ", s, "from", rh.Revision)
 			rh.Revision = rcs.Num(s)
 		}
 
@@ -134,7 +144,7 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 		r.Rcs.RevisionContents = newContents
 	}
 	for _, r := range rs {
-		if err := WriteFile(r.FN, r.Rcs); err != nil {
+		if err := writeFileWithRuntime(rt, r.FN, r.Rcs); err != nil {
 			return err
 		}
 	}
@@ -142,22 +152,30 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 }
 
 func WriteFile(fn string, file *rcs.File) error {
-	if err := replaceArchive(fn, []byte(file.String())); err != nil {
+	return writeFileWithRuntime(nil, fn, file)
+}
+
+func writeFileWithRuntime(rt *Runtime, fn string, file *rcs.File) error {
+	if err := replaceArchive(fn, []byte(file.String()), rt); err != nil {
 		return fmt.Errorf("error saving file: %s: %w", fn, err)
 	}
-	fmt.Printf("Wrote: %s\n", fn)
+	_, _ = fmt.Fprintf(rt.stdout(), "Wrote: %s\n", fn)
 	return nil
 }
 
 func ReadParse(fn string, useMmap bool) (*rcs.File, error) {
-	f, err := OpenFile(fn, useMmap)
+	return readParseWithRuntime(nil, fn, useMmap)
+}
+
+func readParseWithRuntime(rt *Runtime, fn string, useMmap bool) (*rcs.File, error) {
+	f, err := OpenFile(fn, useMmap, rt)
 	if err != nil {
 		return nil, fmt.Errorf("error with file %s: %w", fn, err)
 	}
 	defer func() {
 		_ = f.Close()
 	}()
-	fmt.Println("Parsing: ", fn)
+	_, _ = fmt.Fprintln(rt.stdout(), "Parsing: ", fn)
 	r, err := rcs.ParseFile(f)
 	if err != nil {
 		return nil, fmt.Errorf("error parsing: %w", err)

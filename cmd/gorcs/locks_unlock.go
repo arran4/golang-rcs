@@ -132,7 +132,7 @@ func (c *Locks) NewLocksUnlock() *LocksUnlock {
 
 	v.CommandAction = func(c *LocksUnlock) error {
 
-		err := cli.LocksUnlock(c.revision, c.files...)
+		err := cli.LocksUnlock(c.rt, c.revision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

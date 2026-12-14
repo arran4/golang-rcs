@@ -1,8 +1,8 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
-	"os"
 	"strings"
 
 	rcs "github.com/arran4/golang-rcs"
@@ -16,10 +16,11 @@ import (
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
-func LocksLock(revision string, files ...string) error {
-	return runLocks("lock", revision, files)
+func LocksLock(rt *Runtime, revision string, files ...string) error {
+	return runLocks(rt, "lock", revision, files)
 }
 
 // LocksUnlock is a subcommand `gorcs locks unlock` -- Unlock a revision
@@ -27,10 +28,11 @@ func LocksLock(revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
-func LocksUnlock(revision string, files ...string) error {
-	return runLocks("unlock", revision, files)
+func LocksUnlock(rt *Runtime, revision string, files ...string) error {
+	return runLocks(rt, "unlock", revision, files)
 }
 
 // LocksClean is a subcommand `gorcs locks clean` -- Unlock an unmodified working file
@@ -40,10 +42,11 @@ func LocksUnlock(revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
-func LocksClean(revision string, files ...string) error {
-	return runLocks("clean", revision, files)
+func LocksClean(rt *Runtime, revision string, files ...string) error {
+	return runLocks(rt, "clean", revision, files)
 }
 
 // LocksStrict is a subcommand `gorcs locks strict` -- Enable strict locking
@@ -51,10 +54,11 @@ func LocksClean(revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
-func LocksStrict(revision string, files ...string) error {
-	return runLocks("strict", revision, files)
+func LocksStrict(rt *Runtime, revision string, files ...string) error {
+	return runLocks(rt, "strict", revision, files)
 }
 
 // LocksNonstrict is a subcommand `gorcs locks nonstrict` -- Disable strict locking
@@ -62,44 +66,49 @@ func LocksStrict(revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: --revision --rev Revision to operate on
 //	files: ... Working files
-func LocksNonstrict(revision string, files ...string) error {
-	return runLocks("nonstrict", revision, files)
+func LocksNonstrict(rt *Runtime, revision string, files ...string) error {
+	return runLocks(rt, "nonstrict", revision, files)
 }
 
-func runLocks(subCommand, revision string, files []string) error {
+func runLocks(rt *Runtime, subCommand, revision string, files []string) error {
 	if len(files) == 0 {
 		return fmt.Errorf("no files provided")
 	}
-	return Locks(subCommand, revision, files...)
+	return locksWithRuntime(rt, subCommand, revision, files...)
 }
 
 func Locks(subCommand, revision string, files ...string) error {
+	return locksWithRuntime(nil, subCommand, revision, files...)
+}
+
+func locksWithRuntime(rt *Runtime, subCommand, revision string, files ...string) error {
 	for _, file := range files {
-		if err := locksFile(subCommand, revision, file); err != nil {
+		if err := locksFile(rt, subCommand, revision, file); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func locksFile(subCommand, revision string, workingFile string) error {
+func locksFile(rt *Runtime, subCommand, revision string, workingFile string) error {
 	rcsFile := workingFile
 	if !strings.HasSuffix(rcsFile, ",v") {
 		rcsFile += ",v"
 	}
-	b, err := os.ReadFile(rcsFile)
+	b, err := rt.fs().ReadFile(rt.path(rcsFile))
 	if err != nil {
 		return fmt.Errorf("read %s: %w", rcsFile, err)
 	}
-	parsed, err := rcs.ParseFile(strings.NewReader(string(b)))
+	parsed, err := rcs.ParseFile(bytes.NewReader(b))
 	if err != nil {
 		return fmt.Errorf("parse %s: %w", rcsFile, err)
 	}
 
 	changed := false
-	user := currentLoggedInUser()
+	user := currentLoggedInUserWithRuntime(rt)
 
 	switch subCommand {
 	case "lock":
@@ -127,7 +136,7 @@ func locksFile(subCommand, revision string, workingFile string) error {
 			changed = true
 		}
 	case "clean", "clear":
-		wb, err := os.ReadFile(workingFile)
+		wb, err := rt.fs().ReadFile(rt.path(workingFile))
 		if err != nil {
 			return fmt.Errorf("read working file %s: %w", workingFile, err)
 		}
@@ -155,7 +164,7 @@ func locksFile(subCommand, revision string, workingFile string) error {
 	}
 
 	if changed {
-		if err := replaceArchive(rcsFile, []byte(parsed.String())); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsed.String()), rt); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 	}

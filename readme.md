@@ -126,9 +126,8 @@ Options: `WithRevision("1.5")`, `WithDate(t)`, `WithState("Rel")`,
 
 Scope: checkin currently targets the **trunk** only — branch revisions (e.g.
 `1.1.1.1`) are rejected. When a strict-locking archive is used, the caller must
-hold the lock on the head revision. Stored text is normalized to end with a
-trailing newline. See the `gorcs ci` command section for the full list of
-limitations.
+hold the lock on the head revision. Stored working-file text retains its
+original line endings. See the `gorcs ci` command section for limitations.
 
 ## Data Structures
 
@@ -199,6 +198,14 @@ This repository includes a utility program `gorcs` with subcommands.
 
 Use `gorcs help <command> [subcommand ...]` for command-specific help and
 `gorcs help -deep` for the full command tree.
+
+Use `gorcs --mmap <command>` (or `-m`) to opt into memory-mapped input for
+`format`, `from-json`, `from-markdown`, `list-heads`, `normalize-revisions`,
+`to-json`, and `validate`. These commands also accept `--use-mmap` locally.
+
+Use `gorcs -- <command>` to end root option parsing explicitly.
+Invalid root flags exit with status 2. An unknown command or invalid
+subcommand flag exits with status 1.
 
 Regenerate the command tree from the declarations in `internal/cli` with
 `go generate ./internal/cli`. The pinned generator uses Go 1.26. The application
@@ -445,9 +452,7 @@ Without `-l` or `-u`, the working file is removed after checkin (traditional RCS
 
 **Limitations:**
 
-- Text is normalized to end with a trailing newline. Checking in a file that
-  lacks a final newline appends one and prints a warning; byte-exact
-  preservation of files without a trailing newline is not currently supported.
+- Working-file text is preserved without adding a trailing newline.
 - Only trunk revisions (`N.M`) are supported. Explicit branch checkins
   (e.g. `-r1.1.1.1`) are rejected.
 

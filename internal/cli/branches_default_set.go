@@ -1,21 +1,23 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
-	rcs "github.com/arran4/golang-rcs"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	rcs "github.com/arran4/golang-rcs"
 )
 
 // BranchesDefaultSet is a subcommand `gorcs branches default set` -- Set the default branch
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	name: default branch name/revision to set
 //	files: ... List of working files to process
-func BranchesDefaultSet(name string, files ...string) error {
+func BranchesDefaultSet(rt *Runtime, name string, files ...string) error {
 	if strings.TrimSpace(name) == "" {
 		return fmt.Errorf("default branch name is required")
 	}
@@ -32,19 +34,19 @@ func BranchesDefaultSet(name string, files ...string) error {
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
-		b, err := os.ReadFile(rcsFile)
+		b, err := rt.fs().ReadFile(rt.path(rcsFile))
 		if err != nil {
 			return fmt.Errorf("read %s: %w", rcsFile, err)
 		}
-		parsed, err := rcs.ParseFile(strings.NewReader(string(b)))
+		parsed, err := rcs.ParseFile(bytes.NewReader(b))
 		if err != nil {
 			return fmt.Errorf("parse %s: %w", rcsFile, err)
 		}
 		parsed.Branch = defaultBranch
-		if err := replaceArchive(rcsFile, []byte(parsed.String())); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsed.String()), rt); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
-		fmt.Printf("set default branch for %s to %s\n", filepath.Base(file), defaultBranch)
+		_, _ = fmt.Fprintf(rt.stdout(), "set default branch for %s to %s\n", filepath.Base(file), defaultBranch)
 	}
 	return nil
 }
