@@ -166,6 +166,19 @@ func TestParseDate_Errors(t *testing.T) {
 	}
 }
 
+func TestParseDateCalendarDate(t *testing.T) {
+	now := time.Date(2026, 12, 4, 10, 30, 45, 0, time.UTC)
+	for _, zone := range []*time.Location{time.UTC, time.FixedZone("+0230", 2*3600+30*60)} {
+		want := time.Date(2028, 2, 29, 0, 0, 0, 0, zone)
+		for _, input := range []string{"2028-02-29", "2028/02/29"} {
+			got, err := ParseDate(input, now, zone)
+			if err != nil || got != want {
+				t.Errorf("ParseDate(%q) in %v = %v, %v, want %v", input, zone, got, err, want)
+			}
+		}
+	}
+}
+
 func TestParseZone(t *testing.T) {
 	tests := []struct {
 		name       string

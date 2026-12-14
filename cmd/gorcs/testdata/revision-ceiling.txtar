@@ -1,0 +1,649 @@
+GNU RCS numeric ceilings on gapped trunk and side branches.
+-- input.rcs --
+head	1.3;
+access;
+symbols
+	1:1.1
+	MAJOR:1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- working.txt --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- trunk-gap.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- trunk-above.out --
+trunk three @ $Revision: 1.3 $ $Name:  $
+-- trunk-below.status --
+1
+-- absent-trunk.status --
+1
+-- branch-gap.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- branch-above.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- branch-below.status --
+1
+-- absent-branch.status --
+1
+-- padded-trunk.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- padded-branch.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- numeric-selector-precedes-tag.out --
+trunk three @ $Revision: 1.3 $ $Name:  $
+-- relative-trunk.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- exact-tag.out --
+trunk one @ $Revision: 1.1 $ $Name: EXACT $
+-- padded-tag.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- dangling-trunk.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- dangling-branch.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- branch-tag.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-branch-floor.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- compound-branch-above.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-branch-point.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-nested-symbol.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- compound-relative-trunk.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- compound-missing-symbol.status --
+1
+-- compound-relative-reset.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- compound-below.status --
+1
+-- compound-branch-filter.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- compound-fixed-filter.status --
+1
+-- compound-symbol-terminal.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- compound-branch-terminal.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-numeric-terminal.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-invalid-terminal.status --
+1
+-- compound-padded-terminal.status --
+1
+-- compound-cvs.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- compound-diff.status --
+1
+-- compound-diff.out --
+1c1
+< branch one @ $Revision: 1.1.2.1 $ $Name:  $
+---
+> branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-diff-unknown.status --
+2
+-- cvs-branch.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- raw-trunk.out --
+trunk one @ $Revision$ $Name$
+-- exact-state.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- rejected-state.status --
+1
+-- rejected-date.status --
+1
+-- branch-state.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- default-trunk-date.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- diff-gap.status --
+1
+-- diff-gap.out --
+1c1
+< trunk one @ $Revision: 1.1 $ $Name:  $
+---
+> branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- diff-two-dangling.status --
+1
+-- diff-two-dangling.out --
+1c1
+< trunk one @ $Revision: 1.1 $ $Name:  $
+---
+> branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- diff-below.status --
+2
+-- bounded.rcs --
+head	1.3;
+branch	1.1.2.2;
+access;
+symbols
+	1:1.1
+	MAJOR:1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- default-ceiling.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- relative-default.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- compound-relative-default.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- relative-branch-tip.out --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- default-rejected-state.status --
+1
+-- diff-default-ceiling.status --
+1
+-- diff-default-ceiling.out --
+1c1
+< branch one @ $Revision: 1.1.2.1 $ $Name:  $
+---
+> branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- lock.out --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- locked.rcs --
+head	1.3;
+access;
+symbols
+	1:1.1
+	MAJOR:1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- compound-lock.out --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- compound-locked.rcs --
+head	1.3;
+access;
+symbols
+	1:1.1
+	MAJOR:1
+	MAGIC:1.1.0.2
+	SIDE:1.1.2
+	BRANCHGAP:1.1.2.2
+	ZEROTAG:01.01
+	TRUNKGAP:1.2
+	EXACT:1.1;
+locks
+	tester:1.1.2.1; strict;
+comment	@# @;
+
+
+1.3
+date	2026.01.03.03.04.05;	author tester;	state Rel;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@three
+@
+text
+@trunk three @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@one
+@
+text
+@d1 1
+a1 1
+trunk one @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@b1
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@b4
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- clean-trunk-gap.out --
+rm -f input.txt
+-- clean-trunk-gap.working --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- clean-trunk-gap.working-exists --
+no
+-- clean-branch-gap.out --
+rm -f input.txt
+-- clean-branch-gap.working --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- clean-branch-gap.working-exists --
+no
+-- clean-compound-gap.out --
+rm -f input.txt
+-- clean-compound-gap.working --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- clean-compound-gap.working-exists --
+no
+-- clean-compound-tip.out --
+rm -f input.txt
+-- clean-compound-tip.working --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- clean-compound-tip.working-exists --
+no
+-- clean-mismatch.working --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- clean-mismatch.working-exists --
+yes
+-- clean-preview.out --
+rm -f input.txt
+-- clean-preview.working --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- clean-preview.working-exists --
+yes
+-- clean-unknown.status --
+1
+-- clean-unknown.working --
+trunk one @ $Revision: 1.1 $ $Name:  $
+-- clean-unknown.working-exists --
+yes
+-- clean-bounded-default.out --
+rm -f input.txt
+-- clean-bounded-default.working --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- clean-bounded-default.working-exists --
+no
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk one @ $Revision$ $Name$\n' > input.txt
+ci -q -i -l -mone -wtester -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'trunk three @ $Revision$ $Name$\n' > input.txt
+ci -q -u -r1.3 -mthree -wtester -sRel -d2026-01-03T03:04:05Z input.txt </dev/null
+co -q -l1.1 input.txt
+printf 'branch one @ $Revision$ $Name$\n' > input.txt
+ci -q -l -r1.1.2.1 -mb1 -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+printf 'branch four @ $Revision$ $Name$\n' > input.txt
+ci -q -u -r1.1.2.4 -mb4 -wtester -sRel -d2026-01-05T03:04:05Z input.txt </dev/null
+rcs -q -nEXACT:1.1 -nTRUNKGAP:1.2 -nZEROTAG:01.01 -nBRANCHGAP:1.1.2.2 -nSIDE:1.1.2 -nMAGIC:1.1.0.2 -nMAJOR:1 -n1:1.1 input.txt
+cp input.txt,v input.rcs
+cp input.txt working.txt
+
+printf '%s\n' 'GNU RCS numeric ceilings on gapped trunk and side branches.' '-- input.rcs --'
+cat input.rcs
+printf '%s\n' '-- working.txt --'
+cat working.txt
+
+record() {
+    local name=$1 code=0
+    shift
+    "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    cmp "$archive" input.txt,v
+    cmp working.txt input.txt
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+}
+
+archive=input.rcs
+record trunk-gap co -q -p1.2
+record trunk-above co -q -p1.9
+record trunk-below co -q -p1.0
+record absent-trunk co -q -p9.9
+record branch-gap co -q -p1.1.2.2
+record branch-above co -q -p1.1.2.8
+record branch-below co -q -p1.1.2.0
+record absent-branch co -q -p1.1.4.5
+record padded-trunk co -q -p01.0002
+record padded-branch co -q -p01.001.0002.03
+record numeric-selector-precedes-tag co -q -p1
+record relative-trunk co -q -p.2
+record exact-tag co -q -pEXACT
+record padded-tag co -q -pZEROTAG
+record dangling-trunk co -q -pTRUNKGAP
+record dangling-branch co -q -pBRANCHGAP
+record branch-tag co -q -pSIDE
+record compound-branch-floor co -q -pSIDE.2
+record compound-branch-above co -q -pSIDE.8
+record compound-branch-point co -q -pEXACT.2.4
+record compound-nested-symbol co -q -pMAJOR.MAJOR
+record compound-relative-trunk co -q -p.MAJOR
+record compound-missing-symbol co -q -pUNKNOWN.1
+record compound-relative-reset co -q -pEXACT..2
+record compound-below co -q -pSIDE.0
+record compound-branch-filter co -q -pEXACT.2 -sExp
+record compound-fixed-filter co -q -pSIDE.8 -sExp
+record compound-symbol-terminal co -q -pEXACT.
+record compound-branch-terminal co -q -pSIDE.
+record compound-numeric-terminal co -q -p1.1.2.
+record compound-invalid-terminal co -q -pEXACT.2.
+record compound-padded-terminal co -q -p01.
+# GNU uses the equivalent ordinary branch number for this CVS extension.
+record compound-cvs co -q -p1.1.2.2
+record compound-diff rcsdiff -q -rSIDE.2 -rEXACT.2.4
+record compound-diff-unknown rcsdiff -q -rUNKNOWN.1
+# Use the equivalent GNU numeric branch selector as the oracle for a CVS magic name.
+record cvs-branch co -q -p1.1.2
+record raw-trunk co -q -ko -p1.2
+record exact-state co -q -p1.2 -sExp
+record rejected-state co -q -p1.9 -sExp
+record rejected-date co -q -p1.9 -d2026-01-02T03:04:05Z
+record branch-state co -q -p1.1.2 -sExp
+record default-trunk-date co -q -p -d2026-01-02T03:04:05Z
+record diff-gap rcsdiff -q -r1.2
+record diff-two-dangling rcsdiff -q -rTRUNKGAP -rBRANCHGAP
+record diff-equal rcsdiff -q -r1.9 -r1.3
+record diff-below rcsdiff -q -r1.0
+
+rcs -q -b1.1.2.2 input.txt
+archive=bounded.rcs
+cp input.txt,v "$archive"
+printf '%s\n' '-- bounded.rcs --'
+cat "$archive"
+record default-ceiling co -q -p
+record relative-default co -q -p.8
+record compound-relative-default co -q -p.MAJOR
+record relative-branch-tip co -q -p.
+record default-rejected-state co -q -p -sRel
+record diff-default-ceiling rcsdiff -q
+
+# Reset the archive before checking that a lock lands on the selected number.
+record_lock() {
+    local name=$1 revision=$2 locked_archive=$3
+    rm -f input.txt,v
+    cp input.rcs input.txt,v
+    co -q -p "-l$revision" input.txt >stdout.txt
+    cmp working.txt input.txt
+    printf '%s\n' "-- $name.status --" 0 "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $locked_archive --"
+    cat input.txt,v
+}
+record_lock lock 1.2 locked.rcs
+record_lock compound-lock SIDE.2 compound-locked.rcs
+
+record_clean() {
+    local name=$1 archive=$2 checkout=$3 code=0
+    shift 3
+    rm -f input.txt,v input.txt
+    cp "$archive" input.txt,v
+    co -q "-p$checkout" input.txt >clean-working.txt
+    cp clean-working.txt input.txt
+    rcsclean "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    cmp "$archive" input.txt,v
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.working.base64 --"
+    base64 clean-working.txt
+    printf '%s\n' "-- $name.working-exists --"
+    if [[ -f input.txt ]]; then
+        cmp clean-working.txt input.txt
+        printf '%s\n' yes
+    else
+        printf '%s\n' no
+    fi
+}
+record_clean clean-trunk-gap input.rcs 1.1 -r1.2
+record_clean clean-branch-gap input.rcs 1.1.2.1 -r1.1.2.2
+record_clean clean-compound-gap input.rcs 1.1.2.1 -rSIDE.2
+record_clean clean-compound-tip input.rcs 1.1.2.4 -rEXACT.2
+record_clean clean-mismatch input.rcs 1.1 -r1.9
+record_clean clean-preview input.rcs 1.1.2.1 -nSIDE.2
+record_clean clean-unknown input.rcs 1.1 -rUNKNOWN.1
+record_clean clean-bounded-default bounded.rcs ''

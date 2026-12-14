@@ -22,9 +22,6 @@ type CIVerdict struct {
 // WithForce forces a checkin even when text is unchanged from the head.
 type WithForce struct{}
 
-// WithState sets the revision state (defaults to "Exp").
-type WithState string
-
 // WithInitial indicates this is an initial checkin into an empty File.
 type WithInitial struct{}
 

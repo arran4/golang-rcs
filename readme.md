@@ -7,8 +7,6 @@ This project was created to fill a gap in the Go ecosystem for handling RCS file
 ## Features
 
 - **Parse RCS Files:** Read RCS files into structured Go objects.
-- **Checkin Revisions:** Create new trunk revisions with `File.Checkin()` — initial, normal, force, explicit trunk revision (`N.M`), and lock/unlock with strict-lock enforcement.
-- **Checkout Revisions:** Check out revisions with `File.Checkout()` and lock management.
 - **Inspect Revisions:** Access revision metadata like author, date, state, and commit messages.
 - **Read Content:** Retrieve the log messages and raw text content of revisions.
 - **Handle Metadata:** Parse headers, descriptions, locks, strict locking, access lists, symbols, and other RCS metadata.
@@ -108,27 +106,6 @@ You can also modify the parsed structure and serialize it back to an RCS file st
 	fmt.Println(rcsFile.String())
 ```
 
-### Checkin (creating new revisions)
-
-```go
-	// Check in a new revision with lock
-	verdict, err := rcsFile.Checkin("jules", "Fix typo in header", newText,
-		rcs.WithSetLock,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("New revision: %s\n", verdict.Revision)
-```
-
-Options: `WithRevision("1.5")`, `WithDate(t)`, `WithState("Rel")`,
-`WithForce{}`, `WithSetLock`, `WithClearLock`, `WithInitial{}`.
-
-Scope: checkin currently targets the **trunk** only — branch revisions (e.g.
-`1.1.1.1`) are rejected. When a strict-locking archive is used, the caller must
-hold the lock on the head revision. Stored working-file text retains its
-original line endings. See the `gorcs ci` command section for limitations.
-
 ## Data Structures
 
 The library exposes several key structures that represent the contents of an RCS file.
@@ -216,6 +193,7 @@ still builds with Go 1.24.
 > **Note:** File modifications are beta.
 
 Sets the default branch header in one or more RCS files. Provide the branch revision (for example `1.1.1.1`), and `gorcs` stores the default branch form (`1.1.1`).
+Use unsigned numeric components. The edit preserves the rest of the archive.
 
 **Usage:**
 
@@ -391,43 +369,39 @@ cat file1.md | gorcs from-markdown - > file1.go,v
 
 ### `gorcs format`
 
-> **Note:** File modifications are beta.
-
-Reads one or more RCS files and outputs them in RCS format. This is useful for normalizing file formatting or verifying parser round-trips.
-
-**Usage:**
+Parse an RCS archive and write it in normalized RCS format.
 
 ```shell
-gorcs format [-o output_file] [-w] [-s] [-f] [file1,v ...]
+gorcs format [-o OUTPUT] [-f] [--keep-truncated-years] [file1,v ...]
 ```
 
-- **Output:** By default, outputs to stdout. If multiple files are provided and output is stdout, uses `txtar` format.
-- `-o`: Specify output file (only valid with a single input file).
-- `-w`, `--overwrite`: Overwrite the input file with the formatted output.
-- `-s`, `--stdout`: Force output to stdout (even if other flags might imply otherwise).
-- `-f`, `--force`: Force overwrite if output file exists.
-- `-` as input file reads from stdin.
+- Use `-o -` for stdout, or `-o OUTPUT` with a single input to write a file.
+- With archive paths and no `-o`, use `-f` to format the inputs in place.
+  With `-o OUTPUT`, `-f` permits replacing that output.
+- Use `-` as the input to read stdin. A stdin input defaults to stdout.
+- Use `--keep-truncated-years` to retain two-digit years.
+- For a forced write, the command checks readable destinations by contents and
+  file metadata. It uses file metadata for write-only destinations. If it detects
+  a change while preparing the replacement, it preserves the destination.
 
 ### `gorcs validate`
 
-> **Note:** File modifications are beta.
-
-Reads one or more RCS files, parses them, and re-serializes them to ensure validity. Currently functionally identical to `format`.
-
-**Usage:**
+Parse and re-serialize an RCS archive to check that it is readable.
+It uses the same input and output rules as `gorcs format`.
 
 ```shell
-gorcs validate [-o output_file] [-w] [-s] [-f] [file1,v ...]
+gorcs validate [-o OUTPUT] [-f] [file1,v ...]
 ```
 
-- **Output:** By default, outputs to stdout. If multiple files are provided and output is stdout, uses `txtar` format.
-- `-o`: Specify output file (only valid with a single input file).
-- `-w`, `--overwrite`: Overwrite the input file.
-- `-s`, `--stdout`: Force output to stdout.
-- `-f`, `--force`: Force overwrite if output file exists.
-- `-` as input file reads from stdin.
+The Go checkout API returns raw revision text by default. To opt into GNU RCS
+keyword substitution, pass `rcs.WithKeywordMode("kv")` to `File.Checkout`.
+Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
+`rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
+`rcs.WithKeyword("Author")` adds to that selection.
+Pass `rcs.WithRevisionCeiling(true)` to allow a numeric selector to resolve to
+the greatest available revision at or below it on the same branch.
 
-### `gorcs ci`
+### `gorcs ci` (alias `checkin`)
 
 > **Note:** File modifications are beta.
 
@@ -456,23 +430,80 @@ Without `-l` or `-u`, the working file is removed after checkin (traditional RCS
 - Only trunk revisions (`N.M`) are supported. Explicit branch checkins
   (e.g. `-r1.1.1.1`) are rejected.
 
-### `gorcs co`
+### `gorcs co` (alias `checkout`)
 
-> **Note:** File modifications are beta.
-
-Checks out a revision from an RCS file and optionally updates lock state.
+Check out a revision and optionally update its lock. For a working path
+such as `dir/file`, lookup tries `dir/RCS/file,v`, `dir/file,v`, and
+`dir/RCS/file` in order. A `,v` path or a path within an `RCS` directory
+names the archive directly. An archive argument alone checks out the
+working basename in the current directory. Supply both arguments to
+choose the working path. With strict locking, a checkout without `-l` creates
+a read-only file, even when the caller already holds the lock. An existing
+lock can be released by its owner with `-u`.
 
 ```bash
-gorcs co [-q] [-r <REV>] [-l[REV]] [-u[REV]] [-d <DATE>] [-z <ZONE>] [-w <USER>] [file ...]
+gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-r <REV>`: Check out a specific revision.
-- `-l[REV]`: Check out and lock the given revision (or head when omitted).
-- `-u[REV]`: Check out and unlock the given revision (or head when omitted).
-- `-d <DATE>`: Check out the latest revision on the default branch (or trunk) that is on or before the specified date.
-- `-z <ZONE>`: Specify the timezone for the date parsing (e.g., "LT", "UTC", "-0700", "America/New_York"). Defaults to UTC. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for valid zone names.
-- `-w <USER>`: User to apply lock changes for (defaults to current logged in user).
-- `-q`: Quiet mode.
+- `-f[REV]`, `--force`: Replace a writable working file, optionally selecting a revision (e.g. `-f1.1`).
+- `-r REV`: Select a revision or symbolic name.
+- `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
+- `-p[REV]`: Print the revision to stdout without replacing the working file.
+- `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
+- `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
+- `-d DATE`: Select the most recent matching revision at or before the date (supports calendar dates `YYYY-MM-DD` / `YYYY/MM/DD`).
+- `-z ZONE`: Set the time zone for date parsing and keyword output.
+- `-w USER`: Apply lock operations as the given user.
+- `-q`: Suppress status output.
+
+Both `co` and `diff` treat a complete revision number as an upper bound on its
+branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
+same branch. For checkout, a date or state filter must match the revision
+selected by a complete number. With a branch selector, the filters can select
+an earlier revision on that branch. Use `.2` for revision `2` on the default
+branch, or `.` for its tip. A symbolic name can stand in for part of a
+revision number. If `SIDE` names branch `1.1.2`, `SIDE.2` selects the same
+revision as `1.1.2.2`.
+
+### `gorcs diff`
+
+Compare a working file with the archive's default revision. Pass `-r REV`
+once to choose the archive revision, or twice to compare two archived
+revisions without a working file. Accepts revision numbers, branch numbers,
+and symbolic names. The command reads archives and working files without
+changing them.
+
+```shell
+gorcs diff file.txt
+gorcs diff -rREL -u file.txt
+gorcs diff -r1.1 -r1.2 -n file.txt,v
+```
+
+Output is a normal diff by default. Use `-u` or `-c` for unified or context
+output, `-U NUM` or `-C NUM` to set the number of context lines, and `-n`
+for an RCS edit script. `-a` treats binary inputs as text and `-q` suppresses
+progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
+time zone for labels and keyword substitution. The exit status is `0` for
+equal inputs, `1` for differences, and `2` for comparison errors.
+
+### `gorcs clean`
+
+Remove working files that match the selected revision byte for byte after
+keyword substitution. With no filenames, inspect the current directory.
+
+```shell
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q[REV]] [file ...]
+```
+
+Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
+held by the current user. Modified files and files locked by another user are
+preserved. `gorcs locks clean` only unlocks and preserves the working file.
+Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
+Use `-q` to suppress output and `-qREV` to also select a revision. Existing
+short flag groups such as `-qn` keep their meaning. Use
+`--quiet-revision=REV` for a symbolic name that resembles a short flag group.
+Conflicting explicit revision selectors fail before clean changes any files.
+Clean uses the same revision ceilings and compound selectors as checkout.
 
 ### `gorcs locks`
 
@@ -517,6 +548,11 @@ gorcs locks nonstrict file.txt
 gorcs locks clean file.txt
 ```
 
+`gorcs locks lock` moves your first lock to the requested revision by default.
+Pass `--keep-existing` to retain your other locks, as GNU RCS does.
+The revision must exist, and a lock held by another user stays in place.
+`gorcs locks clean` and its `clear` alias keep the working file.
+
 ### `gorcs init`
 
 > **Note:** File modifications are beta.
@@ -534,6 +570,34 @@ gorcs init [-t <description>] [file ...]
 
 ```shell
 gorcs init -t "Initial Description" file.txt
+```
+
+### `gorcs description set`
+
+Replace the description of an existing archive. Pass `--text` for inline text,
+`--from` to read the description from a file, or `--text=` to clear it. The
+command preserves the revision data and other archive fields byte for byte.
+
+```shell
+gorcs description set --text 'Updated description' file.txt,v
+gorcs description set --from description.txt RCS/file.txt,v
+```
+
+### `gorcs symbols set` and `gorcs symbols remove`
+
+Assign a symbolic name to a revision or branch with `symbols set`. The target
+can be numeric or refer to an existing name. Omit `--revision` to select the
+latest revision on the default branch. A branch number with a trailing dot,
+such as `1.2.2.`, selects that branch's latest revision. Use `--revision '$'`
+to read an expanded revision keyword from the corresponding working file.
+Use `--replace` to move an existing name to a different target.
+`symbols remove` deletes a name.
+
+```shell
+gorcs symbols set --name REL --revision 1.2 file.txt,v
+gorcs symbols set --name CHECKED_OUT --revision '$' RCS/file.txt,v
+gorcs symbols set --name REL --revision 1.3 --replace file.txt,v
+gorcs symbols remove --name REL file.txt,v
 ```
 
 ### `gorcs access-list copy`
@@ -581,6 +645,8 @@ gorcs access-list append -from new_users.txt,v file1.txt,v
 > **Note:** File modifications are beta.
 
 Changes the log message for a specific revision in one or more RCS files.
+The new message is stored as supplied. Bytes outside the selected log field
+retain their original formatting.
 
 **Usage:**
 
@@ -636,6 +702,7 @@ gorcs log message list file.v
 > **Note:** File modifications are beta.
 
 Sets the state for a revision in one or more RCS files.
+The state must be an RCS identifier. The edit preserves the rest of the archive.
 
 **Usage:**
 
@@ -691,6 +758,23 @@ gorcs state ls file.v
 
 > **Note:** This command is aliased as `ls` to avoid conflict with `log message list` in the current implementation.
 
+### `gorcs revisions delete`
+
+Delete revisions from an archive. Supply a revision, a symbolic name, a
+branch selector for its latest revision, or an inclusive revision range.
+Use `:REV` for the beginning through that revision on its branch and `REV:`
+for that revision through the end of its branch.
+
+```shell
+gorcs revisions delete -o1.2 file.txt
+gorcs revisions delete --range 1.2.2.1:1.2.2.3 file.txt,v
+```
+
+The operation refuses to delete a locked revision or a branch point.
+It preserves the working file, symbolic mappings, and all archive bytes
+unrelated to the deletion. A symbol that names a deleted revision can still
+select an earlier revision under the normal checkout rules.
+
 ### `gorcs log`
 
 Prints information about the RCS file, similar to `rlog`. It supports filtering revisions by state and other criteria.
@@ -713,6 +797,23 @@ gorcs log [-s <State>] [-F <filter_expression>] [file1,v ...]
 gorcs log -s Rel file.v
 gorcs log --filter "state=Exp || state=Prod" file.v
 ```
+
+### `gorcs access-list show`, `add`, and `remove`
+
+Use `gorcs access-list show file.txt,v` to display the permitted users. Add or remove
+users with `gorcs access-list add -u alice -u bob file.txt,v` or
+`gorcs access-list remove -u alice file.txt,v`. Use
+`gorcs access-list remove --all file.txt,v` to clear the list.
+Access-list edits preserve a target archive that changes while the command is
+preparing the update.
+
+### `gorcs comment leader`
+
+Print an archive's comment leader with `gorcs comment leader file.txt,v`.
+Use `gorcs comment leader set --leader '# ' file.txt,v` to set it or
+`--leader=''` to clear it. Use `gorcs comment leader list` to show common leaders.
+The set command preserves archive bytes outside the comment field and its
+line when the field occupies a line of its own.
 
 ## License
 
