@@ -1,0 +1,594 @@
+GNU rcsdiff output and exit statuses for archive and working comparisons.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	TIP:1.2
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@start
+new line
+near
+$Revision$
+$Name$
+far
+last
+extra
+@
+
+
+1.1
+log
+@first
+@
+text
+@d2 1
+a2 1
+old line
+d8 1
+@
+-- identical.txt --
+start
+new line
+near
+$Revision: 1.2 $
+$Name:  $
+far
+last
+extra
+-- unexpanded.txt --
+start
+new line
+near
+$Revision$
+$Name$
+far
+last
+extra
+-- modified.txt --
+start
+local line
+near
+$Revision$
+$Name$
+far
+last
+extra
+working
+-- empty.txt --
+-- partial.txt.quote --
+"line with no final newline"
+-- crlf.txt.quote --
+"first\r\nsecond\r\n"
+-- binary.txt.base64 --
+Zmlyc3QAc2Vjb25kCg==
+-- equal.err --
+===================================================================
+RCS file: input.txt,v
+retrieving revision 1.2
+diff -r1.2 input.txt
+-- head.status --
+1
+-- head.out --
+2c2
+< new line
+---
+> local line
+4,5c4,5
+< $Revision: 1.2 $
+< $Name:  $
+---
+> $Revision$
+> $Name$
+8a9
+> working
+-- head.err --
+===================================================================
+RCS file: input.txt,v
+retrieving revision 1.2
+diff -r1.2 input.txt
+-- older.status --
+1
+-- older.out --
+2c2
+< old line
+---
+> local line
+4,5c4,5
+< $Revision: 1.1 $
+< $Name:  $
+---
+> $Revision$
+> $Name$
+7a8,9
+> extra
+> working
+-- older.err --
+===================================================================
+RCS file: input.txt,v
+retrieving revision 1.1
+diff -r1.1 input.txt
+-- older-tag.status --
+1
+-- older-tag.out --
+2c2
+< old line
+---
+> local line
+4,5c4,5
+< $Revision: 1.1 $
+< $Name: BASE $
+---
+> $Revision$
+> $Name$
+7a8,9
+> extra
+> working
+-- older-tag.err --
+===================================================================
+RCS file: input.txt,v
+retrieving revision 1.1
+diff -r1.1 input.txt
+-- pair.status --
+1
+-- pair.out --
+2c2
+< old line
+---
+> new line
+4c4
+< $Revision: 1.1 $
+---
+> $Revision: 1.2 $
+7a8
+> extra
+-- pair.err --
+===================================================================
+RCS file: input.txt,v
+retrieving revision 1.1
+retrieving revision 1.2
+diff -r1.1 -r1.2
+-- tag-pair.status --
+1
+-- tag-pair.out --
+2c2
+< old line
+---
+> new line
+4,5c4,5
+< $Revision: 1.1 $
+< $Name: BASE $
+---
+> $Revision: 1.2 $
+> $Name: TIP $
+7a8
+> extra
+-- tag-pair.err --
+===================================================================
+RCS file: input.txt,v
+retrieving revision 1.1
+retrieving revision 1.2
+diff -r1.1 -r1.2
+-- same-pair.err --
+===================================================================
+RCS file: input.txt,v
+-- unified.status --
+1
+-- unified.out --
+--- input.txt	2026/01/03 03:04:05	1.2
++++ input.txt	2026/01/04 05:06:07
+@@ -1,8 +1,9 @@
+ start
+-new line
++local line
+ near
+-$Revision: 1.2 $
+-$Name:  $
++$Revision$
++$Name$
+ far
+ last
+ extra
++working
+-- unified-zero.status --
+1
+-- unified-zero.out --
+--- input.txt	2026/01/03 03:04:05	1.2
++++ input.txt	2026/01/04 05:06:07
+@@ -1,8 +1 @@
+-start
+-new line
+-near
+-$Revision: 1.2 $
+-$Name:  $
+-far
+-last
+-extra
++line with no final newline
+\ No newline at end of file
+-- unified-large.status --
+1
+-- unified-large.out --
+--- input.txt	2026/01/03 03:04:05	1.2
++++ input.txt	2026/01/04 05:06:07
+@@ -1,8 +1,9 @@
+ start
+-new line
++local line
+ near
+-$Revision: 1.2 $
+-$Name:  $
++$Revision$
++$Name$
+ far
+ last
+ extra
++working
+-- unified-zone.status --
+1
+-- unified-zone.out --
+--- input.txt	2026-01-03 08:34:05+05:30	1.2
++++ input.txt	2026-01-04 10:36:07+05:30
+@@ -1,8 +1,9 @@
+ start
+-new line
++local line
+ near
+-$Revision: 1.2 $
+-$Name:  $
++$Revision$
++$Name$
+ far
+ last
+ extra
++working
+-- context.status --
+1
+-- context.out --
+*** input.txt	2026/01/03 03:04:05	1.2
+--- input.txt	2026/01/04 05:06:07
+***************
+*** 1,8 ****
+  start
+! new line
+  near
+! $Revision: 1.2 $
+! $Name:  $
+  far
+  last
+  extra
+--- 1,9 ----
+  start
+! local line
+  near
+! $Revision$
+! $Name$
+  far
+  last
+  extra
++ working
+-- context-zero.status --
+1
+-- context-zero.out --
+*** input.txt	2026/01/03 03:04:05	1.2
+--- input.txt	2026/01/04 05:06:07
+***************
+*** 2 ****
+! new line
+--- 2 ----
+! local line
+***************
+*** 4,5 ****
+! $Revision: 1.2 $
+! $Name:  $
+--- 4,5 ----
+! $Revision$
+! $Name$
+***************
+*** 8 ****
+--- 9 ----
++ working
+-- script.status --
+1
+-- script.out.quote --
+"d1 8\na8 1\nline with no final newline"
+-- empty.status --
+1
+-- empty.out --
+1,8d0
+< start
+< new line
+< near
+< $Revision: 1.2 $
+< $Name:  $
+< far
+< last
+< extra
+-- crlf.status --
+1
+-- crlf.out.quote --
+"d1 8\na8 2\nfirst\r\nsecond\r\n"
+-- binary.status --
+1
+-- binary.out --
+Binary files input.txt	2026/01/03 03:04:05	1.2 and input.txt	2026/01/04 05:06:07 differ
+-- binary-forced.status --
+1
+-- binary-forced.out.base64 --
+ZDEgOAphOCAxCmZpcnN0AHNlY29uZAo=
+-- rcsdir.status --
+1
+-- rcsdir.out --
+2c2
+< new line
+---
+> local line
+4,5c4,5
+< $Revision: 1.2 $
+< $Name:  $
+---
+> $Revision$
+> $Name$
+8a9
+> working
+-- missing-working.status --
+2
+-- missing-working.err --
+rcsdiff: input.txt: No such file or directory
+-- missing-archive.status --
+2
+-- missing-archive.err --
+rcsdiff: RCS/input.txt,v: No such file or directory
+-- bad-tag.status --
+2
+-- bad-tag.err --
+rcsdiff: input.txt,v: Symbolic name `MISSING' is undefined.
+-- bad-revision.status --
+2
+-- bad-revision.err --
+rcsdiff: input.txt,v: revision 9 absent
+-- bad-context.status --
+2
+-- bad-context.err --
+/usr/bin/diff: invalid context length '-1'
+/usr/bin/diff: Try '/usr/bin/diff --help' for more information.
+rcsdiff: input.txt: diff failed
+-- conflicting-format.status --
+2
+-- conflicting-format.err --
+/usr/bin/diff: conflicting output style options
+/usr/bin/diff: Try '/usr/bin/diff --help' for more information.
+rcsdiff: input.txt: diff failed
+-- three-revisions.status --
+2
+-- three-revisions.err --
+rcsdiff: too many revision numbers
+-- binary.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBvcmlnaW5hbABDUkxGDQpubyBmaW5hbCBuZXdsaW5lQAo=
+-- binary-original.txt.base64 --
+b3JpZ2luYWwAQ1JMRg0Kbm8gZmluYWwgbmV3bGluZQ==
+-- binary-archive-script.status --
+1
+-- binary-archive-script.out.base64 --
+ZDEgMgphMiAxCmZpcnN0AHNlY29uZAo=
+-- branch.rcs --
+head	1.2;
+branch	1.1.2;
+access;
+symbols
+	TIP:1.2
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@start
+new line
+near
+$Revision$
+$Name$
+far
+last
+extra
+@
+
+
+1.1
+log
+@first
+@
+text
+@d2 1
+a2 1
+old line
+d8 1
+@
+
+
+1.1.2.1
+log
+@branch
+@
+text
+@d1 7
+a7 1
+side branch $Revision$
+@
+-- default-branch.status --
+1
+-- default-branch.out --
+1c1,9
+< side branch $Revision: 1.1.2.1 $
+---
+> start
+> local line
+> near
+> $Revision$
+> $Name$
+> far
+> last
+> extra
+> working
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'start\nold line\nnear\n$Revision$\n$Name$\nfar\nlast\n' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z -nBASE input.txt </dev/null
+printf 'start\nnew line\nnear\n$Revision$\n$Name$\nfar\nlast\nextra\n' > input.txt
+ci -q -u -msecond -wtester -d2026-01-03T03:04:05Z -nTIP input.txt </dev/null
+cp input.txt,v input.rcs
+co -q -p input.txt > identical.txt
+co -q -p -kk input.txt > unexpanded.txt
+printf 'start\nlocal line\nnear\n$Revision$\n$Name$\nfar\nlast\nextra\nworking\n' > modified.txt
+printf 'line with no final newline' > partial.txt
+printf 'first\r\nsecond\r\n' > crlf.txt
+printf 'first\000second\n' > binary.txt
+: > empty.txt
+
+record() {
+    local name=$1 archive=$2 working=$3 code=0
+    shift 3
+    rm -f input.txt input.txt,v RCS/input.txt,v
+    if [[ $archive == rcsdir ]]; then
+        mkdir -p RCS
+        cp input.rcs RCS/input.txt,v
+    elif [[ $archive != missing ]]; then
+        cp "$archive" input.txt,v
+    fi
+    if [[ $working != missing ]]; then
+        cp "$working" input.txt
+        touch -t 202601040506.07 input.txt
+    fi
+    rcsdiff "$@" >stdout.txt 2>stderr.txt || code=$?
+    if [[ $archive == rcsdir ]]; then
+        cmp input.rcs RCS/input.txt,v
+    elif [[ $archive != missing ]]; then
+        cmp "$archive" input.txt,v
+    fi
+    if [[ $working != missing ]]; then
+        cmp "$working" input.txt
+    else
+        test ! -e input.txt
+    fi
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.out.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.err.base64 --"
+    base64 stderr.txt
+}
+
+printf '%s\n' 'GNU rcsdiff output and exit statuses for archive and working comparisons.' '-- input.rcs --'
+cat input.rcs
+for file in identical.txt unexpanded.txt modified.txt empty.txt partial.txt crlf.txt binary.txt; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done
+record equal input.rcs identical.txt input.txt
+record head input.rcs modified.txt input.txt
+record older input.rcs modified.txt -r1.1 input.txt
+record older-tag input.rcs modified.txt -rBASE input.txt
+record pair input.rcs missing -r1.1 -r1.2 input.txt,v
+record tag-pair input.rcs missing -rBASE -rTIP input.txt,v
+record same-pair input.rcs missing -rTIP -r1.2 input.txt,v
+record unified input.rcs modified.txt -qu input.txt
+record unified-zero input.rcs partial.txt -q -U0 input.txt
+record unified-large input.rcs modified.txt -q -U2147483647 input.txt
+record unified-zone input.rcs modified.txt -qu -z+05:30 input.txt
+record context input.rcs modified.txt -qc input.txt
+record context-zero input.rcs modified.txt -q -C0 input.txt
+record script input.rcs partial.txt -qn input.txt
+record empty input.rcs empty.txt -q input.txt
+record crlf input.rcs crlf.txt -qn input.txt
+record binary input.rcs binary.txt -q input.txt
+record binary-forced input.rcs binary.txt -qan input.txt
+record keyword input.rcs unexpanded.txt -q -kk input.txt
+record rcsdir rcsdir modified.txt -q input.txt
+record missing-working input.rcs missing -q input.txt
+record missing-archive missing modified.txt -q input.txt
+record bad-tag input.rcs identical.txt -q -rMISSING input.txt
+record bad-revision input.rcs identical.txt -q -r9.9 input.txt
+record bad-context input.rcs identical.txt -q -U-1 input.txt
+record conflicting-format input.rcs modified.txt -q -c -u input.txt
+record three-revisions input.rcs identical.txt -q -r1.1 -r1.2 -rTIP input.txt
+
+rm -f input.txt input.txt,v
+rmdir RCS
+printf 'original\000CRLF\r\nno final newline' > input.txt
+rcs -q -i -kb input.txt
+ci -q -u -mbinary -wtester -d2026-01-05T03:04:05Z input.txt </dev/null
+cp input.txt,v binary.rcs
+cp input.txt binary-original.txt
+printf '%s\n' '-- binary.rcs.base64 --'
+base64 binary.rcs
+printf '%s\n' '-- binary-original.txt.base64 --'
+base64 binary-original.txt
+record binary-equal binary.rcs binary-original.txt -q input.txt
+record binary-archive-script binary.rcs binary.txt -qan input.txt
+
+rm -f input.txt input.txt,v
+cp input.rcs input.txt,v
+co -q -l1.1 input.txt
+printf 'side branch $Revision$\n' > input.txt
+ci -q -u -r1.1.2 -mbranch -wtester -d2026-01-05T03:04:05Z input.txt </dev/null
+rcs -q -b1.1.2 input.txt
+cp input.txt,v branch.rcs
+printf '%s\n' '-- branch.rcs --'
+cat branch.rcs
+record default-branch branch.rcs modified.txt -q input.txt

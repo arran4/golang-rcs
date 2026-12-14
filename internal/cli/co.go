@@ -348,7 +348,7 @@ func (opts checkoutOptions) checkoutArgs(rt *Runtime, archive, archiveMode strin
 		if mode == "" {
 			mode = archiveMode
 		}
-		ops = append(ops, rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source))
+		ops = append(ops, rcs.WithRevisionCeiling(true), rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source))
 		if opts.zone != "" {
 			ops = append(ops, rcs.WithKeywordZone{Location: zone})
 		}

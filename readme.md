@@ -409,6 +409,8 @@ keyword substitution, pass `rcs.WithKeywordMode("kv")` to `File.Checkout`.
 Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
 `rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
 `rcs.WithKeyword("Author")` adds to that selection.
+Pass `rcs.WithRevisionCeiling(true)` to allow a numeric selector to resolve to
+the greatest available revision at or below it on the same branch.
 
 ### `gorcs co` (alias `checkout`)
 
@@ -436,6 +438,36 @@ gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STA
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
 
+Both `co` and `diff` treat a complete revision number as an upper bound on its
+branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
+same branch. For checkout, a date or state filter must match the revision
+selected by a complete number. With a branch selector, the filters can select
+an earlier revision on that branch. Use `.2` for revision `2` on the default
+branch, or `.` for its tip. A symbolic name can stand in for part of a
+revision number. If `SIDE` names branch `1.1.2`, `SIDE.2` selects the same
+revision as `1.1.2.2`.
+
+### `gorcs diff`
+
+Compare a working file with the archive's default revision. Pass `-r REV`
+once to choose the archive revision, or twice to compare two archived
+revisions without a working file. Accepts revision numbers, branch numbers,
+and symbolic names. The command reads archives and working files without
+changing them.
+
+```shell
+gorcs diff file.txt
+gorcs diff -rREL -u file.txt
+gorcs diff -r1.1 -r1.2 -n file.txt,v
+```
+
+Output is a normal diff by default. Use `-u` or `-c` for unified or context
+output, `-U NUM` or `-C NUM` to set the number of context lines, and `-n`
+for an RCS edit script. `-a` treats binary inputs as text and `-q` suppresses
+progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
+time zone for labels and keyword substitution. The exit status is `0` for
+equal inputs, `1` for differences, and `2` for comparison errors.
+
 ### `gorcs clean`
 
 Remove working files that match the selected revision byte for byte after
@@ -453,6 +485,7 @@ Use `-q` to suppress output and `-qREV` to also select a revision. Existing
 short flag groups such as `-qn` keep their meaning. Use
 `--quiet-revision=REV` for a symbolic name that resembles a short flag group.
 Conflicting explicit revision selectors fail before clean changes any files.
+Clean uses the same revision ceilings and compound selectors as checkout.
 
 ### `gorcs locks`
 

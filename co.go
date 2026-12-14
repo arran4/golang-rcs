@@ -30,6 +30,11 @@ const (
 
 type WithRevision string
 
+// WithRevisionCeiling opts into GNU RCS selection, including compound symbolic
+// selectors. A complete revision number selects the greatest revision on its
+// branch at or below that number. Date and state conditions apply to that revision.
+type WithRevisionCeiling bool
+
 type WithDate time.Time
 
 // WithState limits checkout to revisions with the supplied state.
@@ -45,6 +50,7 @@ type WithLocation struct {
 //
 // Options:
 //   - WithRevision("1.2") picks a revision, branch, or symbolic name (defaults to file head)
+//   - WithRevisionCeiling(true) allows numeric selectors to resolve to older revisions on the same branch
 //   - WithDate(time.Time) picks the latest revision on the selected branch/trunk <= date
 //   - WithState("Rel") limits the selection to revisions with that state
 //   - WithTimeZoneOffset(int) sets the timezone offset (in seconds) for parsing revision dates
@@ -59,6 +65,7 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 		return nil, fmt.Errorf("nil file")
 	}
 	revision := file.Head
+	explicitRevision, useCeiling := false, false
 	lockMode := WithNoLockChange
 	var targetDate time.Time
 	var targetState string
@@ -69,6 +76,9 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 		switch v := op.(type) {
 		case WithRevision:
 			revision = string(v)
+			explicitRevision = true
+		case WithRevisionCeiling:
+			useCeiling = bool(v)
 		case WithDate:
 			targetDate = time.Time(v)
 		case WithState:
@@ -95,27 +105,31 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 		}
 	}
 
-	tag := ""
-	if revision != file.Head {
-		for _, symbol := range file.Symbols {
-			if symbol != nil && symbol.Name == revision {
-				tag = revision
-				revision = symbol.Revision
-				break
+	var selectedSymbol *Symbol
+	fixedRevision := false
+	if revision != file.Head || useCeiling && explicitRevision {
+		if !useCeiling || canonicalRevisionFields(revision) == nil {
+			selectedSymbol = file.symbolByName(revision)
+			if selectedSymbol != nil {
+				revision = selectedSymbol.Revision
 			}
 		}
-		start, err := file.checkoutStartRevision(revision)
+		var err error
+		if useCeiling {
+			revision, fixedRevision, err = file.checkoutCeilingRevision(revision)
+		} else {
+			revision, err = file.checkoutStartRevision(revision)
+		}
 		if err != nil {
 			return nil, err
 		}
-		revision = start
 	}
 	if !targetDate.IsZero() || targetState != "" {
 		defaultZone := time.UTC
 		if targetLocation != nil {
 			defaultZone = targetLocation
 		}
-		resolved, err := file.resolveRevisionByCriteria(revision, targetState, targetDate, defaultZone)
+		resolved, err := file.resolveRevisionByCriteria(revision, targetState, targetDate, defaultZone, fixedRevision)
 		if err != nil {
 			return nil, err
 		}
@@ -137,6 +151,11 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	}
 
 	if keywords.enabled {
+		tag := ""
+		// GNU RCS expands Name only for a name bound to the selected revision.
+		if selectedSymbol != nil && (!useCeiling || selectedSymbol.Revision == revision) {
+			tag = selectedSymbol.Name
+		}
 		content, err = file.substituteCheckoutKeywords(content, revision, tag, user, lockMode, keywords)
 		if err != nil {
 			return nil, err
@@ -161,9 +180,157 @@ func (file *File) Checkout(user string, ops ...any) (*COVerdict, error) {
 	return v, nil
 }
 
+func (file *File) checkoutCeilingRevision(selector string) (string, bool, error) {
+	fields := file.checkoutRevisionFields(selector)
+	if fields == nil {
+		start, err := file.checkoutStartRevision(selector)
+		return start, false, err
+	}
+	if hasCVSMagicComponent(fields) {
+		fields = slices.Delete(fields, len(fields)-2, len(fields)-1)
+	}
+	fixed := len(fields)%2 == 0
+	var maximum string
+	if fixed {
+		maximum = fields[len(fields)-1]
+		fields = fields[:len(fields)-1]
+	}
+
+	best, bestOrdinal := "", ""
+	for _, head := range file.RevisionHeads {
+		revision := head.Revision.String()
+		if fixed && revision == selector {
+			return revision, true, nil
+		}
+		candidate := canonicalRevisionFields(revision)
+		if len(candidate) != len(fields)+1 || !slices.Equal(candidate[:len(fields)], fields) {
+			continue
+		}
+		ordinal := candidate[len(fields)]
+		if fixed && compareRevisionOrdinal(ordinal, maximum) > 0 {
+			continue
+		}
+		if best == "" || compareRevisionOrdinal(ordinal, bestOrdinal) > 0 {
+			best, bestOrdinal = revision, ordinal
+		}
+	}
+	if best == "" {
+		return "", false, fmt.Errorf("no revision on branch %q matches %q", strings.Join(fields, "."), selector)
+	}
+	return best, fixed, nil
+}
+
+func (file *File) checkoutRevisionFields(selector string) []string {
+	if selector == "." {
+		return file.relativeRevisionFields(".")
+	}
+	number, terminalDot := strings.CutSuffix(selector, ".")
+	if fields := canonicalRevisionFields(number); fields != nil {
+		if terminalDot && (len(fields)%2 == 0 || strings.Join(fields, ".") != number) {
+			return nil
+		}
+		return fields
+	}
+	if terminalDot && strings.ContainsRune(number, '.') {
+		return nil
+	}
+
+	var fields []string
+	for number != "" {
+		if strings.HasPrefix(number, ".") {
+			// A relative selector starts again from the default branch.
+			fields = file.relativeRevisionFields(".")
+			if fields == nil {
+				return nil
+			}
+			number = strings.TrimLeft(number, ".")
+		}
+		component, rest, _ := strings.Cut(number, ".")
+		if field := canonicalRevisionFields(component); field != nil {
+			if strings.HasPrefix(rest, ".") {
+				return nil
+			}
+			fields = append(fields, field[0])
+		} else {
+			symbol := file.symbolByName(component)
+			if symbol == nil {
+				return nil
+			}
+			value := canonicalRevisionFields(symbol.Revision)
+			if value == nil {
+				return nil
+			}
+			if hasCVSMagicComponent(value) {
+				value = slices.Delete(value, len(value)-2, len(value)-1)
+			}
+			fields = append(fields, value...)
+		}
+		number = rest
+	}
+	return fields
+}
+
+func (file *File) symbolByName(name string) *Symbol {
+	for _, symbol := range file.Symbols {
+		if symbol != nil && symbol.Name == name {
+			return symbol
+		}
+	}
+	return nil
+}
+
+func (file *File) relativeRevisionFields(selector string) []string {
+	base := file.Branch
+	if base == "" {
+		base = file.Head
+	}
+	fields := canonicalRevisionFields(base)
+	if fields == nil {
+		return nil
+	}
+	if hasCVSMagicComponent(fields) {
+		fields = slices.Delete(fields, len(fields)-2, len(fields)-1)
+	} else if len(fields)%2 == 0 {
+		fields = fields[:len(fields)-1]
+	}
+	if selector == "." {
+		return fields
+	}
+	suffix := canonicalRevisionFields(strings.TrimLeft(selector, "."))
+	if suffix == nil {
+		return nil
+	}
+	return append(fields, suffix...)
+}
+
+func canonicalRevisionFields(number string) []string {
+	fields := strings.Split(number, ".")
+	for i, field := range fields {
+		if field == "" || strings.ContainsFunc(field, func(r rune) bool { return !isDigit(r) }) {
+			return nil
+		}
+		fields[i] = strings.TrimLeft(field, "0")
+		if fields[i] == "" {
+			fields[i] = "0"
+		}
+	}
+	return fields
+}
+
+func compareRevisionOrdinal(a, b string) int {
+	if len(a) != len(b) {
+		return len(a) - len(b)
+	}
+	return strings.Compare(a, b)
+}
+
+func hasCVSMagicComponent(fields []string) bool {
+	return len(fields) > 3 && len(fields)%2 == 0 && fields[len(fields)-2] == "0"
+}
+
 func (file *File) checkoutStartRevision(selector string) (string, error) {
 	parts := strings.Split(selector, ".")
-	if len(parts) > 3 && len(parts)%2 == 0 && parts[len(parts)-2] == "0" {
+	if hasCVSMagicComponent(parts) {
 		// CVS represents symbolic branch numbers with a penultimate zero.
 		parts = slices.Delete(parts, len(parts)-2, len(parts)-1)
 		selector = strings.Join(parts, ".")
@@ -191,7 +358,15 @@ func onBranch(revision, branch string) bool {
 	return ok && remainder != "" && !strings.ContainsRune(remainder, '.')
 }
 
-func (file *File) checkoutCandidates(start string) ([]*RevisionHead, error) {
+func (file *File) checkoutCandidates(start string, fixedRevision bool) ([]*RevisionHead, error) {
+	if fixedRevision {
+		for _, head := range file.RevisionHeads {
+			if head.Revision.String() == start {
+				return []*RevisionHead{head}, nil
+			}
+		}
+		return nil, fmt.Errorf("revision %q not found", start)
+	}
 	var chain []*RevisionHead
 	if strings.Count(start, ".") > 1 {
 		branch := start[:strings.LastIndexByte(start, '.')]
@@ -224,8 +399,8 @@ func (file *File) checkoutCandidates(start string) ([]*RevisionHead, error) {
 	return chain, nil
 }
 
-func (file *File) resolveRevisionByCriteria(start, state string, targetDate time.Time, defaultZone *time.Location) (string, error) {
-	chain, err := file.checkoutCandidates(start)
+func (file *File) resolveRevisionByCriteria(start, state string, targetDate time.Time, defaultZone *time.Location, fixedRevision bool) (string, error) {
+	chain, err := file.checkoutCandidates(start, fixedRevision)
 	if err != nil {
 		return "", err
 	}

@@ -159,7 +159,7 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 			args = append(args, rcs.WithKeywordZone{Location: opts.zone})
 		}
 		if revision != "" {
-			args = append(args, rcs.WithRevision(revision))
+			args = append(args, rcs.WithRevision(revision), rcs.WithRevisionCeiling(true))
 		}
 		result, err := parsed.Checkout(opts.user, args...)
 		if err != nil {
