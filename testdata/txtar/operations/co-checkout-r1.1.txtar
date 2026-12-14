@@ -52,7 +52,6 @@ co
 -- expected.txt --
 ONE
 TWO
-
 -- generator.sh --
 # 05-co-checkout-r1.1.sh
 #!/usr/bin/env bash
@@ -92,5 +91,7 @@ $(cat input.txt,v)
 co
 
 # -- expected.txt --
-$(cat file.txt)
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 EOF

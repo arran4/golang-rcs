@@ -177,7 +177,7 @@ func (c *AccessList) NewAccessListAppend() *AccessListAppend {
 
 	v.CommandAction = func(c *AccessListAppend) error {
 
-		err := cli.AccessListAppend(c.fromFile, c.toFiles...)
+		err := cli.AccessListAppend(c.rt, c.fromFile, c.toFiles...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

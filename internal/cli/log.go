@@ -2,7 +2,7 @@ package cli
 
 import (
 	"fmt"
-	"os"
+	"io"
 	"strings"
 
 	rcs "github.com/arran4/golang-rcs"
@@ -12,35 +12,27 @@ import (
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: -rev revision to change
 //	message: -m new log message
 //	files: ... List of working files to process
-func LogMessageChange(revision, message string, files ...string) error {
+func LogMessageChange(rt *Runtime, revision, message string, files ...string) error {
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
+		parsedFile, err := parseArchiveFromRuntime(rt, rcsFile)
 		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
-		}
-
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
+			return err
 		}
 
 		if err := parsedFile.ChangeLogMessage(revision, message); err != nil {
 			return fmt.Errorf("change log message in %s: %w", rcsFile, err)
 		}
 
-		// Write back the file
-		if err := replaceArchive(rcsFile, []byte(parsedFile.String())); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsedFile.String()), rt); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 	}
@@ -51,26 +43,19 @@ func LogMessageChange(revision, message string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: -rev revision to print
 //	files: ... List of working files to process
-func LogMessagePrint(revision string, files ...string) error {
+func LogMessagePrint(rt *Runtime, revision string, files ...string) error {
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
+		parsedFile, err := parseArchiveFromRuntime(rt, rcsFile)
 		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
-		}
-
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
+			return err
 		}
 
 		msg, err := parsedFile.GetLogMessage(revision)
@@ -78,7 +63,7 @@ func LogMessagePrint(revision string, files ...string) error {
 			return fmt.Errorf("get log message in %s: %w", rcsFile, err)
 		}
 
-		fmt.Printf("File: %s Revision: %s\n%s\n", file, revision, msg)
+		_, _ = fmt.Fprintf(rt.stdout(), "File: %s Revision: %s\n%s\n", file, revision, msg)
 	}
 	return nil
 }
@@ -87,33 +72,26 @@ func LogMessagePrint(revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	files: ... List of working files to process
-func LogMessageList(files ...string) error {
+func LogMessageList(rt *Runtime, files ...string) error {
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
+		parsedFile, err := parseArchiveFromRuntime(rt, rcsFile)
 		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
+			return err
 		}
 
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
-		}
-
-		fmt.Printf("File: %s\n", file)
+		_, _ = fmt.Fprintf(rt.stdout(), "File: %s\n", file)
 		logs := parsedFile.ListLogMessages()
 		for _, log := range logs {
-			fmt.Printf("Revision: %s\n%s\n", log.Revision, log.Log)
+			_, _ = fmt.Fprintf(rt.stdout(), "Revision: %s\n%s\n", log.Revision, log.Log)
 		}
-		fmt.Println()
+		_, _ = fmt.Fprintln(rt.stdout())
 	}
 	return nil
 }
@@ -122,12 +100,13 @@ func LogMessageList(files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	filterStr: -F --filter filter string
 //	stateFilter: -s state filters
 //	files: ... List of working files to process
-func Log(filterStr string, stateFilter string, files ...string) error {
+func Log(rt *Runtime, filterStr string, stateFilter string, files ...string) error {
 	if len(files) > 0 && files[0] == "filter-reference" {
-		printFilterReference()
+		printFilterReference(rt.stdout())
 		return nil
 	}
 
@@ -171,39 +150,46 @@ func Log(filterStr string, stateFilter string, files ...string) error {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
+		parsedFile, err := parseArchiveFromRuntime(rt, rcsFile)
 		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
+			return err
 		}
 
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
-		}
-
-		if err := rcs.PrintRLog(os.Stdout, parsedFile, rcsFile, file, combinedFilter); err != nil {
+		if err := rcs.PrintRLog(rt.stdout(), parsedFile, rcsFile, file, combinedFilter); err != nil {
 			return fmt.Errorf("print rlog %s: %w", rcsFile, err)
 		}
 	}
 	return nil
 }
 
-func printFilterReference() {
-	fmt.Println("Filter Reference:")
-	fmt.Println()
-	fmt.Println("Filtering allows selecting specific revisions based on criteria.")
-	fmt.Println("Syntax:")
-	fmt.Println("  state=<value>       Select revisions with the given state.")
-	fmt.Println("  s=<value>           Alias for state.")
-	fmt.Println("  state in (val ...)  Select revisions where state matches one of the values.")
-	fmt.Println("  <expr> OR <expr>    Logical OR.")
-	fmt.Println("  <expr> || <expr>    Logical OR.")
-	fmt.Println()
-	fmt.Println("Examples:")
-	fmt.Println("  state=Rel")
-	fmt.Println("  s=Exp || s=Prod")
-	fmt.Println("  state in (Rel Prod)")
+func parseArchiveFromRuntime(rt *Runtime, rcsFile string) (*rcs.File, error) {
+	f, err := rt.fs().Open(rt.path(rcsFile))
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", rcsFile, err)
+	}
+	parsedFile, err := rcs.ParseFile(f)
+	if closeErr := f.Close(); closeErr != nil {
+		return nil, fmt.Errorf("close %s: %w", rcsFile, closeErr)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("parse %s: %w", rcsFile, err)
+	}
+	return parsedFile, nil
+}
+
+func printFilterReference(w io.Writer) {
+	_, _ = fmt.Fprintln(w, "Filter Reference:")
+	_, _ = fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w, "Filtering allows selecting specific revisions based on criteria.")
+	_, _ = fmt.Fprintln(w, "Syntax:")
+	_, _ = fmt.Fprintln(w, "  state=<value>       Select revisions with the given state.")
+	_, _ = fmt.Fprintln(w, "  s=<value>           Alias for state.")
+	_, _ = fmt.Fprintln(w, "  state in (val ...)  Select revisions where state matches one of the values.")
+	_, _ = fmt.Fprintln(w, "  <expr> OR <expr>    Logical OR.")
+	_, _ = fmt.Fprintln(w, "  <expr> || <expr>    Logical OR.")
+	_, _ = fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w, "Examples:")
+	_, _ = fmt.Fprintln(w, "  state=Rel")
+	_, _ = fmt.Fprintln(w, "  s=Exp || s=Prod")
+	_, _ = fmt.Fprintln(w, "  state in (Rel Prod)")
 }

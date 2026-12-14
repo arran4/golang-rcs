@@ -35,7 +35,6 @@ co
 
 -- expected.txt --
 LOCKME
-
 -- expected.txt,v --
 head	1.1;
 access;
@@ -101,8 +100,9 @@ $(cat input.txt,v)
 co
 
 # -- expected.txt --
-LOCKME
-
+EOF
+cat file.txt >> "$OLDPWD/$OUT"
+cat >> "$OLDPWD/$OUT" <<EOF
 # -- expected.txt,v --
 $(cat file.txt,v)
 EOF

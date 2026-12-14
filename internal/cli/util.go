@@ -2,18 +2,26 @@ package cli
 
 import (
 	"fmt"
-	"golang.org/x/exp/mmap"
 	"io"
 	"os"
+
+	"golang.org/x/exp/mmap"
 )
 
 // ensureFiles checks if file arguments are provided.
 // If not, it checks stdin:
 // - If stdin is a TTY, it returns an error.
 // - If stdin is a pipe/file, it returns []string{"-"} to read from stdin.
-func ensureFiles(files []string) ([]string, error) {
+func ensureFiles(files []string, ops ...any) ([]string, error) {
 	if len(files) > 0 {
 		return files, nil
+	}
+	rt := resolveRuntime(ops...)
+	if rt != nil && rt.StdinIsPipe != nil {
+		if !*rt.StdinIsPipe {
+			return nil, fmt.Errorf("no input files provided")
+		}
+		return []string{"-"}, nil
 	}
 
 	stat, err := os.Stdin.Stat()
@@ -39,12 +47,14 @@ func (m *mmapReadCloser) Close() error {
 	return m.closer()
 }
 
-func OpenFile(filename string, useMmap bool) (io.ReadCloser, error) {
+func OpenFile(filename string, useMmap bool, ops ...any) (io.ReadCloser, error) {
+	rt := resolveRuntime(ops...)
 	if filename == "-" {
-		return io.NopCloser(os.Stdin), nil
+		return io.NopCloser(rt.stdin()), nil
 	}
-	if useMmap {
-		r, err := mmap.Open(filename)
+	full := rt.path(filename)
+	if useMmap && rt.FS == nil {
+		r, err := mmap.Open(full)
 		if err != nil {
 			return nil, err
 		}
@@ -54,7 +64,7 @@ func OpenFile(filename string, useMmap bool) (io.ReadCloser, error) {
 			closer:        r.Close,
 		}, nil
 	}
-	f, err := os.Open(filename)
+	f, err := rt.fs().Open(full)
 	if err != nil {
 		return nil, err
 	}

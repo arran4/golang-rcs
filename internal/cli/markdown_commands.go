@@ -12,27 +12,28 @@ import (
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
 //	files: ... List of files to process, or - for stdin
-func ToMarkdown(output string, force bool, files ...string) error {
+func ToMarkdown(rt *Runtime, output string, force bool, files ...string) error {
 	var err error
-	if files, err = ensureFiles(files); err != nil {
+	if files, err = ensureFiles(files, rt); err != nil {
 		return err
 	}
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
 	for _, fn := range files {
-		if err := processFileToMarkdown(fn, output, force); err != nil {
+		if err := processFileToMarkdown(rt, fn, output, force); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func processFileToMarkdown(fn string, output string, force bool) error {
-	f, err := OpenFile(fn, false)
+func processFileToMarkdown(rt *Runtime, fn string, output string, force bool) error {
+	f, err := OpenFile(fn, false, rt)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
@@ -51,18 +52,18 @@ func processFileToMarkdown(fn string, output string, force bool) error {
 	b := []byte(outString)
 
 	if output == "-" {
-		fmt.Printf("%s", b)
+		_, _ = fmt.Fprintf(rt.stdout(), "%s", b)
 	} else if output != "" {
-		if err := writeOutput(output, b, force); err != nil {
+		if err := writeOutput(output, b, force, rt); err != nil {
 			return err
 		}
 	} else if fn == "-" {
 		// When reading from stdin and no output file specified, write to stdout
-		fmt.Printf("%s", b)
+		_, _ = fmt.Fprintf(rt.stdout(), "%s", b)
 	} else {
 		// Default output: filename + .md
 		outPath := fn + ".md"
-		if err := writeOutput(outPath, b, force); err != nil {
+		if err := writeOutput(outPath, b, force, rt); err != nil {
 			return err
 		}
 	}
@@ -116,28 +117,31 @@ func rcsFileToMarkdown(f *rcs.File) (string, error) {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
-func FromMarkdown(output string, force, useMmap bool, files ...string) error {
+func FromMarkdown(rt *Runtime, output string, force, useMmap, globalMmap bool, files ...string) error {
 	var err error
-	if files, err = ensureFiles(files); err != nil {
+	if files, err = ensureFiles(files, rt); err != nil {
 		return err
 	}
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
+	effectiveMmap := useMmap || globalMmap
 	for _, fn := range files {
-		if err := processFileFromMarkdown(fn, output, force, useMmap); err != nil {
+		if err := processFileFromMarkdown(rt, fn, output, force, effectiveMmap); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func processFileFromMarkdown(fn string, output string, force, useMmap bool) error {
-	f, err := OpenFile(fn, useMmap)
+func processFileFromMarkdown(rt *Runtime, fn string, output string, force, useMmap bool) error {
+	f, err := OpenFile(fn, useMmap, rt)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
@@ -153,13 +157,13 @@ func processFileFromMarkdown(fn string, output string, force, useMmap bool) erro
 	outBytes := []byte(r.String())
 
 	if output == "-" {
-		fmt.Print(string(outBytes))
+		_, _ = fmt.Fprint(rt.stdout(), string(outBytes))
 	} else if output != "" {
-		if err := writeOutput(output, outBytes, force); err != nil {
+		if err := writeOutput(output, outBytes, force, rt); err != nil {
 			return err
 		}
 	} else if fn == "-" {
-		fmt.Print(string(outBytes))
+		_, _ = fmt.Fprint(rt.stdout(), string(outBytes))
 	} else {
 		// Default output: remove .md suffix, append ,v if not present
 		outPath := fn
@@ -169,7 +173,7 @@ func processFileFromMarkdown(fn string, output string, force, useMmap bool) erro
 		if !strings.HasSuffix(outPath, ",v") {
 			outPath += ",v"
 		}
-		if err := writeOutput(outPath, outBytes, force); err != nil {
+		if err := writeOutput(outPath, outBytes, force, rt); err != nil {
 			return err
 		}
 	}

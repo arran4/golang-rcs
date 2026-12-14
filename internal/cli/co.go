@@ -149,10 +149,14 @@ func isLockedBy(f *rcs.File, user, revision string) bool {
 }
 
 func currentLoggedInUser() string {
-	if u := strings.TrimSpace(os.Getenv("USER")); u != "" {
+	return currentLoggedInUserWithRuntime(nil)
+}
+
+func currentLoggedInUserWithRuntime(rt *Runtime) string {
+	if u := strings.TrimSpace(rt.getenv("USER")); u != "" {
 		return u
 	}
-	if u := strings.TrimSpace(os.Getenv("USERNAME")); u != "" {
+	if u := strings.TrimSpace(rt.getenv("USERNAME")); u != "" {
 		return u
 	}
 	return "unknown"

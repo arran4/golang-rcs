@@ -6,7 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
+	"github.com/arran4/golang-rcs/internal/cli"
 	"golang.org/x/tools/txtar"
 )
 
@@ -22,44 +24,36 @@ func TestBranchesDefaultSet_FromOperation3049(t *testing.T) {
 		parts[f.Name] = string(f.Data)
 	}
 
-	tmp := t.TempDir()
-	workingPath := filepath.Join(tmp, "input.txt")
-	rcsPath := workingPath + ",v"
-	if err := os.WriteFile(workingPath, []byte(parts["input.txt"]), 0644); err != nil {
-		t.Fatalf("write working file: %v", err)
-	}
-	if err := os.WriteFile(rcsPath, []byte(parts["input.txt,v"]), 0644); err != nil {
-		t.Fatalf("write rcs file: %v", err)
-	}
-
-	cmd, err := NewRoot("gorcs", "", "", "")
-	if err != nil {
-		t.Fatalf("NewRoot error: %v", err)
-	}
-	if err := cmd.Execute([]string{"branches", "default", "set", "-name", "1.1.1.1", workingPath}); err != nil {
-		t.Fatalf("execute branches default set: %v", err)
+	mem := cli.NewMemFS(fstest.MapFS{
+		"work/input.txt":   &fstest.MapFile{Data: []byte(parts["input.txt"]), Mode: 0o644},
+		"work/input.txt,v": &fstest.MapFile{Data: []byte(parts["input.txt,v"]), Mode: 0o644},
+	})
+	var stdout, stderr bytes.Buffer
+	status := generatedRunWithRuntime(
+		[]string{"branches", "default", "set", "-name", "1.1.1.1", "input.txt"},
+		&cli.Runtime{FS: mem, Dir: "work", Stdout: &stdout, Stderr: &stderr},
+	)
+	if status != 0 {
+		t.Fatalf("execute branches default set status=%d stderr=%q", status, stderr.String())
 	}
 
-	got, err := os.ReadFile(rcsPath)
+	got, err := mem.ReadFile("work/input.txt,v")
 	if err != nil {
 		t.Fatalf("read updated rcs: %v", err)
 	}
 	want := strings.TrimSpace(parts["expected.txt,v"])
-	if diff := bytes.Compare([]byte(strings.TrimSpace(string(got))), []byte(want)); diff != 0 {
-		t.Fatalf("updated rcs does not match expected")
+	if !bytes.Equal([]byte(strings.TrimSpace(string(got))), []byte(want)) {
+		t.Fatalf("updated rcs does not match expected\ngot:\n%s\nwant:\n%s", got, want)
 	}
 }
 
 func TestBranchesDefaultSet_InvalidBranch(t *testing.T) {
-	cmd, err := NewRoot("gorcs", "", "", "")
-	if err != nil {
-		t.Fatalf("NewRoot error: %v", err)
-	}
-	err = cmd.Execute([]string{"branches", "default", "set", "-name", "main", "input.txt"})
-	if err == nil {
+	var stderr bytes.Buffer
+	status := generatedRunWithRuntime([]string{"branches", "default", "set", "-name", "main", "input.txt"}, &cli.Runtime{Stderr: &stderr})
+	if status == 0 {
 		t.Fatal("expected error for invalid branch name")
 	}
-	if !strings.Contains(err.Error(), "invalid default branch name") {
-		t.Fatalf("unexpected error: %v", err)
+	if !strings.Contains(stderr.String(), "invalid default branch name") {
+		t.Fatalf("unexpected error: %q", stderr.String())
 	}
 }

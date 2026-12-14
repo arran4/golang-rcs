@@ -177,7 +177,7 @@ func (c *State) NewStateGet() *StateGet {
 
 	v.CommandAction = func(c *StateGet) error {
 
-		err := cli.StateGet(c.revision, c.files...)
+		err := cli.StateGet(c.rt, c.revision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
