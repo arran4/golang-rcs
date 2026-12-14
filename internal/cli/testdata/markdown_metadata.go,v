@@ -1,0 +1,58 @@
+head	1.2;
+access;
+symbols;
+locks; strict;
+integrity	@int@@123
+checksum@;
+comment	@# @;
+
+
+1.2
+date	2020.01.02.00.00.00;	author user;	state Exp;
+branches;
+next	1.1;
+owner	640;
+group	15;
+permissions	644;
+hardlinks	stringize.m4 @stringize.m4@;
+deltatype	text;
+kopt	@kv@;
+mergepoint	1.1;
+filename	@src/has space@;
+username	user;
+extra	word : @escaped @@; and
+#### Log
+multiple lines@;
+empty-extension;
+
+1.1
+date	2020.01.01.00.00.00;	author user;	state Exp;
+branches;
+next	;
+owner;
+extra	@first revision@;
+
+
+desc
+@Sample
+@
+
+
+1.2
+log
+@Update
+@
+text
+@Two
+@
+
+
+1.1
+log
+@Initial
+@
+text
+@d1 1
+a1 1
+One
+@
