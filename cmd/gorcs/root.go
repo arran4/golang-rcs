@@ -213,6 +213,18 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewComment() })
+		c.Commands["comment"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewDescription() })
+		c.Commands["description"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewFormat() })
 		c.Commands["format"] = subCmd
 
@@ -263,6 +275,12 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewState() })
 		c.Commands["state"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewSymbols() })
+		c.Commands["symbols"] = subCmd
 
 	}
 

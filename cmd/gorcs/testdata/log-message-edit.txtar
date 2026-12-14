@@ -1,0 +1,451 @@
+GNU RCS log edits and verbatim message compatibility.
+-- input.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols
+	SIDE:1.1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+trunk one with @@
+@
+
+
+1.1.2.1
+log
+@branch-one
+@
+text
+@d1 1
+a1 1
+branch one with @@
+@
+-- branch-edited.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols
+	SIDE:1.1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+trunk one with @@
+@
+
+
+1.1.2.1
+log
+@revised @@ branch
+second line
+@
+text
+@d1 1
+a1 1
+branch one with @@
+@
+-- head-edited.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols
+	SIDE:1.1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@revised head
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+trunk one with @@
+@
+
+
+1.1.2.1
+log
+@branch-one
+@
+text
+@d1 1
+a1 1
+branch one with @@
+@
+-- binary.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBiaW5hcnkAYm9keQ0KbGl0ZXJhbCBAQCAKbm8gZmluYWwgTEZACg==
+-- binary-edited.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDUuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkByZXZpc2Vk
+IGhlYWQKQAp0ZXh0CkBiaW5hcnkAYm9keQ0KbGl0ZXJhbCBAQCAKbm8gZmluYWwgTEZACg==
+-- raw-edited.rcs.quote --
+"head\t1.2;\n"
+"access\n"
+"\talice\n"
+"\tbob;\n"
+"symbols\n"
+"\tSIDE:1.1.2;\n"
+"locks; strict;\n"
+"comment\t@# @;\n"
+"\n"
+"\n"
+"1.2\n"
+"date\t2026.01.03.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t1.1;\n"
+"\n"
+"1.1\n"
+"date\t2026.01.02.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches\n"
+"\t1.1.2.1;\n"
+"next\t;\n"
+"\n"
+"1.1.2.1\n"
+"date\t2026.01.04.03.04.05;\tauthor tester;\tstate Exp;\n"
+"branches;\n"
+"next\t;\n"
+"\n"
+"\n"
+"desc\n"
+"@@\n"
+"\n"
+"\n"
+"1.2\n"
+"log\n"
+"@second\n"
+"@\n"
+"text\n"
+"@trunk two\n"
+"@\n"
+"\n"
+"\n"
+"1.1\n"
+"log\n"
+"@first\n"
+"@\n"
+"text\n"
+"@d1 1\n"
+"a1 1\n"
+"trunk one with @@\n"
+"@\n"
+"\n"
+"\n"
+"1.1.2.1\n"
+"log\n"
+"@  verbatim @@ message\r\n"
+"last line without LF  @\n"
+"text\n"
+"@d1 1\n"
+"a1 1\n"
+"branch one with @@\n"
+"@\n"
+-- cleared.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols
+	SIDE:1.1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+trunk one with @@
+@
+
+
+1.1.2.1
+log
+@@
+text
+@d1 1
+a1 1
+branch one with @@
+@
+-- missing-log.rcs --
+head	1.2;
+access
+	alice
+	bob;
+symbols
+	SIDE:1.1.2;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@trunk two
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+trunk one with @@
+@
+
+
+1.1.2.1
+text
+@d1 1
+a1 1
+branch one with @@
+@
+-- malformed.rcs.quote --
+"head\t1.2;\naccess\n\tal"
+-- modified.txt.base64 --
+bG9jYWwgY2hhbmdlcwANCndpdGhvdXQgZmluYWwgTEY=
+-- branch.message --
+revised @ branch
+second line
+-- head.message --
+revised head
+-- raw.message.quote --
+"  verbatim @ message\r\nlast line without LF  "
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LC_ALL=C LOGNAME=tester USER=tester
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk one with @\n' > input.txt
+ci -q -i -l -mfirst -wtester -d2026-01-02T03:04:05Z input.txt
+printf 'trunk two\n' > input.txt
+ci -q -u -msecond -wtester -d2026-01-03T03:04:05Z input.txt
+co -q -l1.1 input.txt
+printf 'branch one with @\n' > input.txt
+ci -q -u -r1.1.2 -mbranch-one -wtester -d2026-01-04T03:04:05Z input.txt
+rcs -q -nSIDE:1.1.2 -aalice,bob input.txt
+cp input.txt,v input.rcs
+
+printf 'binary\000body\r\nliteral @ \nno final LF' > blob.bin
+rcs -q -i -kb blob.bin
+ci -q -mbinary -wtester -d2026-01-05T03:04:05Z blob.bin </dev/null
+cp blob.bin,v binary.rcs
+printf 'local changes\000\r\nwithout final LF' > modified.txt
+
+branch_msg=$'revised @ branch\nsecond line\n'
+head_msg=$'revised head\n'
+raw_msg=$'  verbatim @ message\r\nlast line without LF  '
+printf '%s' "$branch_msg" > branch.message
+printf '%s' "$head_msg" > head.message
+printf '%s' "$raw_msg" > raw.message
+
+rcs -q "-m1.1.2.1:$branch_msg" input.txt,v
+cp input.txt,v branch-edited.rcs
+cp input.rcs restored,v
+mv -f restored,v input.txt,v
+rcs -q "-m1.2:$head_msg" input.txt,v
+cp input.txt,v head-edited.rcs
+rcs -q "-m1.1:$head_msg" blob.bin,v
+cp blob.bin,v binary-edited.rcs
+cp input.rcs restored,v
+mv -f restored,v input.txt,v
+if rcs -q "-m9.9:$head_msg" input.txt,v 2>/dev/null; then exit 1; fi
+cmp input.rcs input.txt,v
+
+# Generate the exact byte expectations for the pre-existing verbatim mode.
+# Native rcs normalizes the message passed to -m.
+python3 - <<'PYTHON'
+from pathlib import Path
+
+source = Path("input.rcs").read_bytes()
+prologue = b"1.1.2.1\n"
+old = prologue + b"log\n@branch-one\n@\n"
+assert source.count(old) == 1
+for name, message in (("raw-edited", Path("raw.message").read_bytes()), ("cleared", b"")):
+    field = b"log\n@" + message.replace(b"@", b"@@") + b"@\n"
+    Path(name + ".rcs").write_bytes(source.replace(old, prologue + field))
+Path("missing-log.rcs").write_bytes(source.replace(old, prologue))
+Path("malformed.rcs").write_bytes(source[:20])
+PYTHON
+
+printf '%s\n' 'GNU RCS log edits and verbatim message compatibility.'
+for file in input.rcs branch-edited.rcs head-edited.rcs binary.rcs binary-edited.rcs raw-edited.rcs cleared.rcs missing-log.rcs malformed.rcs modified.txt branch.message head.message raw.message; do
+    printf '%s\n' "-- $file.base64 --"
+    base64 "$file"
+done

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -80,19 +81,39 @@ func writeFileExclusive(path string, data []byte, mode os.FileMode, ops ...any) 
 func replaceArchive(path string, data []byte, ops ...any) error {
 	rt := resolveRuntime(ops...)
 	fsys := rt.fs()
-	target, err := fsys.EvalSymlinks(rt.path(path))
+	target, info, err := archiveSnapshot(rt.path(path), fsys)
 	if err != nil {
 		return err
+	}
+	return replaceArchiveFromSnapshot(target, info, data, fsys)
+}
+
+func archiveSnapshot(path string, ops ...any) (string, os.FileInfo, error) {
+	fsys := resolveFS(ops...)
+	target, err := fsys.EvalSymlinks(path)
+	if err != nil {
+		return "", nil, err
 	}
 	info, err := fsys.Stat(target)
 	if err != nil {
-		return err
+		return "", nil, err
 	}
 	if !info.Mode().IsRegular() {
-		return fmt.Errorf("%s is not a regular file", path)
+		return "", nil, fmt.Errorf("%s is not a regular file", path)
 	}
+	return target, info, nil
+}
 
-	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
+func replaceArchiveFromSnapshot(target string, info os.FileInfo, data []byte, ops ...any) error {
+	fsys := resolveFS(ops...)
+	return stageArchiveReplacement(target, info.Mode().Perm(), data, func() error {
+		return checkUnchanged(target, info, fsys)
+	}, fsys)
+}
+
+func stageArchiveReplacement(target string, mode os.FileMode, data []byte, recheck func() error, ops ...any) error {
+	fsys := resolveFS(ops...)
+	temp, err := stageFile(target, mode, func(w io.Writer) error {
 		_, err := w.Write(data)
 		return err
 	}, fsys)
@@ -100,6 +121,11 @@ func replaceArchive(path string, data []byte, ops ...any) error {
 		return err
 	}
 	defer func() { _ = removeStagedFile(temp, fsys) }()
+	if recheck != nil {
+		if err := recheck(); err != nil {
+			return err
+		}
+	}
 	return replaceStagedFile(temp, target, fsys)
 }
 
@@ -177,4 +203,37 @@ func removeStagedFile(path string, ops ...any) error {
 		return fsys.Remove(path)
 	}
 	return err
+}
+
+func editArchiveFile(path string, edit func([]byte) ([]byte, error), ops ...any) error {
+	rt := resolveRuntime(ops...)
+	fsys := rt.fs()
+	target, err := fsys.EvalSymlinks(rt.path(path))
+	if err != nil {
+		return fmt.Errorf("resolve %s: %w", path, err)
+	}
+	info, err := fsys.Stat(target)
+	if err != nil {
+		return fmt.Errorf("stat %s: %w", path, err)
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("%s is not a regular archive", path)
+	}
+	original, err := fsys.ReadFile(target)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", path, err)
+	}
+	updated, err := edit(original)
+	if err != nil {
+		return fmt.Errorf("edit archive %s: %w", path, err)
+	}
+	if bytes.Equal(original, updated) {
+		return nil
+	}
+	if err := stageArchiveReplacement(target, info.Mode().Perm(), updated, func() error {
+		return checkUnchangedContents(target, info, original, fsys)
+	}, fsys); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	return nil
 }
