@@ -9,27 +9,82 @@ import (
 	"runtime"
 )
 
+func resolveRuntime(ops ...any) *Runtime {
+	var rt *Runtime
+	var fsys FileSystem
+	for _, op := range ops {
+		switch v := op.(type) {
+		case *Runtime:
+			if v != nil {
+				rt = v
+			}
+		case fsOption:
+			if v.fs != nil {
+				fsys = v.fs
+			}
+		case FileSystem:
+			if v != nil {
+				fsys = v
+			}
+		}
+	}
+	if rt == nil {
+		if fsys == nil {
+			return nil
+		}
+		return &Runtime{FS: fsys}
+	}
+	if fsys != nil && rt.FS == nil {
+		cp := *rt
+		cp.FS = fsys
+		return &cp
+	}
+	return rt
+}
+
+// writeOutput writes a new file exclusively or replaces it when force is true.
+func writeOutput(path string, data []byte, force bool, ops ...any) error {
+	rt := resolveRuntime(ops...)
+	err := writeFileExclusive(path, data, 0644, rt)
+	if os.IsExist(err) {
+		if !force {
+			return fmt.Errorf("output file %s already exists, use -f to force overwrite", path)
+		}
+		err = replaceArchive(path, data, rt)
+	}
+	if err != nil {
+		return fmt.Errorf("error writing output to %s: %w", path, err)
+	}
+	_, _ = fmt.Fprintf(rt.stdout(), "Wrote: %s\n", path)
+	return nil
+}
+
 // writeFileExclusive writes a new file and removes it if writing fails.
-func writeFileExclusive(path string, data []byte, mode os.FileMode) error {
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+func writeFileExclusive(path string, data []byte, mode os.FileMode, ops ...any) error {
+	rt := resolveRuntime(ops...)
+	fsys := rt.fs()
+	full := rt.path(path)
+	file, err := fsys.OpenFile(full, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return err
 	}
 	_, writeErr := file.Write(data)
 	if err := errors.Join(writeErr, file.Close()); err != nil {
-		return errors.Join(err, removeStagedFile(path))
+		return errors.Join(err, removeStagedFile(full, fsys))
 	}
 	return nil
 }
 
 // replaceArchive preserves archive permissions and follows existing symlinks.
 // Keep the original archive in place until its replacement is complete.
-func replaceArchive(path string, data []byte) error {
-	target, err := filepath.EvalSymlinks(path)
+func replaceArchive(path string, data []byte, ops ...any) error {
+	rt := resolveRuntime(ops...)
+	fsys := rt.fs()
+	target, err := fsys.EvalSymlinks(rt.path(path))
 	if err != nil {
 		return err
 	}
-	info, err := os.Stat(target)
+	info, err := fsys.Stat(target)
 	if err != nil {
 		return err
 	}
@@ -40,16 +95,17 @@ func replaceArchive(path string, data []byte) error {
 	temp, err := stageFile(target, info.Mode().Perm(), func(w io.Writer) error {
 		_, err := w.Write(data)
 		return err
-	})
+	}, fsys)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = removeStagedFile(temp) }()
-	return replaceStagedFile(temp, target)
+	defer func() { _ = removeStagedFile(temp, fsys) }()
+	return replaceStagedFile(temp, target, fsys)
 }
 
-func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (string, error) {
-	file, err := os.CreateTemp(filepath.Dir(target), ".gorcs-*")
+func stageFile(target string, mode os.FileMode, write func(io.Writer) error, ops ...any) (string, error) {
+	fsys := resolveFS(ops...)
+	file, err := fsys.CreateTemp(filepath.Dir(target), ".gorcs-*")
 	if err != nil {
 		return "", err
 	}
@@ -62,42 +118,44 @@ func stageFile(target string, mode os.FileMode, write func(io.Writer) error) (st
 		writeErr = file.Sync()
 	}
 	if err := errors.Join(writeErr, file.Close()); err != nil {
-		return "", errors.Join(err, removeStagedFile(temp))
+		return "", errors.Join(err, removeStagedFile(temp, fsys))
 	}
 	return temp, nil
 }
 
-func replaceStagedFile(temp, target string) error {
-	err := os.Rename(temp, target)
+func replaceStagedFile(temp, target string, ops ...any) error {
+	fsys := resolveFS(ops...)
+	err := fsys.Rename(temp, target)
 	if err == nil || runtime.GOOS != "windows" || !errors.Is(err, os.ErrPermission) {
 		return err
 	}
 
 	// Windows refuses replacement of a destination with the read-only
 	// attribute set. Keep its original mode if the retry fails.
-	info, statErr := os.Lstat(target)
+	info, statErr := fsys.Lstat(target)
 	if statErr != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0200 != 0 {
 		return err
 	}
-	if writableErr := os.Chmod(target, info.Mode().Perm()|0200); writableErr != nil {
+	if writableErr := fsys.Chmod(target, info.Mode().Perm()|0200); writableErr != nil {
 		return errors.Join(err, writableErr)
 	}
-	if err := os.Rename(temp, target); err != nil {
-		return errors.Join(err, os.Chmod(target, info.Mode().Perm()))
+	if err := fsys.Rename(temp, target); err != nil {
+		return errors.Join(err, fsys.Chmod(target, info.Mode().Perm()))
 	}
 	return nil
 }
 
-func removeStagedFile(path string) error {
-	err := os.Remove(path)
+func removeStagedFile(path string, ops ...any) error {
+	fsys := resolveFS(ops...)
+	err := fsys.Remove(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
 	if runtime.GOOS == "windows" && errors.Is(err, os.ErrPermission) {
-		if chmodErr := os.Chmod(path, 0600); chmodErr != nil {
+		if chmodErr := fsys.Chmod(path, 0600); chmodErr != nil {
 			return errors.Join(err, chmodErr)
 		}
-		return os.Remove(path)
+		return fsys.Remove(path)
 	}
 	return err
 }

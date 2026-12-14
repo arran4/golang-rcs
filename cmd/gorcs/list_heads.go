@@ -178,7 +178,7 @@ func (c *RootCmd) NewListHeads() *ListHeads {
 
 	v.CommandAction = func(c *ListHeads) error {
 
-		err := cli.ListHeads(c.useMmap, c.files...)
+		err := cli.ListHeads(c.rt, c.useMmap, c.globalMmap, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

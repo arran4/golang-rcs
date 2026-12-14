@@ -3,38 +3,36 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"os/exec"
-	"path/filepath"
 	"testing"
 
 	rcs "github.com/arran4/golang-rcs"
+	"github.com/arran4/golang-rcs/internal/cli"
 )
 
-func TestJSONCommandsProcessStdio(t *testing.T) {
-	binary := filepath.Join(t.TempDir(), "gorcs.exe")
-	build := exec.Command("go", "build", "-o", binary, ".")
-	if log, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build gorcs: %v\n%s", err, log)
-	}
-
+func TestJSONCommandsInjectedStdio(t *testing.T) {
 	archive := rcs.NewFile().String()
-	toJSON := exec.Command(binary, "to-json", "-")
-	toJSON.Stdin = bytes.NewBufferString(archive)
-	encoded, err := toJSON.Output()
-	if err != nil {
-		t.Fatalf("gorcs to-json: %v", err)
+
+	var encoded, toErr bytes.Buffer
+	if status := generatedRunWithRuntime([]string{"to-json", "-"}, &cli.Runtime{
+		Stdin:  bytes.NewBufferString(archive),
+		Stdout: &encoded,
+		Stderr: &toErr,
+	}); status != 0 {
+		t.Fatalf("gorcs to-json exited %d: %s", status, toErr.String())
 	}
-	if !json.Valid(encoded) {
-		t.Fatalf("gorcs to-json wrote invalid JSON: %q", encoded)
+	if !json.Valid(encoded.Bytes()) {
+		t.Fatalf("gorcs to-json wrote invalid JSON: %q", encoded.String())
 	}
 
-	fromJSON := exec.Command(binary, "from-json", "-")
-	fromJSON.Stdin = bytes.NewReader(encoded)
-	decoded, err := fromJSON.Output()
-	if err != nil {
-		t.Fatalf("gorcs from-json: %v", err)
+	var decoded, fromErr bytes.Buffer
+	if status := generatedRunWithRuntime([]string{"from-json", "-"}, &cli.Runtime{
+		Stdin:  bytes.NewReader(encoded.Bytes()),
+		Stdout: &decoded,
+		Stderr: &fromErr,
+	}); status != 0 {
+		t.Fatalf("gorcs from-json exited %d: %s", status, fromErr.String())
 	}
-	if string(decoded) != archive {
-		t.Errorf("decoded archive = %q, want %q", decoded, archive)
+	if decoded.String() != archive {
+		t.Errorf("decoded archive = %q, want %q", decoded.String(), archive)
 	}
 }

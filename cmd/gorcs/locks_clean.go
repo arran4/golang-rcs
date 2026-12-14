@@ -132,7 +132,7 @@ func (c *Locks) NewLocksClean() *LocksClean {
 
 	v.CommandAction = func(c *LocksClean) error {
 
-		err := cli.LocksClean(c.revision, c.files...)
+		err := cli.LocksClean(c.rt, c.revision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

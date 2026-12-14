@@ -54,6 +54,10 @@ func generatedExitCode(err error) int {
 	if errors.As(err, &exit) {
 		return exit.Code
 	}
+	var usage *cmd.UsageError
+	if errors.As(err, &usage) && usage.CommandPath == "gorcs" && usage.Kind != cmd.UsageUnknownCommand {
+		return 2
+	}
 	if errors.Is(err, cmd.ErrUsage) {
 		return 1
 	}
