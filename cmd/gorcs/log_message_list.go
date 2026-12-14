@@ -162,7 +162,7 @@ func (c *LogMessage) NewLogMessageList() *LogMessageList {
 
 	v.CommandAction = func(c *LogMessageList) error {
 
-		err := cli.LogMessageList(c.files...)
+		err := cli.LogMessageList(c.rt, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

@@ -221,7 +221,7 @@ func (c *RootCmd) NewToMarkdown() *ToMarkdown {
 
 	v.CommandAction = func(c *ToMarkdown) error {
 
-		err := cli.ToMarkdown(c.output, c.force, c.files...)
+		err := cli.ToMarkdown(c.rt, c.output, c.force, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

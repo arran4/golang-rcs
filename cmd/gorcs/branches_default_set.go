@@ -177,7 +177,7 @@ func (c *BranchesDefault) NewBranchesDefaultSet() *BranchesDefaultSet {
 
 	v.CommandAction = func(c *BranchesDefaultSet) error {
 
-		err := cli.BranchesDefaultSet(c.name, c.files...)
+		err := cli.BranchesDefaultSet(c.rt, c.name, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

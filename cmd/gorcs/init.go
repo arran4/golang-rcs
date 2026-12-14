@@ -199,7 +199,7 @@ func (c *RootCmd) NewInit() *Init {
 
 	v.CommandAction = func(c *Init) error {
 
-		err := cli.Init(c.description, c.files...)
+		err := cli.Init(c.rt, c.description, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
