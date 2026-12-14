@@ -213,7 +213,7 @@ func (c *LogMessage) NewLogMessageChange() *LogMessageChange {
 
 	v.CommandAction = func(c *LogMessageChange) error {
 
-		err := cli.LogMessageChange(c.revision, c.message, c.files...)
+		err := cli.LogMessageChange(c.rt, c.revision, c.message, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

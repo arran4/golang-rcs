@@ -132,7 +132,7 @@ func (c *Locks) NewLocksNonstrict() *LocksNonstrict {
 
 	v.CommandAction = func(c *LocksNonstrict) error {
 
-		err := cli.LocksNonstrict(c.revision, c.files...)
+		err := cli.LocksNonstrict(c.rt, c.revision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {
