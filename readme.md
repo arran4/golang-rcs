@@ -193,6 +193,7 @@ still builds with Go 1.24.
 > **Note:** File modifications are beta.
 
 Sets the default branch header in one or more RCS files. Provide the branch revision (for example `1.1.1.1`), and `gorcs` stores the default branch form (`1.1.1`).
+Use unsigned numeric components. The edit preserves the rest of the archive.
 
 **Usage:**
 
@@ -465,6 +466,11 @@ gorcs locks nonstrict file.txt
 gorcs locks clean file.txt
 ```
 
+`gorcs locks lock` moves your first lock to the requested revision by default.
+Pass `--keep-existing` to retain your other locks, as GNU RCS does.
+The revision must exist, and a lock held by another user stays in place.
+`gorcs locks clean` and its `clear` alias keep the working file.
+
 ### `gorcs init`
 
 > **Note:** File modifications are beta.
@@ -557,6 +563,8 @@ gorcs access-list append -from new_users.txt,v file1.txt,v
 > **Note:** File modifications are beta.
 
 Changes the log message for a specific revision in one or more RCS files.
+The new message is stored as supplied. Bytes outside the selected log field
+retain their original formatting.
 
 **Usage:**
 
@@ -612,6 +620,7 @@ gorcs log message list file.v
 > **Note:** File modifications are beta.
 
 Sets the state for a revision in one or more RCS files.
+The state must be an RCS identifier. The edit preserves the rest of the archive.
 
 **Usage:**
 
