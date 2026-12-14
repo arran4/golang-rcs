@@ -7,8 +7,6 @@ This project was created to fill a gap in the Go ecosystem for handling RCS file
 ## Features
 
 - **Parse RCS Files:** Read RCS files into structured Go objects.
-- **Checkin Revisions:** Create new trunk revisions with `File.Checkin()` — initial, normal, force, explicit trunk revision (`N.M`), and lock/unlock with strict-lock enforcement.
-- **Checkout Revisions:** Check out revisions with `File.Checkout()` and lock management.
 - **Inspect Revisions:** Access revision metadata like author, date, state, and commit messages.
 - **Read Content:** Retrieve the log messages and raw text content of revisions.
 - **Handle Metadata:** Parse headers, descriptions, locks, strict locking, access lists, symbols, and other RCS metadata.
@@ -107,27 +105,6 @@ You can also modify the parsed structure and serialize it back to an RCS file st
 	// Print back to stdout (or file)
 	fmt.Println(rcsFile.String())
 ```
-
-### Checkin (creating new revisions)
-
-```go
-	// Check in a new revision with lock
-	verdict, err := rcsFile.Checkin("jules", "Fix typo in header", newText,
-		rcs.WithSetLock,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("New revision: %s\n", verdict.Revision)
-```
-
-Options: `WithRevision("1.5")`, `WithDate(t)`, `WithState("Rel")`,
-`WithForce{}`, `WithSetLock`, `WithClearLock`, `WithInitial{}`.
-
-Scope: checkin currently targets the **trunk** only — branch revisions (e.g.
-`1.1.1.1`) are rejected. When a strict-locking archive is used, the caller must
-hold the lock on the head revision. Stored working-file text retains its
-original line endings. See the `gorcs ci` command section for limitations.
 
 ## Data Structures
 
@@ -501,7 +478,6 @@ Without `-l` or `-u`, the working file is removed after checkin (traditional RCS
 - Only trunk revisions (`N.M`) are supported. Explicit branch checkins
   (e.g. `-r1.1.1.1`) are rejected.
 
-
 ### `gorcs co` (alias `checkout`)
 
 Check out a revision and optionally update its lock. For a working path
@@ -844,6 +820,23 @@ gorcs state ls file.v
 ```
 
 > **Note:** This command is aliased as `ls` to avoid conflict with `log message list` in the current implementation.
+
+### `gorcs revisions delete`
+
+Delete revisions from an archive. Supply a revision, a symbolic name, a
+branch selector for its latest revision, or an inclusive revision range.
+Use `:REV` for the beginning through that revision on its branch and `REV:`
+for that revision through the end of its branch.
+
+```shell
+gorcs revisions delete -o1.2 file.txt
+gorcs revisions delete --range 1.2.2.1:1.2.2.3 file.txt,v
+```
+
+The operation refuses to delete a locked revision or a branch point.
+It preserves the working file, symbolic mappings, and all archive bytes
+unrelated to the deletion. A symbol that names a deleted revision can still
+select an earlier revision under the normal checkout rules.
 
 ### `gorcs log`
 
