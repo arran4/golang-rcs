@@ -2,6 +2,7 @@ package rcs
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -88,6 +89,36 @@ func (s QuotedString) Raw() string {
 }
 
 type PhraseValues []PhraseValue
+
+// UnmarshalJSON reads the legacy array of phrase strings. The JSON strings do
+// not distinguish quoted words from unquoted ones, so use unquoted RCS words
+// when the value is an identifier or the colon delimiter.
+func (p *PhraseValues) UnmarshalJSON(data []byte) error {
+	var words []*string
+	if err := json.Unmarshal(data, &words); err != nil {
+		return err
+	}
+	if words == nil {
+		*p = nil
+		return nil
+	}
+	values := make(PhraseValues, len(words))
+	for i, word := range words {
+		if word == nil {
+			return fmt.Errorf("phrase value %d must be a string", i+1)
+		}
+		value := *word
+		if value == ":" || (value != "" && !strings.ContainsFunc(value, func(r rune) bool {
+			return r != '.' && !isIdChar(r)
+		})) {
+			values[i] = SimpleString(value)
+		} else {
+			values[i] = QuotedString(value)
+		}
+	}
+	*p = values
+	return nil
+}
 
 func (p PhraseValues) Format() {
 	for i, v := range p {
