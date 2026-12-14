@@ -99,9 +99,13 @@ func validRevisionComponent(s string) bool {
 	return true
 }
 
+func validMinorRevisionComponent(s string) bool {
+	return s == "0" || validRevisionComponent(s)
+}
+
 func validTrunkRevision(s string) bool {
 	major, minor, ok := strings.Cut(s, ".")
-	return ok && validRevisionComponent(major) && validRevisionComponent(minor)
+	return ok && validRevisionComponent(major) && validMinorRevisionComponent(minor)
 }
 
 // Compare canonical decimal components without machine integer limits.
