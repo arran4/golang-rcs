@@ -15,6 +15,7 @@ type Scanner struct {
 	sf             bufio.SplitFunc
 	lastScan       bool
 	pos            *Pos
+	byteOffset     int
 	matchSplitFunc bufio.SplitFunc
 	matchTarget    []string
 	matchError     error
@@ -38,6 +39,7 @@ func (s *Scanner) Split(split bufio.SplitFunc) {
 // There is probably a very good reason you shouldn't do this.
 func (s *Scanner) scannerWrapper(data []byte, eof bool) (advance int, token []byte, err error) {
 	a, t, err := s.sf(data, eof)
+	s.byteOffset += a
 	scanFound(t, a, s.pos)
 	return a, t, err
 }

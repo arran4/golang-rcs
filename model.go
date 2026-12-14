@@ -305,7 +305,29 @@ func (f *File) SwitchLineEnding(nl string) {
 	}
 }
 
+// WithOmitEmptyComment leaves the optional comment field out when it is empty.
+type WithOmitEmptyComment bool
+
 func (f *File) String() string {
+	return f.format(false)
+}
+
+// StringWithOptions formats an archive using the supplied options.
+// WithOmitEmptyComment preserves the absence of a comment leader.
+func (f *File) StringWithOptions(ops ...any) (string, error) {
+	omitEmptyComment := false
+	for _, op := range ops {
+		switch option := op.(type) {
+		case WithOmitEmptyComment:
+			omitEmptyComment = bool(option)
+		default:
+			return "", fmt.Errorf("unknown archive string option %T", op)
+		}
+	}
+	return f.format(omitEmptyComment), nil
+}
+
+func (f *File) format(omitEmptyComment bool) string {
 	nl := f.NewLine
 	if nl == "" {
 		nl = "\n"
@@ -397,14 +419,16 @@ func (f *File) String() string {
 		sb.WriteString(";")
 		sb.WriteString(nl)
 	}
-	commentSep := "\t"
-	if f.CommentSeparatorSpaces > 0 {
-		commentSep = strings.Repeat(" ", f.CommentSeparatorSpaces)
+	if f.Comment != "" || !omitEmptyComment {
+		commentSep := "\t"
+		if f.CommentSeparatorSpaces > 0 {
+			commentSep = strings.Repeat(" ", f.CommentSeparatorSpaces)
+		}
+		sb.WriteString("comment" + commentSep)
+		_, _ = WriteAtQuote(&sb, f.Comment)
+		sb.WriteString(";")
+		sb.WriteString(nl)
 	}
-	sb.WriteString("comment" + commentSep)
-	_, _ = WriteAtQuote(&sb, f.Comment)
-	sb.WriteString(";")
-	sb.WriteString(nl)
 	if f.Expand != "" {
 		expandSep := "\t"
 		if f.ExpandSeparatorSpaces > 0 {
