@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 
@@ -17,38 +16,19 @@ import (
 //	revision: -rev revision to change
 //	files: ... List of working files to process
 func StateAlter(rt *Runtime, state string, revision string, files ...string) error {
+	if state == "" {
+		state = "Exp"
+	}
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		b, err := rt.fs().ReadFile(rt.path(rcsFile))
-		if err != nil {
-			return fmt.Errorf("read %s: %w", rcsFile, err)
-		}
-
-		parsedFile, err := rcs.ParseFile(bytes.NewReader(b))
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
-		}
-
-		rev := revision
-		if rev == "" {
-			rev = parsedFile.Head
-		}
-
-		st := state
-		if st == "" {
-			st = "Exp"
-		}
-
-		if err := parsedFile.SetState(rev, st); err != nil {
-			return fmt.Errorf("set state in %s: %w", rcsFile, err)
-		}
-
-		if err := replaceArchive(rcsFile, []byte(parsedFile.String()), rt); err != nil {
-			return fmt.Errorf("write %s: %w", rcsFile, err)
+		if err := editArchiveFile(rcsFile, func(original []byte) ([]byte, error) {
+			return rcs.EditState(original, revision, state)
+		}, rt); err != nil {
+			return err
 		}
 	}
 	return nil
