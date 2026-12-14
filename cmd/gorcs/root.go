@@ -205,6 +205,14 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	}
 
 	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewCi() })
+		c.Commands["ci"] = subCmd
+
+		c.Commands["checkin"] = subCmd
+
+	}
+
+	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewClean() })
 		c.Commands["clean"] = subCmd
 
@@ -287,6 +295,12 @@ func NewRootWithOptions(name, version, commit, date string, opts RootOptions) (*
 	{
 		subCmd := NewLazyCommand(func() Cmd { return c.NewNormalizeRevisions() })
 		c.Commands["normalize-revisions"] = subCmd
+
+	}
+
+	{
+		subCmd := NewLazyCommand(func() Cmd { return c.NewRevisions() })
+		c.Commands["revisions"] = subCmd
 
 	}
 
