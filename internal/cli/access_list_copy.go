@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 
@@ -106,10 +107,17 @@ func readAccessSource(rt *Runtime, path string) (*rcs.File, error) {
 
 func editAccessFiles(rt *Runtime, files []string, operation any) error {
 	for _, path := range files {
-		if err := editArchiveFile(path, func(original []byte) ([]byte, error) {
-			return rcs.EditAccessList(original, operation)
-		}, rt); err != nil {
+		changed := false
+		err := editArchiveFile(path, func(original []byte) ([]byte, error) {
+			updated, err := rcs.EditAccessList(original, operation)
+			changed = err == nil && !bytes.Equal(original, updated)
+			return updated, err
+		}, rt)
+		if err != nil {
 			return err
+		}
+		if changed {
+			_, _ = fmt.Fprintf(rt.stdout(), "Wrote: %s\n", path)
 		}
 	}
 	return nil

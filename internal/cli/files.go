@@ -135,12 +135,17 @@ func checkUnchanged(path string, previous os.FileInfo, ops ...any) error {
 	if err != nil {
 		return fmt.Errorf("recheck %s: %w", path, err)
 	}
-	_, isOS := fsys.(osFS)
-	if (isOS && !os.SameFile(current, previous)) || current.Mode() != previous.Mode() ||
-		current.Size() != previous.Size() || !current.ModTime().Equal(previous.ModTime()) {
+	if !sameFileSnapshot(current, previous, fsys) {
 		return fmt.Errorf("%s changed while preparing the update", path)
 	}
 	return nil
+}
+
+func sameFileSnapshot(current, previous os.FileInfo, ops ...any) bool {
+	fsys := resolveFS(ops...)
+	_, isOS := fsys.(osFS)
+	return (!isOS || os.SameFile(current, previous)) && current.Mode() == previous.Mode() &&
+		current.Size() == previous.Size() && current.ModTime().Equal(previous.ModTime())
 }
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error, ops ...any) (string, error) {
@@ -203,7 +208,10 @@ func removeStagedFile(path string, ops ...any) error {
 func editArchiveFile(path string, edit func([]byte) ([]byte, error), ops ...any) error {
 	rt := resolveRuntime(ops...)
 	fsys := rt.fs()
-	target := rt.path(path)
+	target, err := fsys.EvalSymlinks(rt.path(path))
+	if err != nil {
+		return fmt.Errorf("resolve %s: %w", path, err)
+	}
 	info, err := fsys.Stat(target)
 	if err != nil {
 		return fmt.Errorf("stat %s: %w", path, err)
@@ -222,7 +230,9 @@ func editArchiveFile(path string, edit func([]byte) ([]byte, error), ops ...any)
 	if bytes.Equal(original, updated) {
 		return nil
 	}
-	if err := replaceArchive(path, updated, ops...); err != nil {
+	if err := stageArchiveReplacement(target, info.Mode().Perm(), updated, func() error {
+		return checkUnchangedContents(target, info, original, fsys)
+	}, fsys); err != nil {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
