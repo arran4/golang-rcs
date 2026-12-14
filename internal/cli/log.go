@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 
 	rcs "github.com/arran4/golang-rcs"
@@ -102,7 +103,7 @@ func LogMessageList(rt *Runtime, files ...string) error {
 //
 //	rt: (from parent) Injectable runtime dependencies
 //	filterStr: -F --filter filter string
-//	stateFilter: -s state filters
+//	stateFilter: -s Filter by state and use GNU rlog output
 //	files: ... List of working files to process
 func Log(rt *Runtime, filterStr string, stateFilter string, files ...string) error {
 	if len(files) > 0 && files[0] == "filter-reference" {
@@ -155,7 +156,11 @@ func Log(rt *Runtime, filterStr string, stateFilter string, files ...string) err
 			return err
 		}
 
-		if err := rcs.PrintRLog(rt.stdout(), parsedFile, rcsFile, file, combinedFilter); err != nil {
+		working := file
+		if stateFilter != "" {
+			working = strings.TrimSuffix(filepath.Base(file), ",v")
+		}
+		if err := parsedFile.WriteRLog(rt.stdout(), rcsFile, working, combinedFilter, rcs.WithNativeRLogFormat(stateFilter != "")); err != nil {
 			return fmt.Errorf("print rlog %s: %w", rcsFile, err)
 		}
 	}
