@@ -177,7 +177,7 @@ func (c *AccessList) NewAccessListCopy() *AccessListCopy {
 
 	v.CommandAction = func(c *AccessListCopy) error {
 
-		err := cli.AccessListCopy(c.fromFile, c.toFiles...)
+		err := cli.AccessListCopy(c.rt, c.fromFile, c.toFiles...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

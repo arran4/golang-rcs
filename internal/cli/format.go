@@ -1,30 +1,39 @@
 package cli
 
 import (
+	"crypto/sha256"
+	"errors"
 	"fmt"
-	rcs "github.com/arran4/golang-rcs"
 	"io"
 	"os"
+
+	rcs "github.com/arran4/golang-rcs"
 )
 
 // Format is a subcommand `gorcs format` -- Format an RCS archive
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
 //	keepTruncatedYears: --keep-truncated-years Keep truncated years (do not expand to 4 digits)
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
-func Format(output string, force, keepTruncatedYears, useMmap bool, files ...string) error {
+func Format(rt *Runtime, output string, force, keepTruncatedYears, useMmap, globalMmap bool, files ...string) error {
 	var err error
-	if files, err = ensureFiles(files); err != nil {
+	if files, err = ensureFiles(files, rt); err != nil {
 		return err
 	}
-	return runFormat(os.Stdin, os.Stdout, output, force, false, false, keepTruncatedYears, useMmap, files...)
+	return runFormatWithRuntime(rt, output, force, false, false, keepTruncatedYears, useMmap || globalMmap, files...)
 }
 
 func runFormat(stdin io.Reader, stdout io.Writer, output string, force, overwrite, stdoutFlag, keepTruncatedYears, useMmap bool, files ...string) error {
+	return runFormatWithRuntime(&Runtime{Stdin: stdin, Stdout: stdout}, output, force, overwrite, stdoutFlag, keepTruncatedYears, useMmap, files...)
+}
+
+func runFormatWithRuntime(rt *Runtime, output string, force, overwrite, stdoutFlag, keepTruncatedYears, useMmap bool, files ...string) error {
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
@@ -39,53 +48,135 @@ func runFormat(stdin io.Reader, stdout io.Writer, output string, force, overwrit
 	}
 
 	for _, fn := range files {
-		var content string
-		var err error
-
-		if fn == "-" {
-			content, err = processReader(stdin, keepTruncatedYears)
-			if err != nil {
-				return fmt.Errorf("error parsing stdin: %w", err)
-			}
-		} else {
-			// Using closure to ensure Close is called immediately after use
-			err = func() error {
-				f, openErr := OpenFile(fn, useMmap)
-				if openErr != nil {
-					return fmt.Errorf("error opening file %s: %w", fn, openErr)
-				}
-				defer func() {
-					_ = f.Close()
-				}()
-
-				content, err = processReader(f, keepTruncatedYears)
-				return err
-			}()
-			if err != nil {
-				return fmt.Errorf("error parsing file %s: %w", fn, err)
-			}
+		destination := output
+		if destination == "" {
+			destination = fn
+		}
+		toStdout := output == "-" || (output == "" && !force && (stdoutFlag || fn == "-"))
+		if !toStdout && destination == "-" {
+			return fmt.Errorf("cannot overwrite stdin")
 		}
 
-		if output == "" && force {
-			if fn == "-" {
-				return fmt.Errorf("cannot overwrite stdin")
+		readPath := fn
+		var forced formatOutput
+		if force && !toStdout {
+			var err error
+			forced, err = prepareFormatOutput(rt, destination)
+			if err != nil {
+				return fmt.Errorf("prepare output %s: %w", destination, err)
 			}
-			if err := replaceArchive(fn, []byte(content)); err != nil {
-				return fmt.Errorf("error writing file %s: %w", fn, err)
+			if destination == fn && forced.before != nil {
+				readPath = forced.target
 			}
-		} else if output != "" && output != "-" {
-			if err := writeOutput(output, []byte(content), force); err != nil {
-				return err
+		}
+		content, err := readFormatInput(rt, readPath, keepTruncatedYears, useMmap)
+		if err != nil {
+			return err
+		}
+		switch {
+		case toStdout:
+			if _, err := io.WriteString(rt.stdout(), content); err != nil {
+				return fmt.Errorf("write formatted archive to stdout: %w", err)
 			}
-			fmt.Printf("Wrote: %s\n", fn)
-		} else if output == "-" || stdoutFlag || fn == "-" {
-			// Stdout
-			_, _ = fmt.Fprint(stdout, content)
-		} else {
-			if err := writeOutput(fn, []byte(content), force); err != nil {
+		case force:
+			if err := forced.write([]byte(content)); err != nil {
+				return fmt.Errorf("write %s: %w", destination, err)
+			}
+			if output != "" {
+				_, _ = fmt.Fprintf(rt.stdout(), "Wrote: %s\n", destination)
+			}
+		default:
+			if err := writeOutput(destination, []byte(content), false, rt); err != nil {
 				return err
 			}
 		}
+	}
+	return nil
+}
+
+func readFormatInput(rt *Runtime, fn string, keepTruncatedYears, useMmap bool) (string, error) {
+	if fn == "-" {
+		content, err := processReader(rt.stdin(), keepTruncatedYears)
+		if err != nil {
+			return "", fmt.Errorf("error parsing stdin: %w", err)
+		}
+		return content, nil
+	}
+	f, err := OpenFile(fn, useMmap, rt)
+	if err != nil {
+		return "", fmt.Errorf("error opening file %s: %w", fn, err)
+	}
+	content, parseErr := processReader(f, keepTruncatedYears)
+	if err := errors.Join(parseErr, f.Close()); err != nil {
+		return "", fmt.Errorf("error reading file %s: %w", fn, err)
+	}
+	return content, nil
+}
+
+type formatOutput struct {
+	rt     *Runtime
+	path   string
+	target string
+	before os.FileInfo
+	digest *[sha256.Size]byte
+}
+
+func prepareFormatOutput(rt *Runtime, dest string) (formatOutput, error) {
+	full := rt.path(dest)
+	fsys := rt.fs()
+	if _, err := fsys.Lstat(full); errors.Is(err, os.ErrNotExist) {
+		return formatOutput{rt: rt, path: dest}, nil
+	} else if err != nil {
+		return formatOutput{}, err
+	}
+	target, before, err := archiveSnapshot(full, fsys)
+	if err != nil {
+		return formatOutput{}, err
+	}
+	output := formatOutput{rt: rt, path: dest, target: target, before: before}
+	digest, err := readFileDigest(target, before, fsys)
+	var openErr *os.PathError
+	if errors.As(err, &openErr) && openErr.Op == "open" && errors.Is(err, os.ErrPermission) {
+		// Directory permissions may allow replacement of a write-only file.
+		return output, nil
+	}
+	if err != nil {
+		return formatOutput{}, err
+	}
+	output.digest = &digest
+	return output, nil
+}
+
+func (output formatOutput) write(data []byte) error {
+	fsys := output.rt.fs()
+	if output.before == nil {
+		err := writeFileExclusive(output.path, data, 0644, output.rt)
+		if errors.Is(err, os.ErrExist) {
+			return fmt.Errorf("output appeared while preparing the update: %w", err)
+		}
+		return err
+	}
+	return stageArchiveReplacement(output.target, output.before.Mode().Perm(), data, output.recheck, fsys)
+}
+
+func (output formatOutput) recheck() error {
+	fsys := output.rt.fs()
+	target, err := fsys.EvalSymlinks(output.rt.path(output.path))
+	if err != nil {
+		return err
+	}
+	if target != output.target {
+		return fmt.Errorf("output target changed while preparing the update")
+	}
+	if output.digest == nil {
+		return checkUnchanged(target, output.before, fsys)
+	}
+	current, err := readFileDigest(target, output.before, fsys)
+	if err != nil {
+		return err
+	}
+	if current != *output.digest {
+		return fmt.Errorf("%s changed while preparing the update", output.path)
 	}
 	return nil
 }

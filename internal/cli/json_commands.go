@@ -4,43 +4,56 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 
 	rcs "github.com/arran4/golang-rcs"
 )
 
-// ToJson is a subcommand `gorcs to-json` -- Convert an RCS archive to JSON
+// ToJsonCommand is a subcommand `gorcs to-json` -- Convert an RCS archive to JSON
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
 //	indent: -I --indent Indent JSON output
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
+func ToJsonCommand(rt *Runtime, output string, force, indent, useMmap, globalMmap bool, files ...string) error {
+	return toJsonWithRuntime(rt, output, force, indent, useMmap || globalMmap, files...)
+}
+
 func ToJson(output string, force, indent, useMmap bool, files ...string) error {
+	return toJsonWithRuntime(nil, output, force, indent, useMmap, files...)
+}
+
+func toJsonWithRuntime(rt *Runtime, output string, force, indent, useMmap bool, files ...string) error {
 	var err error
-	if files, err = ensureFiles(files); err != nil {
+	if files, err = ensureFiles(files, rt); err != nil {
 		return err
 	}
-	return runToJSON(os.Stdin, os.Stdout, output, force, indent, useMmap, files...)
+	return runToJSONWithRuntime(rt, output, force, indent, useMmap, files...)
 }
 
 func runToJSON(stdin io.Reader, stdout io.Writer, output string, force, indent, useMmap bool, files ...string) error {
+	return runToJSONWithRuntime(&Runtime{Stdin: stdin, Stdout: stdout}, output, force, indent, useMmap, files...)
+}
+
+func runToJSONWithRuntime(rt *Runtime, output string, force, indent, useMmap bool, files ...string) error {
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
 	for _, fn := range files {
-		if err := processFileToJson(stdin, stdout, fn, output, force, indent, useMmap); err != nil {
+		if err := processFileToJson(rt, fn, output, force, indent, useMmap); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func processFileToJson(stdin io.Reader, stdout io.Writer, fn string, output string, force, indent, useMmap bool) error {
-	f, err := openJSONInput(stdin, fn, useMmap)
+func processFileToJson(rt *Runtime, fn string, output string, force, indent, useMmap bool) error {
+	f, err := openJSONInput(rt, fn, useMmap)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
@@ -62,45 +75,59 @@ func processFileToJson(stdin io.Reader, stdout io.Writer, fn string, output stri
 	}
 
 	if output == "-" || (output == "" && fn == "-") {
-		_, err := stdout.Write(b)
+		_, err := rt.stdout().Write(b)
 		return err
 	}
 	if output == "" {
 		output = fn + ".json"
 	}
-	return writeOutput(output, b, force)
+	return writeOutput(output, b, force, rt)
 }
 
-// FromJson is a subcommand `gorcs from-json` -- Convert JSON to an RCS archive
+// FromJsonCommand is a subcommand `gorcs from-json` -- Convert JSON to an RCS archive
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
+//	globalMmap: (from parent) Apply the global mmap setting
 //	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
+func FromJsonCommand(rt *Runtime, output string, force, useMmap, globalMmap bool, files ...string) error {
+	return fromJsonWithRuntime(rt, output, force, useMmap || globalMmap, files...)
+}
+
 func FromJson(output string, force, useMmap bool, files ...string) error {
+	return fromJsonWithRuntime(nil, output, force, useMmap, files...)
+}
+
+func fromJsonWithRuntime(rt *Runtime, output string, force, useMmap bool, files ...string) error {
 	var err error
-	if files, err = ensureFiles(files); err != nil {
+	if files, err = ensureFiles(files, rt); err != nil {
 		return err
 	}
-	return runFromJSON(os.Stdin, os.Stdout, output, force, useMmap, files...)
+	return runFromJSONWithRuntime(rt, output, force, useMmap, files...)
 }
 
 func runFromJSON(stdin io.Reader, stdout io.Writer, output string, force, useMmap bool, files ...string) error {
+	return runFromJSONWithRuntime(&Runtime{Stdin: stdin, Stdout: stdout}, output, force, useMmap, files...)
+}
+
+func runFromJSONWithRuntime(rt *Runtime, output string, force, useMmap bool, files ...string) error {
 	if output != "" && output != "-" && len(files) > 1 {
 		return fmt.Errorf("cannot specify output file with multiple input files")
 	}
 	for _, fn := range files {
-		if err := processFileFromJson(stdin, stdout, fn, output, force, useMmap); err != nil {
+		if err := processFileFromJson(rt, fn, output, force, useMmap); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func processFileFromJson(stdin io.Reader, stdout io.Writer, fn string, output string, force, useMmap bool) error {
-	f, err := openJSONInput(stdin, fn, useMmap)
+func processFileFromJson(rt *Runtime, fn string, output string, force, useMmap bool) error {
+	f, err := openJSONInput(rt, fn, useMmap)
 	if err != nil {
 		return fmt.Errorf("error with file %s: %w", fn, err)
 	}
@@ -113,7 +140,7 @@ func processFileFromJson(stdin io.Reader, stdout io.Writer, fn string, output st
 	}
 
 	if output == "-" || (output == "" && fn == "-") {
-		_, err := io.WriteString(stdout, r.String())
+		_, err := io.WriteString(rt.stdout(), r.String())
 		return err
 	}
 	if output == "" {
@@ -122,27 +149,9 @@ func processFileFromJson(stdin io.Reader, stdout io.Writer, fn string, output st
 			output += ",v"
 		}
 	}
-	return writeOutput(output, []byte(r.String()), force)
+	return writeOutput(output, []byte(r.String()), force, rt)
 }
 
-func openJSONInput(stdin io.Reader, filename string, useMmap bool) (io.ReadCloser, error) {
-	if filename == "-" {
-		return io.NopCloser(stdin), nil
-	}
-	return OpenFile(filename, useMmap)
-}
-
-func writeOutput(path string, data []byte, force bool) error {
-	err := writeFileExclusive(path, data, 0644)
-	if os.IsExist(err) {
-		if !force {
-			return fmt.Errorf("output file %s already exists, use -f to force overwrite", path)
-		}
-		err = replaceArchive(path, data)
-	}
-	if err != nil {
-		return fmt.Errorf("error writing output to %s: %w", path, err)
-	}
-	fmt.Printf("Wrote: %s\n", path)
-	return nil
+func openJSONInput(rt *Runtime, filename string, useMmap bool) (io.ReadCloser, error) {
+	return OpenFile(filename, useMmap, rt)
 }

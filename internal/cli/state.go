@@ -1,8 +1,8 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
-	"os"
 	"strings"
 
 	rcs "github.com/arran4/golang-rcs"
@@ -12,22 +12,23 @@ import (
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	state: -state new state (defaults to Exp if not provided and resetting)
 //	revision: -rev revision to change
 //	files: ... List of working files to process
-func StateAlter(state string, revision string, files ...string) error {
+func StateAlter(rt *Runtime, state string, revision string, files ...string) error {
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		b, err := os.ReadFile(rcsFile)
+		b, err := rt.fs().ReadFile(rt.path(rcsFile))
 		if err != nil {
 			return fmt.Errorf("read %s: %w", rcsFile, err)
 		}
 
-		parsedFile, err := rcs.ParseFile(strings.NewReader(string(b)))
+		parsedFile, err := rcs.ParseFile(bytes.NewReader(b))
 		if err != nil {
 			return fmt.Errorf("parse %s: %w", rcsFile, err)
 		}
@@ -46,8 +47,7 @@ func StateAlter(state string, revision string, files ...string) error {
 			return fmt.Errorf("set state in %s: %w", rcsFile, err)
 		}
 
-		// Write back the file
-		if err := replaceArchive(rcsFile, []byte(parsedFile.String())); err != nil {
+		if err := replaceArchive(rcsFile, []byte(parsedFile.String()), rt); err != nil {
 			return fmt.Errorf("write %s: %w", rcsFile, err)
 		}
 	}
@@ -58,26 +58,19 @@ func StateAlter(state string, revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	revision: -rev revision to get
 //	files: ... List of working files to process
-func StateGet(revision string, files ...string) error {
+func StateGet(rt *Runtime, revision string, files ...string) error {
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
+		parsedFile, err := parseArchiveFromRuntime(rt, rcsFile)
 		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
-		}
-
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
+			return err
 		}
 
 		rev := revision
@@ -90,7 +83,7 @@ func StateGet(revision string, files ...string) error {
 			return fmt.Errorf("get state in %s: %w", rcsFile, err)
 		}
 
-		fmt.Println(st)
+		_, _ = fmt.Fprintln(rt.stdout(), st)
 	}
 	return nil
 }
@@ -99,36 +92,29 @@ func StateGet(revision string, files ...string) error {
 //
 // Flags:
 //
+//	rt: (from parent) Injectable runtime dependencies
 //	files: ... List of working files to process
-func StateLs(files ...string) error {
+func StateLs(rt *Runtime, files ...string) error {
 	for _, file := range files {
 		rcsFile := file
 		if !strings.HasSuffix(rcsFile, ",v") {
 			rcsFile += ",v"
 		}
 
-		f, err := os.Open(rcsFile)
+		parsedFile, err := parseArchiveFromRuntime(rt, rcsFile)
 		if err != nil {
-			return fmt.Errorf("open %s: %w", rcsFile, err)
-		}
-
-		parsedFile, err := rcs.ParseFile(f)
-		if err := f.Close(); err != nil {
-			return fmt.Errorf("close %s: %w", rcsFile, err)
-		}
-		if err != nil {
-			return fmt.Errorf("parse %s: %w", rcsFile, err)
+			return err
 		}
 
 		if len(files) > 1 {
-			fmt.Printf("File: %s\n", file)
+			_, _ = fmt.Fprintf(rt.stdout(), "File: %s\n", file)
 		}
 		states := parsedFile.ListStates()
 		for _, s := range states {
-			fmt.Printf("%s %s\n", s.Revision, s.State)
+			_, _ = fmt.Fprintf(rt.stdout(), "%s %s\n", s.Revision, s.State)
 		}
 		if len(files) > 1 {
-			fmt.Println()
+			_, _ = fmt.Fprintln(rt.stdout())
 		}
 	}
 	return nil
