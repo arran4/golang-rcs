@@ -1,0 +1,60 @@
+From the GNU-generated clean-write case in cmd/gorcs/testdata/rcsmerge.txtar.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	TIP:1.2
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@start
+base local
+anchor
+remote
+last
+@
+
+
+1.1
+log
+@first
+@
+text
+@d4 1
+a4 1
+base remote
+@
+-- working --
+start
+local
+anchor
+base remote
+last
+-- merged --
+start
+local
+anchor
+remote
+last

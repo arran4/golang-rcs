@@ -1,0 +1,1600 @@
+GNU RCS checkout output, archive updates, and working file permissions.
+-- strict.rcs --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- locked.rcs --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- loose.rcs --
+head	1.1;
+access;
+symbols;
+locks;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- state.rcs --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- binary.rcs.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBiaW5hcnkAc3RhcnQNCiRSZXZpc2lvbiQNCm5vIGZpbmFsIG5ld2xpbmVACg==
+-- branch.rcs --
+head	1.2;
+access;
+symbols
+	SIDE:1.1.2.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+
+
+1.1.2.1
+log
+@branch
+@
+text
+@d1 1
+a1 1
+branch $Revision$ $Name$
+@
+-- modified.txt --
+locally modified
+-- expanded.txt --
+local change $Revision: 1.1 $
+-- kv.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- kv.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- kv.mode --
+readonly
+-- k.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- k.working --
+revision $Revision$ $Locker$ @
+-- k.mode --
+readonly
+-- o.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- o.working --
+revision $Revision: 7.7 $ $Locker$ @
+-- o.mode --
+readonly
+-- v.archive --
+head	1.1;
+access;
+symbols;
+locks;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- v.working --
+revision 1.1  @
+-- v.mode --
+readonly
+-- kvl.archive --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- kvl.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- kvl.mode --
+readonly
+-- binary.archive.base64 --
+aGVhZAkxLjE7CmFjY2VzczsKc3ltYm9sczsKbG9ja3M7IHN0cmljdDsKY29tbWVudAlAIyBAOwpl
+eHBhbmQJQGJAOwoKCjEuMQpkYXRlCTIwMjYuMDEuMDQuMDMuMDQuMDU7CWF1dGhvciB0ZXN0ZXI7
+CXN0YXRlIEV4cDsKYnJhbmNoZXM7Cm5leHQJOwoKCmRlc2MKQEAKCgoxLjEKbG9nCkBiaW5hcnkK
+QAp0ZXh0CkBiaW5hcnkAc3RhcnQNCiRSZXZpc2lvbiQNCm5vIGZpbmFsIG5ld2xpbmVACg==
+-- binary.working.base64 --
+YmluYXJ5AHN0YXJ0DQokUmV2aXNpb24kDQpubyBmaW5hbCBuZXdsaW5l
+-- binary.mode --
+readonly
+-- existing-lock.archive --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- existing-lock.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- existing-lock.mode --
+readonly
+-- lock-head.archive --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- lock-head.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- lock-head.mode --
+writable
+-- renew-lock.archive --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- renew-lock.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- renew-lock.mode --
+writable
+-- deny-edited-lock.status --
+1
+-- deny-edited-lock.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- deny-edited-lock.working --
+locally modified
+-- deny-edited-lock.mode --
+writable
+-- unlock-forced.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- unlock-forced.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- unlock-forced.mode --
+readonly
+-- deny-foreign-unlock.status --
+1
+-- deny-foreign-unlock.archive --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- deny-foreign-unlock.working --
+locally modified
+-- deny-foreign-unlock.mode --
+writable
+-- deny-foreign-print-unlock.status --
+1
+-- deny-foreign-print-unlock.archive --
+head	1.1;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- deny-foreign-print-unlock.working --
+locally modified
+-- deny-foreign-print-unlock.mode --
+writable
+-- force-nonstrict.archive --
+head	1.1;
+access;
+symbols;
+locks;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- force-nonstrict.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- force-nonstrict.mode --
+writable
+-- state.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- state.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- state.mode --
+readonly
+-- timestamp-new.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-new.working --
+new revision $Revision: 1.2 $
+-- timestamp-new.mtime --
+1767409445
+-- timestamp-new.mode --
+readonly
+-- timestamp-selected.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-selected.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- timestamp-selected.mtime --
+1767323045
+-- timestamp-selected.mode --
+readonly
+-- timestamp-symbol.archive --
+head	1.2;
+access;
+symbols
+	SIDE:1.1.2.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+
+
+1.1.2.1
+log
+@branch
+@
+text
+@d1 1
+a1 1
+branch $Revision$ $Name$
+@
+-- timestamp-symbol.working --
+branch $Revision: 1.1.2.1 $ $Name: SIDE $
+-- timestamp-symbol.mtime --
+1767495845
+-- timestamp-symbol.mode --
+readonly
+-- timestamp-working.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-working.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- timestamp-working.mtime --
+1767323045
+-- timestamp-working.mode --
+readonly
+-- timestamp-zone.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-zone.working --
+new revision $Revision: 1.2 $
+-- timestamp-zone.mtime --
+1767409445
+-- timestamp-zone.mode --
+readonly
+-- timestamp-print.stdout --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- timestamp-print.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-print.working --
+locally modified
+-- timestamp-print.mtime --
+1700000000
+-- timestamp-print.mode --
+writable
+-- timestamp-lock.archive --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-lock.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- timestamp-lock.mtime --
+1767323045
+-- timestamp-lock.mode --
+writable
+-- timestamp-unlock.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-unlock.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- timestamp-unlock.mtime --
+1767323045
+-- timestamp-unlock.mode --
+readonly
+-- timestamp-protected.status --
+1
+-- timestamp-protected.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-protected.working --
+locally modified
+-- timestamp-protected.mtime --
+1700000000
+-- timestamp-protected.mode --
+writable
+-- timestamp-invalid.status --
+1
+-- timestamp-invalid.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-invalid.working --
+locally modified
+-- timestamp-invalid.mtime --
+1700000000
+-- timestamp-invalid.mode --
+writable
+-- timestamp-rejected-state.status --
+1
+-- timestamp-rejected-state.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-rejected-state.working --
+locally modified
+-- timestamp-rejected-state.mtime --
+1700000000
+-- timestamp-rejected-state.mode --
+writable
+-- timestamp-absent-error.status --
+1
+-- timestamp-absent-error.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- timestamp-absent-error.mode --
+missing
+-- archive-time-lock.archive --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- archive-time-lock.archive-mtime --
+1700000000123456700
+-- archive-time-lock.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- archive-time-lock.mode --
+writable
+-- archive-time-unpreserved.archive --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- archive-time-unpreserved.archive-mtime --
+updated
+-- archive-time-unpreserved.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- archive-time-unpreserved.mode --
+writable
+-- archive-time-unlock.archive --
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@first
+@
+text
+@revision $Revision: 7.7 $ $Locker$ @@
+@
+-- archive-time-unlock.archive-mtime --
+1700000000123456700
+-- archive-time-unlock.working --
+revision $Revision: 1.1 $ $Locker:  $ @
+-- archive-time-unlock.mode --
+readonly
+-- archive-time-print.stdout --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- archive-time-print.archive --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- archive-time-print.archive-mtime --
+1700000000123456700
+-- archive-time-print.working --
+locally modified
+-- archive-time-print.mode --
+writable
+-- archive-time-with-working-time.archive --
+head	1.2;
+access;
+symbols;
+locks
+	tester:1.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- archive-time-with-working-time.archive-mtime --
+1700000000123456700
+-- archive-time-with-working-time.working --
+revision $Revision: 1.1 $ $Locker: tester $ @
+-- archive-time-with-working-time.mtime --
+1767323045
+-- archive-time-with-working-time.mode --
+writable
+-- archive-time-invalid.status --
+1
+-- archive-time-invalid.archive --
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Rel;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@second
+@
+text
+@new revision $Revision$
+@
+
+
+1.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+revision $Revision: 7.7 $ $Locker$ @@
+@
+-- archive-time-invalid.archive-mtime --
+1700000000123456700
+-- archive-time-invalid.working --
+locally modified
+-- archive-time-invalid.mode --
+writable
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'revision $Revision: 7.7 $ $Locker$ @\n' > input.txt
+rcs -q -i -ko input.txt
+ci -q -u -mfirst -wtester -sRel -d2026-01-02T03:04:05Z input.txt </dev/null
+rcs -q -kkv input.txt
+cp input.txt,v strict.rcs
+rcs -q -l1.1 input.txt
+cp input.txt,v locked.rcs
+rcs -q -u1.1 -U input.txt
+cp input.txt,v loose.rcs
+rm -f input.txt input.txt,v
+cp strict.rcs input.txt,v
+co -q -l input.txt
+printf 'new revision $Revision$\n' > input.txt
+ci -q -u -msecond -wtester -sExp -d2026-01-03T03:04:05Z input.txt </dev/null
+cp input.txt,v state.rcs
+co -q -f -l1.1 input.txt
+printf 'branch $Revision$ $Name$\n' > input.txt
+ci -q -u1.1.2.1 -mbranch -wtester -nSIDE -d2026-01-04T03:04:05Z input.txt </dev/null
+cp input.txt,v branch.rcs
+rm -f input.txt input.txt,v
+printf 'binary\000start\r\n$Revision$\r\nno final newline' > input.txt
+rcs -q -i -kb input.txt
+ci -q -mbinary -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+cp input.txt,v binary.rcs
+printf 'locally modified\n' > modified.txt
+printf 'local change $Revision: 1.1 $\n' > expanded.txt
+
+printf '%s\n' 'GNU RCS checkout output, archive updates, and working file permissions.'
+for archive in strict locked loose state branch; do
+    printf '%s\n' "-- $archive.rcs --"
+    cat "$archive.rcs"
+done
+printf '%s\n' '-- binary.rcs.base64 --'
+base64 binary.rcs
+for work in modified expanded; do
+    printf '%s\n' "-- $work.txt --"
+    cat "$work.txt"
+done
+
+record() {
+    local name=$1 archive=$2 work=$3 user=$4 code=0 mode=missing
+    shift 4
+    rm -f input.txt input.txt,v
+    cp "$archive.rcs" input.txt,v
+    if [[ $name == archive-time-* ]]; then
+        touch -d @1700000000.123456700 input.txt,v
+    fi
+    if [[ $work != missing ]]; then
+        cp "$work.txt" input.txt
+        touch -d @1700000000 input.txt
+    fi
+    LOGNAME="$user" USER="$user" co -q "$@" input.txt >stdout.txt 2>stderr.txt || code=$?
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout.base64 --"
+    base64 stdout.txt
+    printf '%s\n' "-- $name.archive.base64 --"
+    base64 input.txt,v
+    if [[ $name == archive-time-* ]]; then
+        printf '%s\n' "-- $name.archive-mtime --"
+        stamp=$(date -r input.txt,v +%s%N)
+        if [[ $stamp == 1700000000123456700 ]]; then
+            printf '%s\n' "$stamp"
+        else
+            printf '%s\n' updated
+        fi
+    fi
+    if [[ -f input.txt ]]; then
+        printf '%s\n' "-- $name.working.base64 --"
+        base64 input.txt
+        mode=readonly
+        [[ $(stat -c %A input.txt) != ??w* ]] || mode=writable
+        if [[ $name == timestamp-* || $name == archive-time-with-working-time ]]; then
+            printf '%s\n' "-- $name.mtime --"
+            stat -c %Y input.txt
+        fi
+    fi
+    printf '%s\n' "-- $name.mode --" "$mode"
+}
+
+record kv strict missing tester -kkv
+record k strict missing tester -kk
+record o strict missing tester -ko
+record v loose missing tester -kv
+record kvl locked missing tester -kkvl
+record binary binary missing tester -kb
+record existing-lock locked missing tester
+record lock-head strict missing tester -l
+record renew-lock locked missing tester -l
+record deny-edited-lock strict modified tester -l
+record unlock-forced locked modified tester -f -u
+record deny-foreign-unlock locked modified other -f -u
+record deny-foreign-print-unlock locked modified other -p -u
+record force-nonstrict loose modified tester -f
+record state state missing tester -sRel
+
+record timestamp-new state missing tester -M
+record timestamp-selected state modified tester -f -M1.1
+record timestamp-symbol branch missing tester -MSIDE
+record timestamp-working state expanded tester -f '-M$'
+record timestamp-zone state missing tester -M1.2 -z+0230
+record timestamp-print state modified tester -f -p -M1.1
+record timestamp-lock state modified tester -f -l -M1.1
+record timestamp-unlock locked modified tester -f -u -M1.1
+record timestamp-protected state modified tester -M1.1
+record timestamp-invalid state modified tester -f -MMISSING
+record timestamp-rejected-state state modified tester -f -M1.1 -sExp
+record timestamp-absent-error state missing tester -MMISSING
+
+record archive-time-lock state missing tester -T -l1.1
+record archive-time-unpreserved state missing tester -l1.1
+record archive-time-unlock locked modified tester -f -T -u1.1
+record archive-time-print state modified tester -T -p -l1.1
+record archive-time-with-working-time state modified tester -f -T -M1.1 -l
+record archive-time-invalid state modified tester -f -T -rMISSING
