@@ -56,9 +56,7 @@ func TestHashLineWithTxtar(t *testing.T) {
 				t.Fatalf("GenerateEdDiffFromLines failed: %v", err)
 			}
 
-			// Verify generated diff string matches expected.diff if present
-			// Note: hashline produces LCS-like output so it should match the expectations
-			// derived from LCS if they are minimal/standard.
+			// These simple fixtures use the command ordering from GNU diff -n.
 			if expectedDiff != "" {
 				gotDiff := strings.TrimSpace(diff.String())
 				if gotDiff != expectedDiff {

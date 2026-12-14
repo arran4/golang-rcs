@@ -7,8 +7,6 @@ This project was created to fill a gap in the Go ecosystem for handling RCS file
 ## Features
 
 - **Parse RCS Files:** Read RCS files into structured Go objects.
-- **Checkin Revisions:** Create new trunk revisions with `File.Checkin()` — initial, normal, force, explicit trunk revision (`N.M`), and lock/unlock with strict-lock enforcement.
-- **Checkout Revisions:** Check out revisions with `File.Checkout()` and lock management.
 - **Inspect Revisions:** Access revision metadata like author, date, state, and commit messages.
 - **Read Content:** Retrieve the log messages and raw text content of revisions.
 - **Handle Metadata:** Parse headers, descriptions, locks, strict locking, access lists, symbols, and other RCS metadata.
@@ -107,27 +105,6 @@ You can also modify the parsed structure and serialize it back to an RCS file st
 	// Print back to stdout (or file)
 	fmt.Println(rcsFile.String())
 ```
-
-### Checkin (creating new revisions)
-
-```go
-	// Check in a new revision with lock
-	verdict, err := rcsFile.Checkin("jules", "Fix typo in header", newText,
-		rcs.WithSetLock,
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("New revision: %s\n", verdict.Revision)
-```
-
-Options: `WithRevision("1.5")`, `WithDate(t)`, `WithState("Rel")`,
-`WithForce{}`, `WithSetLock`, `WithClearLock`, `WithInitial{}`.
-
-Scope: checkin currently targets the **trunk** only — branch revisions (e.g.
-`1.1.1.1`) are rejected. When a strict-locking archive is used, the caller must
-hold the lock on the head revision. Stored working-file text retains its
-original line endings. See the `gorcs ci` command section for limitations.
 
 ## Data Structures
 
@@ -427,7 +404,15 @@ gorcs validate [-o output_file] [-w] [-s] [-f] [file1,v ...]
 - `-f`, `--force`: Force overwrite if output file exists.
 - `-` as input file reads from stdin.
 
-### `gorcs ci`
+The Go checkout API returns raw revision text by default. To opt into GNU RCS
+keyword substitution, pass `rcs.WithKeywordMode("kv")` to `File.Checkout`.
+Use `rcs.WithKeywordSource(archivePath)` for path keywords. A
+`rcs.WithKeywordSet{"Revision"}` replaces the default selection, and a later
+`rcs.WithKeyword("Author")` adds to that selection.
+Pass `rcs.WithRevisionCeiling(true)` to allow a numeric selector to resolve to
+the greatest available revision at or below it on the same branch.
+
+### `gorcs ci` (alias `checkin`)
 
 > **Note:** File modifications are beta.
 
@@ -456,23 +441,80 @@ Without `-l` or `-u`, the working file is removed after checkin (traditional RCS
 - Only trunk revisions (`N.M`) are supported. Explicit branch checkins
   (e.g. `-r1.1.1.1`) are rejected.
 
-### `gorcs co`
+### `gorcs co` (alias `checkout`)
 
-> **Note:** File modifications are beta.
-
-Checks out a revision from an RCS file and optionally updates lock state.
+Check out a revision and optionally update its lock. For a working path
+such as `dir/file`, lookup tries `dir/RCS/file,v`, `dir/file,v`, and
+`dir/RCS/file` in order. A `,v` path or a path within an `RCS` directory
+names the archive directly. An archive argument alone checks out the
+working basename in the current directory. Supply both arguments to
+choose the working path. With strict locking, a checkout without `-l` creates
+a read-only file, even when the caller already holds the lock. An existing
+lock can be released by its owner with `-u`.
 
 ```bash
-gorcs co [-q] [-r <REV>] [-l[REV]] [-u[REV]] [-d <DATE>] [-z <ZONE>] [-w <USER>] [file ...]
+gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-r <REV>`: Check out a specific revision.
-- `-l[REV]`: Check out and lock the given revision (or head when omitted).
-- `-u[REV]`: Check out and unlock the given revision (or head when omitted).
-- `-d <DATE>`: Check out the latest revision on the default branch (or trunk) that is on or before the specified date.
-- `-z <ZONE>`: Specify the timezone for the date parsing (e.g., "LT", "UTC", "-0700", "America/New_York"). Defaults to UTC. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for valid zone names.
-- `-w <USER>`: User to apply lock changes for (defaults to current logged in user).
-- `-q`: Quiet mode.
+- `-f[REV]`, `--force`: Replace a writable working file, optionally selecting a revision (e.g. `-f1.1`).
+- `-r REV`: Select a revision or symbolic name.
+- `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
+- `-p[REV]`: Print the revision to stdout without replacing the working file.
+- `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
+- `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
+- `-d DATE`: Select the most recent matching revision at or before the date (supports calendar dates `YYYY-MM-DD` / `YYYY/MM/DD`).
+- `-z ZONE`: Set the time zone for date parsing and keyword output.
+- `-w USER`: Apply lock operations as the given user.
+- `-q`: Suppress status output.
+
+Both `co` and `diff` treat a complete revision number as an upper bound on its
+branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
+same branch. For checkout, a date or state filter must match the revision
+selected by a complete number. With a branch selector, the filters can select
+an earlier revision on that branch. Use `.2` for revision `2` on the default
+branch, or `.` for its tip. A symbolic name can stand in for part of a
+revision number. If `SIDE` names branch `1.1.2`, `SIDE.2` selects the same
+revision as `1.1.2.2`.
+
+### `gorcs diff`
+
+Compare a working file with the archive's default revision. Pass `-r REV`
+once to choose the archive revision, or twice to compare two archived
+revisions without a working file. Accepts revision numbers, branch numbers,
+and symbolic names. The command reads archives and working files without
+changing them.
+
+```shell
+gorcs diff file.txt
+gorcs diff -rREL -u file.txt
+gorcs diff -r1.1 -r1.2 -n file.txt,v
+```
+
+Output is a normal diff by default. Use `-u` or `-c` for unified or context
+output, `-U NUM` or `-C NUM` to set the number of context lines, and `-n`
+for an RCS edit script. `-a` treats binary inputs as text and `-q` suppresses
+progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
+time zone for labels and keyword substitution. The exit status is `0` for
+equal inputs, `1` for differences, and `2` for comparison errors.
+
+### `gorcs clean`
+
+Remove working files that match the selected revision byte for byte after
+keyword substitution. With no filenames, inspect the current directory.
+
+```shell
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q[REV]] [file ...]
+```
+
+Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
+held by the current user. Modified files and files locked by another user are
+preserved. `gorcs locks clean` only unlocks and preserves the working file.
+Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
+Use `-q` to suppress output and `-qREV` to also select a revision. Existing
+short flag groups such as `-qn` keep their meaning. Use
+`--quiet-revision=REV` for a symbolic name that resembles a short flag group.
+Conflicting explicit revision selectors fail before clean changes any files.
+Clean uses the same revision ceilings and compound selectors as checkout.
 
 ### `gorcs locks`
 
