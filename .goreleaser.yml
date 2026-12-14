@@ -23,11 +23,12 @@ archives:
   -
     format_overrides:
       - goos: windows
-        format: zip
+        formats:
+          - zip
 checksum:
   name_template: 'checksums.txt'
 snapshot:
-  name_template: "{{ .Tag }}-next"
+  version_template: "{{ .Tag }}-next"
 changelog:
   sort: asc
   filters:
@@ -37,10 +38,10 @@ changelog:
 nfpms:
   -
     vendor: Ubels Software Development
-    homepage: https://github.com/arran4/
+    homepage: https://github.com/arran4/golang-rcs
     maintainer: Arran Ubels <arran@ubels.com.au>
-    description: NA
-    license: Private
+    description: RCS (,v) archive parser, Go library, and gorcs CLI
+    license: MIT
     formats:
       - apk
       - deb
@@ -50,5 +51,10 @@ nfpms:
     release: 1
     section: default
     priority: extra
+    contents:
+      - src: readme.md
+        dst: /usr/share/doc/golang-rcs/readme.md
+      - src: LICENSE.txt
+        dst: /usr/share/licenses/golang-rcs/LICENSE.txt
 release:
   prerelease: auto
