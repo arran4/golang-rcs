@@ -1,0 +1,474 @@
+GNU RCS working-file revision selectors.
+-- input.rcs --
+head	1.2;
+access;
+symbols
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@head
+@
+text
+@head @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@trunk
+@
+text
+@d1 1
+a1 1
+trunk @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@tip
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- locked.rcs --
+head	1.2;
+access;
+symbols
+	BASE:1.1;
+locks
+	tester:1.1.2.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@head
+@
+text
+@head @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@trunk
+@
+text
+@d1 1
+a1 1
+trunk @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@tip
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- branch.txt --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- named.txt --
+trunk @ $Revision: 1.1 $ $Name: BASE $
+-- locked.txt --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- missing-keyword.txt --
+edited without a revision
+-- edited.txt --
+edited @ $Revision: 1.1.2.1 $ $Name:  $
+-- stale.txt --
+branch four @ $Revision: 1.1.2.9 $ $Name:  $
+-- checkout-print.stdout --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- checkout-named.stdout --
+trunk @ $Revision: 1.1 $ $Name:  $
+-- checkout-ceiling.stdout --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- checkout-paired.stdout --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- checkout-force.working --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- checkout-guard.status --
+1
+-- checkout-lock.stdout --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- checkout-lock.archive --
+head	1.2;
+access;
+symbols
+	BASE:1.1;
+locks
+	tester:1.1.2.1; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@head
+@
+text
+@head @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@trunk
+@
+text
+@d1 1
+a1 1
+trunk @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@tip
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- checkout-no-keyword.status --
+1
+-- checkout-absent.status --
+1
+-- checkout-absent.removed --
+-- diff-revisions.status --
+1
+-- diff-revisions.stdout --
+1c1
+< branch one @ $Revision: 1.1.2.1 $ $Name:  $
+---
+> branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- diff-working.status --
+1
+-- diff-working.stdout --
+1c1
+< branch one @ $Revision: 1.1.2.1 $ $Name:  $
+---
+> edited @ $Revision: 1.1.2.1 $ $Name:  $
+-- diff-second.status --
+1
+-- diff-second.stdout --
+1c1
+< branch four @ $Revision: 1.1.2.4 $ $Name:  $
+---
+> branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- diff-no-keyword.status --
+2
+-- diff-absent.status --
+2
+-- diff-absent.removed --
+-- merge-print.stdout --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- merge-write.working --
+branch four @ $Revision: 1.1.2.4 $ $Name:  $
+-- merge-second.stdout --
+branch one @ $Revision: 1.1.2.1 $ $Name:  $
+-- merge-no-keyword.status --
+2
+-- merge-absent.status --
+1
+-- merge-absent.removed --
+-- clean-preview.stdout --
+rm -f input.txt
+-- clean-named.stdout --
+rm -f input.txt
+-- clean-remove.removed --
+-- clean-named-remove.removed --
+-- clean-unlock.archive --
+head	1.2;
+access;
+symbols
+	BASE:1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.01.03.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.01.02.03.04.05;	author tester;	state Exp;
+branches
+	1.1.2.1;
+next	;
+
+1.1.2.1
+date	2026.01.04.03.04.05;	author tester;	state Exp;
+branches;
+next	1.1.2.4;
+
+1.1.2.4
+date	2026.01.05.03.04.05;	author tester;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@head
+@
+text
+@head @@ $Revision$ $Name$
+@
+
+
+1.1
+log
+@trunk
+@
+text
+@d1 1
+a1 1
+trunk @@ $Revision$ $Name$
+@
+
+
+1.1.2.1
+log
+@first
+@
+text
+@d1 1
+a1 1
+branch one @@ $Revision$ $Name$
+@
+
+
+1.1.2.4
+log
+@tip
+@
+text
+@d1 1
+a1 1
+branch four @@ $Revision$ $Name$
+@
+-- clean-unlock.removed --
+-- clean-no-keyword.status --
+1
+-- clean-absent.removed --
+-- generator.sh --
+#!/usr/bin/env bash
+set -euo pipefail
+export TZ=UTC LOGNAME=tester USER=tester LC_ALL=C
+unset RCSINIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+printf 'trunk @ %s\n' '$Revision$ $Name$' >input.txt
+ci -q -i -l -mtrunk -wtester -nBASE -d2026-01-02T03:04:05Z input.txt </dev/null
+printf 'head @ %s\n' '$Revision$ $Name$' >input.txt
+ci -q -u -mhead -wtester -d2026-01-03T03:04:05Z input.txt </dev/null
+co -q -f -l1.1 input.txt
+printf 'branch one @ %s\n' '$Revision$ $Name$' >input.txt
+ci -q -l1.1.2.1 -mfirst -wtester -d2026-01-04T03:04:05Z input.txt </dev/null
+printf 'branch four @ %s\n' '$Revision$ $Name$' >input.txt
+ci -q -u1.1.2.4 -mtip -wtester -d2026-01-05T03:04:05Z input.txt </dev/null
+cp input.txt,v input.rcs
+co -q -p1.1.2.1 input.txt >branch.txt
+co -q -pBASE input.txt >named.txt
+co -q -p -l1.1.2.1 input.txt >locked.txt
+cp input.txt,v locked.rcs
+printf 'edited without a revision\n' >missing-keyword.txt
+printf 'edited @ %s\n' '$Revision: 1.1.2.1 $ $Name:  $' >edited.txt
+printf 'branch four @ %s\n' '$Revision: 1.1.2.9 $ $Name:  $' >stale.txt
+
+printf '%s\n' 'GNU RCS working-file revision selectors.'
+for seed in input.rcs locked.rcs branch.txt named.txt locked.txt missing-keyword.txt edited.txt stale.txt; do
+    printf '%s\n' "-- $seed --"
+    cat "$seed"
+done
+
+record() {
+    local name=$1 seed=$2 archive=$3 code=0
+    shift 3
+    rm -f input.txt input.txt,v work/input.txt
+    mkdir -p work
+    cp "$archive" input.txt,v
+    local working=input.txt
+    if [[ $name == checkout-paired ]]; then
+        working=work/input.txt
+    fi
+    if [[ $seed != absent ]]; then
+        cp "$seed" "$working"
+        chmod u+w "$working"
+    fi
+    if [[ $name == checkout-paired ]]; then
+        "$@" "$working" input.txt,v >stdout.txt 2>stderr.txt || code=$?
+    else
+        "$@" "$working" >stdout.txt 2>stderr.txt || code=$?
+    fi
+    printf '%s\n' "-- $name.status --" "$code" "-- $name.stdout.base64 --"
+    base64 stdout.txt
+    if ! cmp -s "$archive" input.txt,v; then
+        printf '%s\n' "-- $name.archive.base64 --"
+        base64 input.txt,v
+    fi
+    if [[ ! -e $working ]]; then
+        printf '%s\n' "-- $name.removed --"
+    elif [[ $seed == absent ]] || ! cmp -s "$seed" "$working"; then
+        printf '%s\n' "-- $name.working.base64 --"
+        base64 "$working"
+    fi
+}
+
+record checkout-print branch.txt input.rcs co -q '-p$'
+record checkout-named named.txt input.rcs co -q '-p$'
+record checkout-ceiling stale.txt input.rcs co -q '-p$'
+record checkout-paired branch.txt input.rcs co -q '-p$'
+record checkout-force edited.txt input.rcs co -q -f '-r$'
+record checkout-guard edited.txt input.rcs co -q '-r$' </dev/null
+record checkout-lock branch.txt input.rcs co -q -p '-l$'
+record checkout-no-keyword missing-keyword.txt input.rcs co -q '-p$'
+record checkout-absent absent input.rcs co -q '-p$'
+record diff-revisions branch.txt input.rcs rcsdiff -q '-r$' -r1.1.2.4
+record diff-working edited.txt input.rcs rcsdiff -q '-r$'
+record diff-second branch.txt input.rcs rcsdiff -q -r1.1.2.4 '-r$'
+record diff-no-keyword missing-keyword.txt input.rcs rcsdiff -q '-r$' -r1.1.2.4
+record diff-absent absent input.rcs rcsdiff -q '-r$' -r1.1.2.4
+record merge-print branch.txt input.rcs rcsmerge -q -p '-r$' -r1.1.2.4
+record merge-write branch.txt input.rcs rcsmerge -q '-r$' -r1.1.2.4
+record merge-second branch.txt input.rcs rcsmerge -q -p -r1.1.2.1 '-r$'
+record merge-no-keyword missing-keyword.txt input.rcs rcsmerge -q -p '-r$' -r1.1.2.4
+record merge-absent absent input.rcs rcsmerge -q -p '-r$' -r1.1.2.4
+record clean-preview branch.txt input.rcs rcsclean -n '-r$'
+record clean-named named.txt input.rcs rcsclean -n '-r$'
+record clean-remove branch.txt input.rcs rcsclean -q '-r$'
+record clean-named-remove named.txt input.rcs rcsclean -q '-r$'
+record clean-edited edited.txt input.rcs rcsclean -n '-r$'
+record clean-unlock locked.txt locked.rcs rcsclean -q '-u$'
+record clean-no-keyword missing-keyword.txt input.rcs rcsclean -n '-r$'
+record clean-absent absent input.rcs rcsclean -n '-r$'

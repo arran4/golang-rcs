@@ -22,14 +22,18 @@ import (
 //	preview: (optional value) -n Show what would be removed without changing anything
 //	mode: -k Keyword substitution mode for the comparison
 //	zone: -z Time zone for keyword dates in the comparison
+//	preserveArchiveTime: -T Preserve the archive modification time
 //	quiet: -q Suppress status output, with an attached revision selector
 //	quietRevision: --quiet-revision Select a revision and suppress status output
 //	files: ... Working files or RCS archives (defaults to the current directory)
-func Clean(rt *Runtime, revision, unlock, preview *string, mode, zone string, quiet bool, quietRevision *string, files ...string) error {
+func Clean(rt *Runtime, revision, unlock, preview *string, mode, zone string, preserveArchiveTime, quiet bool, quietRevision *string, files ...string) error {
 	if quietRevision != nil && *quietRevision == "" {
 		return fmt.Errorf("quiet revision must not be empty")
 	}
-	opts := cleanOptions{user: currentLoggedInUserWithRuntime(rt), mode: mode, unlock: unlock != nil, preview: preview != nil, quiet: quiet}
+	if err := validateKeywordMode(mode); err != nil {
+		return err
+	}
+	opts := cleanOptions{user: currentLoggedInUserWithRuntime(rt), mode: mode, unlock: unlock != nil, preview: preview != nil, preserveArchiveTime: preserveArchiveTime, quiet: quiet}
 	if zone != "" {
 		location, err := rcs.ParseZone(zone)
 		if err != nil {
@@ -66,13 +70,14 @@ func AttachedCleanQuietRevision(arg, switches, valueFlags string) (string, bool)
 }
 
 type cleanOptions struct {
-	user     string
-	revision string
-	mode     string
-	zone     *time.Location
-	unlock   bool
-	preview  bool
-	quiet    bool
+	user                string
+	revision            string
+	mode                string
+	zone                *time.Location
+	unlock              bool
+	preview             bool
+	preserveArchiveTime bool
+	quiet               bool
 }
 
 func runClean(rt *Runtime, opts cleanOptions, files []string) error {
@@ -126,7 +131,7 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 		return err
 	}
 
-	parsed, original, err := readCheckoutArchive(fsys, target, opts.unlock && !opts.preview)
+	parsed, original, err := readCheckoutArchive(fsys, target, !opts.preview)
 	if err != nil {
 		return fmt.Errorf("parse %s: %w", archive, err)
 	}
@@ -137,8 +142,15 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 			return err
 		}
 	}
+	empty := archiveHasNoRevisions(parsed)
 	revision := opts.revision
-	if revision == "" {
+	if revision == "" && opts.unlock && !empty {
+		revision, err = soleOwnedLock(parsed, opts.user)
+		if err != nil {
+			return fmt.Errorf("clean %s: %w", working, err)
+		}
+	}
+	if revision == "" && !empty {
 		revision = parsed.Branch
 	}
 	mode := opts.mode
@@ -153,7 +165,24 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 	if err != nil {
 		return err
 	}
-	matches := func(mode string) (*rcs.COVerdict, bool, error) {
+	var keywords workingRevisionKeywords
+	if revision == "$" {
+		keywords, err = workingRevisionAt(working, string(content))
+		if err != nil {
+			return err
+		}
+		revision = keywords.revision
+	}
+	compare := func(mode, revision string) (*rcs.COVerdict, bool, error) {
+		if empty {
+			if err := validateKeywordMode(mode); err != nil {
+				return nil, false, err
+			}
+			if revision != "" {
+				return nil, false, fmt.Errorf("RCS file empty")
+			}
+			return &rcs.COVerdict{}, len(content) == 0, nil
+		}
 		args := []any{rcs.WithKeywordMode(mode), rcs.WithKeywordSource(source)}
 		if opts.zone != nil {
 			args = append(args, rcs.WithKeywordZone{Location: opts.zone})
@@ -167,6 +196,14 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 		}
 		return result, bytes.Equal(content, []byte(result.Content)), nil
 	}
+	matches := func(mode string) (*rcs.COVerdict, bool, error) {
+		result, unchanged, err := compare(mode, revision)
+		if err == nil && !unchanged && keywords.name != "" {
+			named, same, namedErr := compare(mode, keywords.name)
+			unchanged = namedErr == nil && same && named.Revision == result.Revision
+		}
+		return result, unchanged, err
+	}
 	result, unchanged, err := matches(mode)
 	if err != nil {
 		return fmt.Errorf("compare checkout of %s: %w", archive, err)
@@ -174,7 +211,7 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 
 	unlock := false
 	for _, entry := range parsed.Locks {
-		if entry.Revision == result.Revision {
+		if result.Revision != "" && entry.Revision == result.Revision {
 			if !opts.unlock || entry.User != opts.user {
 				return nil
 			}
@@ -193,18 +230,18 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 
 	if !opts.preview {
 		remove := func() error {
-			if err := checkUnchanged(workPath, workingInfo, fsys); err != nil {
-				return err
-			}
-			return fsys.Remove(workPath)
-		}
-		if err := checkUnchanged(target, archiveInfo, fsys); err != nil {
-			return err
+			return removeCleanWorkingFile(fsys, workPath, workingInfo, content)
 		}
 		if unlock {
-			parsed.ClearLock(opts.user, result.Revision)
-			err = commitCheckout(fsys, target, archiveInfo, original, parsed.String(), remove)
+			updated, editErr := rcs.EditArchiveLocks(original, rcs.UnlockRevision{User: opts.user, Revision: result.Revision})
+			if editErr != nil {
+				return fmt.Errorf("edit locks in %s: %w", archive, editErr)
+			}
+			err = commitCheckout(fsys, target, archiveInfo, original, updated, opts.preserveArchiveTime, remove)
 		} else {
+			if err := checkUnchangedContents(target, archiveInfo, original, fsys); err != nil {
+				return err
+			}
 			err = remove()
 		}
 		if err != nil {
@@ -222,4 +259,11 @@ func cleanFile(rt *Runtime, opts cleanOptions, working, archive string) error {
 		return err
 	}
 	return nil
+}
+
+func removeCleanWorkingFile(fsys FileSystem, path string, info os.FileInfo, content []byte) error {
+	if err := checkUnchangedContents(path, info, content, fsys); err != nil {
+		return err
+	}
+	return fsys.Remove(path)
 }

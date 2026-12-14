@@ -8,7 +8,12 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"time"
 )
+
+type withModTime struct {
+	mtime time.Time
+}
 
 func resolveRuntime(ops ...any) *Runtime {
 	var rt *Runtime
@@ -162,22 +167,41 @@ func sameFileSnapshot(current, previous os.FileInfo, ops ...any) bool {
 
 func stageFile(target string, mode os.FileMode, write func(io.Writer) error, ops ...any) (string, error) {
 	fsys := resolveFS(ops...)
+	var modTime *time.Time
+	for _, op := range ops {
+		if opt, ok := op.(withModTime); ok {
+			t := opt.mtime
+			modTime = &t
+		}
+	}
 	file, err := fsys.CreateTemp(filepath.Dir(target), ".gorcs-*")
 	if err != nil {
 		return "", err
 	}
 	temp := file.Name()
-	writeErr := write(file)
-	if writeErr == nil {
-		writeErr = file.Chmod(mode)
-	}
-	if writeErr == nil {
-		writeErr = file.Sync()
-	}
-	if err := errors.Join(writeErr, file.Close()); err != nil {
+	if err := finishFileWrite(fsys, file, mode, write, modTime); err != nil {
 		return "", errors.Join(err, removeStagedFile(temp, fsys))
 	}
 	return temp, nil
+}
+
+func finishFileWrite(fsys FileSystem, file StagedWriteFile, mode os.FileMode, write func(io.Writer) error, modTime *time.Time) error {
+	err := write(file)
+	if err == nil && modTime == nil {
+		err = file.Chmod(mode)
+	}
+	if err == nil {
+		err = file.Sync()
+	}
+	err = errors.Join(err, file.Close())
+	if err != nil || modTime == nil {
+		return err
+	}
+	// Apply the revision time after closing the writer and before making the file read-only.
+	if err := fsys.Chtimes(file.Name(), time.Time{}, *modTime); err != nil {
+		return err
+	}
+	return fsys.Chmod(file.Name(), mode)
 }
 
 func replaceStagedFile(temp, target string, ops ...any) error {

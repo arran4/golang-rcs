@@ -103,6 +103,19 @@ text
 a1 1
 identical working file
 @
+-- preserve-preview.txt --
+rcs -u1.1 input.txt,v
+rm -f input.txt
+-- preserve-preview.mtime --
+1700000000123456700
+-- preserve-modified.txt --
+-- preserve-modified.mtime --
+1700000000123456700
+-- preserve-unlock.txt --
+rcs -u1.1 input.txt,v
+rm -f input.txt
+-- preserve-unlock.mtime --
+1700000000123456700
 -- generator.sh --
 #!/usr/bin/env bash
 set -euo pipefail
@@ -158,3 +171,30 @@ printf '%s\n' '-- older.txt --'
 cat older.txt
 printf '%s\n' '-- two-revisions.rcs --'
 cat two-revisions,v
+
+for scenario in preserve-preview preserve-modified preserve-unlock; do
+    rm -f input.txt input.txt,v
+    cp locked,v input.txt,v
+    cp saved.txt input.txt
+    if [[ $scenario == preserve-modified ]]; then
+        cp modified.txt input.txt
+    fi
+    touch -d @1700000000.123456700 input.txt,v
+    if [[ $scenario == preserve-preview ]]; then
+        rcsclean -T -n -u1.1 input.txt > preserve-output.txt
+        cmp locked,v input.txt,v
+        cmp saved.txt input.txt
+    elif [[ $scenario == preserve-modified ]]; then
+        rcsclean -T -u1.1 input.txt > preserve-output.txt
+        cmp locked,v input.txt,v
+        cmp modified.txt input.txt
+    else
+        rcsclean -T -u1.1 input.txt > preserve-output.txt
+        cmp unlocked,v input.txt,v
+        test ! -e input.txt
+    fi
+    printf '%s\n' "-- $scenario.txt --"
+    cat preserve-output.txt
+    printf '%s\n' "-- $scenario.mtime --"
+    date -r input.txt,v +%s%N
+done

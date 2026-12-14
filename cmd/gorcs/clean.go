@@ -19,17 +19,18 @@ var _ Cmd = (*Clean)(nil)
 
 type Clean struct {
 	*RootCmd
-	Flags         *flag.FlagSet
-	revision      *string
-	unlock        *string
-	preview       *string
-	mode          string
-	zone          string
-	quiet         bool
-	quietRevision *string
-	files         []string
-	SubCommands   map[string]func() Cmd
-	CommandAction func(c *Clean) error
+	Flags               *flag.FlagSet
+	revision            *string
+	unlock              *string
+	preview             *string
+	mode                string
+	zone                string
+	preserveArchiveTime bool
+	quiet               bool
+	quietRevision       *string
+	files               []string
+	SubCommands         map[string]func() Cmd
+	CommandAction       func(c *Clean) error
 }
 
 type UsageDataClean struct {
@@ -62,7 +63,7 @@ func (c *Clean) Execute(args []string) (err error) {
 	dashDashSeen := false
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
-		if revision, ok := cli.AttachedCleanQuietRevision(arg, "q", "hrunkz"); ok {
+		if revision, ok := cli.AttachedCleanQuietRevision(arg, "Tq", "hrunkz"); ok {
 			arg = "--quiet-revision=" + revision
 		}
 		if arg == "--" {
@@ -73,7 +74,7 @@ func (c *Clean) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "zone" || name == "z" || name == "quiet" || name == "q" {
+				if name == "help" || name == "revision" || name == "r" || name == "unlock" || name == "u" || name == "preview" || name == "n" || name == "mode" || name == "k" || name == "zone" || name == "z" || name == "preserveArchiveTime" || name == "T" || name == "quiet" || name == "q" {
 					arg = "-" + arg
 				}
 			}
@@ -144,6 +145,17 @@ func (c *Clean) Execute(args []string) (err error) {
 					}
 				}
 				c.zone = value
+
+			case "preserveArchiveTime", "T":
+				if hasValue {
+					b, err := strconv.ParseBool(value)
+					if err != nil {
+						return c.usageError(cmd.UsageInvalidValue, name, err, "invalid boolean value for flag %s: %s", name, value)
+					}
+					c.preserveArchiveTime = b
+				} else {
+					c.preserveArchiveTime = true
+				}
 
 			case "quiet", "q":
 				if hasValue {
@@ -291,6 +303,11 @@ func (c *Clean) Execute(args []string) (err error) {
 					c.zone = value
 				}
 
+				if char == "T" {
+					found = true
+					c.preserveArchiveTime = true
+				}
+
 				if char == "q" {
 					found = true
 					c.quiet = true
@@ -362,6 +379,8 @@ func (c *RootCmd) NewClean() *Clean {
 
 	set.StringVar(&v.zone, "z", "", "Time zone for keyword dates in the comparison")
 
+	set.BoolVar(&v.preserveArchiveTime, "T", false, "Preserve the archive modification time")
+
 	set.BoolVar(&v.quiet, "q", false, "Suppress status output, with an attached revision selector")
 
 	set.Func("quiet-revision", "Select a revision and suppress status output", func(s string) error {
@@ -372,7 +391,7 @@ func (c *RootCmd) NewClean() *Clean {
 
 	v.CommandAction = func(c *Clean) error {
 
-		err := cli.Clean(c.rt, c.revision, c.unlock, c.preview, c.mode, c.zone, c.quiet, c.quietRevision, c.files...)
+		err := cli.Clean(c.rt, c.revision, c.unlock, c.preview, c.mode, c.zone, c.preserveArchiveTime, c.quiet, c.quietRevision, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

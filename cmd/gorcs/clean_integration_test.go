@@ -5,8 +5,11 @@ import (
 	_ "embed"
 	"errors"
 	"os"
+	"strconv"
+	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"github.com/arran4/golang-rcs/internal/cli"
 	"github.com/arran4/golang-rcs/internal/testing/txtarfixture"
@@ -38,6 +41,9 @@ func TestCleanCommand(t *testing.T) {
 		{name: "older content differs from head", args: []string{"clean", "-q", "input.txt"}, workingInput: "older.txt", archiveInput: "two-revisions.rcs"},
 		{name: "older content matches selected revision", args: []string{"clean", "-q", "-r1.1", "input.txt"}, workingInput: "older.txt", archiveInput: "two-revisions.rcs", remove: true},
 		{name: "legacy locks clean keeps the file", args: []string{"locks", "clean", "input.txt"}, unlock: true},
+		{name: "preserve-preview", args: []string{"clean", "-T", "-n", "-u1.1", "input.txt"}, wantOut: "preserve-preview.txt"},
+		{name: "preserve-modified", args: []string{"clean", "-T", "-u1.1", "input.txt"}, workingInput: "modified.txt", wantOut: "preserve-modified.txt"},
+		{name: "preserve-unlock", args: []string{"clean", "-T", "-u1.1", "input.txt"}, remove: true, unlock: true, wantOut: "preserve-unlock.txt"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			wantWork := ar.MustBytes(t, "input.txt")
@@ -48,8 +54,13 @@ func TestCleanCommand(t *testing.T) {
 			if tc.archiveInput != "" {
 				wantArchive = ar.MustBytes(t, tc.archiveInput)
 			}
+			archiveFile := &fstest.MapFile{Data: wantArchive, Mode: 0o600}
+			checkMtime := ar.Has(tc.name + ".mtime")
+			if checkMtime {
+				archiveFile.ModTime = time.Unix(1700000000, 123456700)
+			}
 			mem := cli.NewMemFS(fstest.MapFS{
-				"work/input.txt,v": &fstest.MapFile{Data: wantArchive, Mode: 0o600},
+				"work/input.txt,v": archiveFile,
 				"work/input.txt":   &fstest.MapFile{Data: wantWork, Mode: 0o600},
 			})
 			user := tc.user
@@ -87,6 +98,15 @@ func TestCleanCommand(t *testing.T) {
 			got, err = mem.ReadFile("work/input.txt,v")
 			if err != nil || !bytes.Equal(got, wantArchive) {
 				t.Errorf("archive = %q, %v, want %q", got, err, wantArchive)
+			}
+			if checkMtime {
+				info, err := mem.Stat("work/input.txt,v")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if gotStamp, wantStamp := strconv.FormatInt(info.ModTime().UnixNano(), 10), strings.TrimSpace(ar.MustString(t, tc.name+".mtime")); gotStamp != wantStamp {
+					t.Errorf("archive mtime (ns) = %s, want %s", gotStamp, wantStamp)
+				}
 			}
 		})
 	}

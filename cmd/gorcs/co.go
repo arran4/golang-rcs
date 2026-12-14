@@ -19,22 +19,24 @@ var _ Cmd = (*Co)(nil)
 
 type Co struct {
 	*RootCmd
-	Flags         *flag.FlagSet
-	revision      string
-	lock          *string
-	unlock        *string
-	printRevision *string
-	user          string
-	forceRevision *string
-	force         bool
-	quiet         bool
-	date          string
-	zone          string
-	mode          string
-	state         string
-	files         []string
-	SubCommands   map[string]func() Cmd
-	CommandAction func(c *Co) error
+	Flags               *flag.FlagSet
+	revision            string
+	lock                *string
+	unlock              *string
+	printRevision       *string
+	user                string
+	forceRevision       *string
+	force               bool
+	mtimeRevision       *string
+	preserveArchiveTime bool
+	quiet               bool
+	date                string
+	zone                string
+	mode                string
+	state               string
+	files               []string
+	SubCommands         map[string]func() Cmd
+	CommandAction       func(c *Co) error
 }
 
 type UsageDataCo struct {
@@ -75,7 +77,7 @@ func (c *Co) Execute(args []string) (err error) {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && arg != "-" {
 			name, _, assigned := strings.Cut(arg[1:], "=")
 			if len(name) > 1 || assigned {
-				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "forceRevision" || name == "f" || name == "force" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
+				if name == "help" || name == "revision" || name == "r" || name == "lock" || name == "l" || name == "unlock" || name == "u" || name == "printRevision" || name == "p" || name == "user" || name == "w" || name == "forceRevision" || name == "f" || name == "force" || name == "mtimeRevision" || name == "M" || name == "preserveArchiveTime" || name == "T" || name == "quiet" || name == "q" || name == "date" || name == "d" || name == "zone" || name == "z" || name == "mode" || name == "k" || name == "state" || name == "s" {
 					arg = "-" + arg
 				}
 			}
@@ -165,6 +167,26 @@ func (c *Co) Execute(args []string) (err error) {
 					c.force = b
 				} else {
 					c.force = true
+				}
+
+			case "mtimeRevision", "M":
+				if !hasValue {
+					var bare string = ""
+					c.mtimeRevision = &bare
+				} else {
+					s := value
+					c.mtimeRevision = &s
+				}
+
+			case "preserveArchiveTime", "T":
+				if hasValue {
+					b, err := strconv.ParseBool(value)
+					if err != nil {
+						return c.usageError(cmd.UsageInvalidValue, name, err, "invalid boolean value for flag %s: %s", name, value)
+					}
+					c.preserveArchiveTime = b
+				} else {
+					c.preserveArchiveTime = true
 				}
 
 			case "quiet", "q":
@@ -365,6 +387,32 @@ func (c *Co) Execute(args []string) (err error) {
 					}
 				}
 
+				if char == "M" {
+					found = true
+					value := ""
+					hasValue := false
+					if j+1 < len(shorts) {
+						value = shorts[j+1:]
+						if strings.HasPrefix(value, "=") {
+							value = value[1:]
+						}
+						hasValue = true
+						j = len(shorts)
+					}
+					if !hasValue {
+						var bare string = ""
+						c.mtimeRevision = &bare
+					} else {
+						s := value
+						c.mtimeRevision = &s
+					}
+				}
+
+				if char == "T" {
+					found = true
+					c.preserveArchiveTime = true
+				}
+
 				if char == "q" {
 					found = true
 					c.quiet = true
@@ -529,6 +577,8 @@ func (c *RootCmd) NewCo() *Co {
 
 	set.BoolVar(&v.force, "force", false, "Replace a writable working file")
 
+	set.BoolVar(&v.preserveArchiveTime, "T", false, "Preserve the archive modification time")
+
 	set.BoolVar(&v.quiet, "quiet", false, "Suppress status output")
 	set.BoolVar(&v.quiet, "q", false, "Suppress status output")
 
@@ -543,7 +593,7 @@ func (c *RootCmd) NewCo() *Co {
 
 	v.CommandAction = func(c *Co) error {
 
-		err := cli.CheckoutCommand(c.rt, c.revision, c.lock, c.unlock, c.printRevision, c.user, c.forceRevision, c.force, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
+		err := cli.CheckoutCommand(c.rt, c.revision, c.lock, c.unlock, c.printRevision, c.user, c.forceRevision, c.force, c.mtimeRevision, c.preserveArchiveTime, c.quiet, c.date, c.zone, c.mode, c.state, c.files...)
 		if err != nil {
 			var exitCode *cmd.ErrExitCode
 			if errors.As(err, &exitCode) {

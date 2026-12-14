@@ -32,6 +32,7 @@ func TestClean_Execute(t *testing.T) {
 	args = append(args, "test")
 	args = append(args, "-z")
 	args = append(args, "test")
+	args = append(args, "-T")
 	args = append(args, "-q")
 	args = append(args, "--quiet-revision")
 	args = append(args, "test")
@@ -50,6 +51,9 @@ func TestClean_Execute(t *testing.T) {
 	}
 	if cmd.zone != "test" {
 		t.Errorf("Expected zone to be 'test', got '%v'", cmd.zone)
+	}
+	if cmd.preserveArchiveTime != true {
+		t.Errorf("Expected preserveArchiveTime to be true, got '%v'", cmd.preserveArchiveTime)
 	}
 	if cmd.quiet != true {
 		t.Errorf("Expected quiet to be true, got '%v'", cmd.quiet)

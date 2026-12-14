@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -158,18 +159,32 @@ func diffArchive(rt *Runtime, stdout, progress io.Writer, opts diffOptions, form
 	if len(opts.revisions) != 0 {
 		first = opts.revisions[0]
 	}
+	var right diffSide
+	var keywords workingRevisionKeywords
+	if slices.Contains(opts.revisions, "$") {
+		right, err = diffWorkingFile(fsys, rt.path(working))
+		if err != nil {
+			return false, err
+		}
+		keywords, err = workingRevisionAt(working, right.content)
+		if err != nil {
+			return false, err
+		}
+	}
+	if archiveHasNoRevisions(parsed) {
+		return false, fmt.Errorf("%s: no revisions present", archive)
+	}
 	opts.mode = diffKeywordMode(fsys, opts, parsed, archiveInfo, rt.path(working))
-	left, err := diffRevision(rt, parsed, archive, first, opts)
+	left, err := diffRevision(rt, parsed, archive, keywords.resolve(first), opts)
 	if err != nil {
 		return false, err
 	}
-	var right diffSide
 	if len(opts.revisions) == 2 {
-		right, err = diffRevision(rt, parsed, archive, opts.revisions[1], opts)
+		right, err = diffRevision(rt, parsed, archive, keywords.resolve(opts.revisions[1]), opts)
 		if err == nil && left.revision == right.revision {
 			return false, nil
 		}
-	} else {
+	} else if keywords.revision == "" {
 		right, err = diffWorkingFile(fsys, rt.path(working))
 	}
 	if err != nil {

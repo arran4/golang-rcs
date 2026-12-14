@@ -413,19 +413,26 @@ a read-only file, even when the caller already holds the lock. An existing
 lock can be released by its owner with `-u`.
 
 ```bash
-gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
+gorcs co [-f[REV]] [-q] [-r REV] [-l[REV]] [-u[REV]] [-p[REV]] [-M[REV]] [-T] [-k MODE] [-s STATE] [-d DATE] [-z ZONE] [-w USER] file ...
 ```
 
-- `-f[REV]`, `--force`: Replace a writable working file, optionally selecting a revision (e.g. `-f1.1`).
-- `-r REV`: Select a revision or symbolic name.
+- `-f[REV]`, `--force`: Replace a writable working file, optionally selecting a revision (e.g. `-f1.1`). Checkout preserves edits detected while preparing the replacement, including same-size edits to readable files.
+- `-r REV`: Select a revision or symbolic name. Use `-r'$'` to read the revision from expanded keywords in the working file.
 - `-l[REV]`, `-u[REV]`: Lock or unlock the selected revision.
 - `-p[REV]`: Print the revision to stdout without replacing the working file.
+- `-M[REV]`: Set the written working file's modification time to the selected revision's date. Attach a selector to `-M` or give the revision separately. Print mode preserves the working file's timestamp.
+- `-T`: Preserve the archive's modification time when changing its locks.
 - `-k MODE`: Choose `kv`, `kvl`, `k`, `o`, `b`, or `v`. By default, use the archive's mode, falling back to `kv`.
 - `-s STATE`: Select revisions with this state. Without a revision, selection starts on the archive's default branch.
 - `-d DATE`: Select the most recent matching revision at or before the date (supports calendar dates `YYYY-MM-DD` / `YYYY/MM/DD`).
 - `-z ZONE`: Set the time zone for date parsing and keyword output.
 - `-w USER`: Apply lock operations as the given user.
 - `-q`: Suppress status output.
+
+An initialized archive with zero revisions yields an empty checkout, subject
+to the usual overwrite checks. Lock flags still control the working file's
+permissions. When checking out multiple operands, `gorcs co` continues past
+operand-specific refusals and stops on corrupt archives or output write failures.
 
 Both `co` and `diff` treat a complete revision number as an upper bound on its
 branch. If `1.2` is missing, `-r1.2` selects `1.1` when it is available on the
@@ -441,8 +448,9 @@ revision as `1.1.2.2`.
 Compare a working file with the archive's default revision. Pass `-r REV`
 once to choose the archive revision, or twice to compare two archived
 revisions without a working file. Accepts revision numbers, branch numbers,
-and symbolic names. The command reads archives and working files without
-changing them.
+and symbolic names. Use `-r'$'` to read either revision from expanded
+keywords in the working file. The comparison reads archives and working files
+without changing them.
 
 ```shell
 gorcs diff file.txt
@@ -455,13 +463,16 @@ output, `-U NUM` or `-C NUM` to set the number of context lines, and `-n`
 for an RCS edit script. `-a` treats binary inputs as text and `-q` suppresses
 progress messages. `-k MODE` sets keyword substitution and `-z ZONE` sets the
 time zone for labels and keyword substitution. The exit status is `0` for
-equal inputs, `1` for differences, and `2` for comparison errors.
+equal inputs, `1` for differences, and `2` for comparison errors, including
+an archive with zero revisions.
 
 ### `gorcs merge`
 
 Apply changes between two archive revisions to a working file. Supply the
 base with `-r REV`. The incoming revision defaults to the latest revision on
 the archive's default branch. A second `-r REV` selects it explicitly.
+Use `-r'$'` to read either revision from expanded keywords in the working
+file.
 
 ```shell
 gorcs merge -rBASE file.txt
@@ -482,8 +493,9 @@ file and rejects symlinks and hard links to the archive.
 
 A clean merge exits `0`. A conflict exits `1` and delivers the result with
 markers. A working file that cannot be read or an attempt to overwrite a
-read-only one also exits `1`. Archive and staged-write failures exit `2`. The
-working file is replaced only after the result is staged.
+read-only one also exits `1`, as does an archive with zero revisions. Archive and
+staged-write failures exit `2`. The working file is replaced only after the result
+is staged.
 
 Repeated lines can admit several valid alignments; see the repeated-line alignment
 notes and remaining edge cases in issue #254.
@@ -492,14 +504,22 @@ notes and remaining edge cases in issue #254.
 
 Remove working files that match the selected revision byte for byte after
 keyword substitution. With no filenames, inspect the current directory.
+For an initialized archive with zero revisions, default selection matches an
+empty working file; an explicit revision selector requires a stored revision.
 
 ```shell
-gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-q[REV]] [file ...]
+gorcs clean [-n[REV]] [-u[REV]] [-r[REV]] [-k MODE] [-z ZONE] [-T] [-q[REV]] [file ...]
 ```
 
 Use `-n` to preview removals and unlocks. Use `-u` to unlock a matching revision
-held by the current user. Modified files and files locked by another user are
-preserved. `gorcs locks clean` only unlocks and preserves the working file.
+held by the current user. Without a revision, `-u` selects the caller's sole lock
+when they have one. Specify a revision if the caller holds multiple locks. Use
+`-r'$'` to select the revision from expanded working-file keywords; the byte
+comparison also recognizes an intact checkout made with a symbolic name for the
+same revision. Unlocking preserves the surrounding archive bytes, and `-T`
+preserves the archive's modification time when unlocking. Modified files and
+files locked by another user are preserved. `gorcs locks clean` only unlocks and
+preserves the working file.
 Use the same `-z ZONE` as the original checkout to compare expanded keyword dates.
 Use `-q` to suppress output and `-qREV` to also select a revision. Existing
 short flag groups such as `-qn` keep their meaning. Use
