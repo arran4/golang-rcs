@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-// AccessListCopy is a subcommand `gorcs access-list copy`
+// AccessListCopy is a subcommand `gorcs access-list copy` -- Copy access list from one file to others
 //
 // Flags:
 //
@@ -60,7 +60,7 @@ func copyAccessListTo(fromRCS *rcs.File, toFile string) error {
 	return nil
 }
 
-// AccessListAppend is a subcommand `gorcs access-list append`
+// AccessListAppend is a subcommand `gorcs access-list append` -- Append access list from one file to others
 //
 // Flags:
 //

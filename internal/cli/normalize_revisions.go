@@ -3,7 +3,6 @@ package cli
 import (
 	"fmt"
 	rcs "github.com/arran4/golang-rcs"
-	"os"
 	"sort"
 	"time"
 )
@@ -24,12 +23,12 @@ func (d DateSorter) Swap(i, j int) {
 	d.dates[j], d.dates[i] = d.dates[i], d.dates[j]
 }
 
-// NormalizeRevisions is a subcommand `gorcs normalize-revisions`
+// NormalizeRevisions is a subcommand `gorcs normalize-revisions` -- Normalize revision numbers
 //
 // Flags:
 //
 //	padCommits: -p --pad-commits pad commits with empty commits
-//	mmap: -m --mmap Use mmap to read file
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process
 func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 	var err error
@@ -143,7 +142,7 @@ func NormalizeRevisions(padCommits, useMmap bool, files ...string) error {
 }
 
 func WriteFile(fn string, file *rcs.File) error {
-	if err := os.WriteFile(fn, []byte(file.String()), 0644); err != nil {
+	if err := replaceArchive(fn, []byte(file.String())); err != nil {
 		return fmt.Errorf("error saving file: %s: %w", fn, err)
 	}
 	fmt.Printf("Wrote: %s\n", fn)

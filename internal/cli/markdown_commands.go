@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// ToMarkdown is a subcommand `gorcs to-markdown`
+// ToMarkdown is a subcommand `gorcs to-markdown` -- Convert an RCS archive to Markdown
 //
 // Flags:
 //
@@ -112,13 +112,13 @@ func rcsFileToMarkdown(f *rcs.File) (string, error) {
 	return sb.String(), nil
 }
 
-// FromMarkdown is a subcommand `gorcs from-markdown`
+// FromMarkdown is a subcommand `gorcs from-markdown` -- Convert Markdown to an RCS archive
 //
 // Flags:
 //
 //	output: -o --output Output file path
 //	force: -f --force Force overwrite output
-//	mmap: -m --mmap Use mmap to read file
+//	useMmap: --use-mmap Use a memory-mapped input file
 //	files: ... List of files to process, or - for stdin
 func FromMarkdown(output string, force, useMmap bool, files ...string) error {
 	var err error

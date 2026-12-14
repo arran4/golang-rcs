@@ -6,7 +6,7 @@ import (
 )
 
 func TestCi_Execute(t *testing.T) {
-	parent := &RootCmd{FlagSet: flag.NewFlagSet("root", flag.ContinueOnError), Commands: map[string]Cmd{}}
+	parent := &RootCmd{FlagSet: flag.NewFlagSet("root", flag.ContinueOnError), Commands: map[string]func() Cmd{}}
 	cmd := parent.NewCi()
 
 	called := false
@@ -39,7 +39,7 @@ func TestCi_Execute(t *testing.T) {
 }
 
 func TestCi_CompactFlags(t *testing.T) {
-	parent := &RootCmd{FlagSet: flag.NewFlagSet("root", flag.ContinueOnError), Commands: map[string]Cmd{}}
+	parent := &RootCmd{FlagSet: flag.NewFlagSet("root", flag.ContinueOnError), Commands: map[string]func() Cmd{}}
 	cmd := parent.NewCi()
 
 	called := false
@@ -69,7 +69,7 @@ func TestCi_CompactFlags(t *testing.T) {
 }
 
 func TestCi_SplitFlags(t *testing.T) {
-	parent := &RootCmd{FlagSet: flag.NewFlagSet("root", flag.ContinueOnError), Commands: map[string]Cmd{}}
+	parent := &RootCmd{FlagSet: flag.NewFlagSet("root", flag.ContinueOnError), Commands: map[string]func() Cmd{}}
 	cmd := parent.NewCi()
 
 	called := false
